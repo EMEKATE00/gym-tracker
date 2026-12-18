@@ -35,7 +35,10 @@ _Coming soon._
   exercise picker with recent exercises, repeat any past workout.
 - **History**: workouts by date with a summary (exercises, sets, total volume). Edit or delete any
   workout.
-- **Progress per exercise**: chart over time for max weight, estimated 1RM (Epley:
+- **Summary dashboard**: this month vs last month (workouts, sets, volume, average duration),
+  weekly streak, a training calendar heatmap, and workouts/volume per week.
+- **Weekly sets per muscle** over the last 12 weeks, against the usual 10–20 sets range.
+- **Progress per exercise** (filterable by 3 months / 6 months / 1 year / all): chart over time for max weight, estimated 1RM (Epley:
   `weight × (1 + reps / 30)`) and session volume (Σ reps × kg), plus personal records.
 - **Body weight** log with a chart.
 - **Custom exercises**: add, edit and delete (with a warning if they have recorded sets). Ships with
@@ -134,7 +137,6 @@ The Dexie schema is versioned (`src/db/db.ts`) so future versions can migrate ex
 Planned:
 
 - [ ] Nutrition: food log with calories and macros, daily targets, healthy recipes
-- [ ] More charts: weekly volume per muscle over time, training frequency
 
 - [ ] Rest timer between sets
 - [ ] Notifications

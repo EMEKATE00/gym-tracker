@@ -13,6 +13,9 @@ interface Props {
   counts: MuscleSets;
   /** Length of the period in weeks, to scale the colour thresholds. */
   weeks?: number;
+  /** Controlled selection (optional). */
+  selected?: Muscle | null;
+  onSelect?: (m: Muscle | null) => void;
 }
 
 function Figure({
@@ -107,9 +110,14 @@ export function HeatLegend({ weeks = 1 }: { weeks?: number }) {
 }
 
 /** Front and back body figures coloured by effective sets per muscle. */
-export default function BodyMap({ counts, weeks = 1 }: Props) {
-  const [selected, setSelected] = useState<Muscle | null>(null);
-  const toggle = (m: Muscle) => setSelected((cur) => (cur === m ? null : m));
+export default function BodyMap({ counts, weeks = 1, selected: controlled, onSelect }: Props) {
+  const [own, setOwn] = useState<Muscle | null>(null);
+  const selected = controlled !== undefined ? controlled : own;
+  const toggle = (m: Muscle) => {
+    const next = selected === m ? null : m;
+    if (onSelect) onSelect(next);
+    else setOwn(next);
+  };
 
   return (
     <div>

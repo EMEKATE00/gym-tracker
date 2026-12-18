@@ -11,6 +11,8 @@ import {
 } from '../lib/calculations';
 import { formatDate, formatKg, formatShortDate, formatVolume } from '../lib/format';
 import ProgressChart from './ProgressChart';
+import { useNow } from '../hooks/useNow';
+import { DAY_MS } from '../lib/stats';
 import { Card, EmptyState, Segmented, SectionTitle, inputClass } from './ui';
 
 type Metric = keyof SessionStats;
@@ -39,9 +41,19 @@ function RecordTile({
   );
 }
 
+const RANGES = [
+  { value: '90', label: '3 meses' },
+  { value: '180', label: '6 meses' },
+  { value: '365', label: '1 año' },
+  { value: 'all', label: 'Todo' },
+] as const;
+type Range = (typeof RANGES)[number]['value'];
+
 export default function ExerciseProgress() {
   const [selected, setSelected] = useState<number | null>(null);
   const [metric, setMetric] = useState<Metric>('best1RM');
+  const [range, setRange] = useState<Range>('all');
+  const now = useNow(60 * 60_000);
 
   // Exercises that have at least one set, most recently trained first.
   const data = useLiveQuery(async () => {
@@ -69,6 +81,9 @@ export default function ExerciseProgress() {
 
   const exerciseId = selected ?? data.trained[0]!.id;
   const points = exerciseProgress(exerciseId, data.workouts, data.sets);
+  // Records are all-time; the range only filters the chart and the session list.
+  const since = range === 'all' ? -Infinity : now - Number(range) * DAY_MS;
+  const shown = points.filter((p) => p.date >= since);
   const records = personalRecords(points);
   const metricInfo = METRICS.find((m) => m.value === metric)!;
   const fmt = metric === 'volume' ? formatVolume : formatKg;
@@ -103,23 +118,28 @@ export default function ExerciseProgress() {
 
       <Card className="px-1 pb-2">
         <p className="mb-2 px-3 text-sm font-medium text-neutral-300">{metricInfo.title}</p>
-        {points.length >= 2 ? (
+        {shown.length >= 2 ? (
           <ProgressChart
             label={metricInfo.title}
             unit="kg"
-            data={points.map((p) => ({ date: p.date, value: Math.round(p[metric] * 10) / 10 }))}
+            data={shown.map((p) => ({ date: p.date, value: Math.round(p[metric] * 10) / 10 }))}
           />
         ) : (
           <p className="px-3 py-8 text-center text-sm text-neutral-400">
-            Necesitas al menos 2 sesiones para ver la gráfica.
+            {points.length >= 2
+              ? 'Menos de 2 sesiones en este periodo. Elige un rango más amplio.'
+              : 'Necesitas al menos 2 sesiones para ver la gráfica.'}
           </p>
         )}
+        <div className="px-2 pt-2">
+          <Segmented value={range} onChange={setRange} options={RANGES} />
+        </div>
       </Card>
 
       <div>
         <SectionTitle>Sesiones</SectionTitle>
         <ul className="divide-y divide-neutral-800 rounded-2xl bg-surface">
-          {[...points].reverse().map((p) => (
+          {[...shown].reverse().map((p) => (
             <li key={p.workoutId}>
               <Link
                 to={`/historial/${p.workoutId}`}
