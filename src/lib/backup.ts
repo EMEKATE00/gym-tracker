@@ -3,7 +3,6 @@ import {
   type BodyLog,
   type Exercise,
   type MuscleGroup,
-  type Stored,
   type Workout,
   type WorkoutSet,
 } from '../db/types';
@@ -15,10 +14,10 @@ export interface BackupData {
   app: typeof BACKUP_APP_ID;
   formatVersion: number;
   exportedAt: number;
-  exercises: Stored<Exercise>[];
-  workouts: Stored<Workout>[];
-  sets: Stored<WorkoutSet>[];
-  bodyLogs: Stored<BodyLog>[];
+  exercises: Exercise[];
+  workouts: Workout[];
+  sets: WorkoutSet[];
+  bodyLogs: BodyLog[];
 }
 
 export type ValidationResult = { ok: true; data: BackupData } | { ok: false; error: string };

@@ -1,0 +1,121 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../db/db';
+import { repo } from '../db/repo';
+import type { Workout } from '../db/types';
+import { workoutSummary } from '../lib/calculations';
+import { plural, formatDate, formatDuration, formatTime, formatVolume } from '../lib/format';
+import { useNow } from '../hooks/useNow';
+import BackupReminder from '../components/BackupReminder';
+import ConfirmDialog from '../components/ConfirmDialog';
+import NotesField from '../components/NotesField';
+import WorkoutEditor from '../components/WorkoutEditor';
+import { Button, Card, PageHeader } from '../components/ui';
+
+function ActiveWorkout({ workout }: { workout: Workout }) {
+  const now = useNow();
+  const [confirm, setConfirm] = useState<'finish' | 'discard' | null>(null);
+
+  return (
+    <>
+      <PageHeader title="Entreno en curso" />
+      <p className="-mt-3 mb-4 text-neutral-400">
+        Empezado a las {formatTime(workout.date)} · {formatDuration(now - workout.date)}
+      </p>
+
+      <WorkoutEditor workout={workout} />
+
+      <div className="mt-4">
+        <NotesField
+          value={workout.notes ?? ''}
+          onSave={(notes) => repo.updateWorkout(workout.id, { notes })}
+        />
+      </div>
+
+      <div className="mt-6 flex flex-col gap-2">
+        <Button variant="primary" className="min-h-14 text-lg" onClick={() => setConfirm('finish')}>
+          Finalizar entreno
+        </Button>
+        <Button variant="ghost" onClick={() => setConfirm('discard')}>
+          Descartar entreno
+        </Button>
+      </div>
+
+      {confirm === 'finish' && (
+        <ConfirmDialog
+          title="¿Finalizar entreno?"
+          confirmLabel="Finalizar"
+          onConfirm={() => {
+            setConfirm(null);
+            void repo.finishWorkout(workout.id);
+          }}
+          onCancel={() => setConfirm(null)}
+        >
+          Se guardará en el historial. Podrás editarlo después. Si no has registrado ninguna serie,
+          se descartará.
+        </ConfirmDialog>
+      )}
+      {confirm === 'discard' && (
+        <ConfirmDialog
+          title="¿Descartar entreno?"
+          confirmLabel="Descartar y borrar series"
+          danger
+          onConfirm={() => {
+            setConfirm(null);
+            void repo.deleteWorkout(workout.id);
+          }}
+          onCancel={() => setConfirm(null)}
+        >
+          Se borrarán todas las series de este entreno. No se puede deshacer.
+        </ConfirmDialog>
+      )}
+    </>
+  );
+}
+
+function LastWorkoutCard() {
+  const data = useLiveQuery(async () => {
+    const all = await db.workouts.orderBy('date').reverse().toArray();
+    const last = all.find((w) => w.finishedAt !== undefined);
+    if (!last) return null;
+    const sets = await db.sets.where('workoutId').equals(last.id).toArray();
+    return { workout: last, summary: workoutSummary(sets) };
+  }, []);
+  if (!data) return null;
+  const { workout, summary } = data;
+  return (
+    <Link to={`/historial/${workout.id}`} className="block">
+      <Card className="active:bg-surface-2">
+        <p className="text-sm text-neutral-400">Último entreno</p>
+        <p className="font-semibold">{formatDate(workout.date)}</p>
+        <p className="text-sm text-neutral-400">
+          {plural(summary.exerciseCount, 'ejercicio')} · {plural(summary.setCount, 'serie')} ·{' '}
+          {formatVolume(summary.volume)}
+        </p>
+      </Card>
+    </Link>
+  );
+}
+
+export default function WorkoutPage() {
+  // undefined = loading, null = no active workout
+  const active = useLiveQuery(() => repo.getActiveWorkout(), []);
+  if (active === undefined) return null;
+  if (active) return <ActiveWorkout workout={active} />;
+
+  return (
+    <>
+      <PageHeader title="Entreno" />
+      <BackupReminder />
+      <Button
+        variant="primary"
+        className="mb-6 min-h-24 w-full rounded-3xl text-2xl"
+        onClick={() => void repo.startWorkout()}
+      >
+        Empezar entreno
+      </Button>
+      <LastWorkoutCard />
+    </>
+  );
+}

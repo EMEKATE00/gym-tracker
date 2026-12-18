@@ -10,10 +10,10 @@ import {
   totalVolume,
   workoutSummary,
 } from './calculations';
-import type { Stored, Workout, WorkoutSet } from '../db/types';
+import type { Workout, WorkoutSet } from '../db/types';
 
 const DAY = 86_400_000;
-const workouts: Stored<Workout>[] = [
+const workouts: Workout[] = [
   { id: 1, date: 1 * DAY, finishedAt: 1 * DAY + 3600 },
   { id: 2, date: 3 * DAY, finishedAt: 3 * DAY + 3600 },
   { id: 3, date: 5 * DAY }, // in progress
@@ -21,8 +21,13 @@ const workouts: Stored<Workout>[] = [
 const BENCH = 10;
 const SQUAT = 20;
 let nextId = 1;
-const set = (workoutId: number, exerciseId: number, order: number, reps: number, weightKg: number) =>
-  ({ id: nextId++, workoutId, exerciseId, order, reps, weightKg }) satisfies WorkoutSet;
+const set = (
+  workoutId: number,
+  exerciseId: number,
+  order: number,
+  reps: number,
+  weightKg: number,
+) => ({ id: nextId++, workoutId, exerciseId, order, reps, weightKg }) satisfies WorkoutSet;
 
 const sets: WorkoutSet[] = [
   set(1, BENCH, 0, 8, 80),
@@ -47,7 +52,12 @@ describe('epley1RM', () => {
 
 describe('volume and session stats', () => {
   it('sums reps × kg', () => {
-    expect(totalVolume([{ reps: 10, weightKg: 50 }, { reps: 5, weightKg: 100 }])).toBe(1000);
+    expect(
+      totalVolume([
+        { reps: 10, weightKg: 50 },
+        { reps: 5, weightKg: 100 },
+      ]),
+    ).toBe(1000);
     expect(totalVolume([])).toBe(0);
   });
   it('computes max weight, best 1RM and volume', () => {

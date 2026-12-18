@@ -39,7 +39,9 @@ export function setsToCsv(
   const wById = new Map(workouts.map((w) => [w.id, w]));
   const rows = sets
     .filter((s) => wById.has(s.workoutId))
-    .sort((a, b) => wById.get(a.workoutId)!.date - wById.get(b.workoutId)!.date || a.order - b.order);
+    .sort(
+      (a, b) => wById.get(a.workoutId)!.date - wById.get(b.workoutId)!.date || a.order - b.order,
+    );
 
   const setNumber = new Map<string, number>();
   const lines = rows.map((s) => {

@@ -1,0 +1,209 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../db/db';
+import { repo } from '../db/repo';
+import { parseBackup, type BackupData } from '../lib/backup';
+import { setsToCsv } from '../lib/csv';
+import { formatDate, toDateInputValue } from '../lib/format';
+import {
+  isStoragePersisted,
+  requestPersistentStorage,
+  saveFile,
+  setLastExportAt,
+} from '../lib/storage';
+import { useLastExport } from '../hooks/useLastExport';
+import BackupReminder from '../components/BackupReminder';
+import ConfirmDialog from '../components/ConfirmDialog';
+import { Button, Card, PageHeader, SectionTitle } from '../components/ui';
+import { ChevronRightIcon } from '../components/icons';
+
+function StorageStatus() {
+  // undefined = checking, null = unsupported
+  const [persisted, setPersisted] = useState<boolean | null | undefined>(undefined);
+  useEffect(() => {
+    void isStoragePersisted().then(setPersisted);
+  }, []);
+
+  const label =
+    persisted === undefined
+      ? 'Comprobando…'
+      : persisted === null
+        ? 'No disponible en este navegador'
+        : persisted
+          ? 'Persistente ✓'
+          : 'No persistente';
+
+  return (
+    <Card>
+      <SectionTitle>Almacenamiento</SectionTitle>
+      <p className="flex items-center justify-between gap-2">
+        <span>Estado</span>
+        <span className={persisted ? 'font-semibold text-accent' : 'text-amber-300'}>{label}</span>
+      </p>
+      {persisted === false && (
+        <>
+          <p className="mt-2 text-sm text-neutral-400">
+            El sistema podría borrar los datos si falta espacio. En iPhone suele concederse al
+            instalar la app en la pantalla de inicio. Exporta copias de seguridad con regularidad.
+          </p>
+          <Button
+            className="mt-3 w-full"
+            onClick={() => void requestPersistentStorage().then(setPersisted)}
+          >
+            Solicitar almacenamiento persistente
+          </Button>
+        </>
+      )}
+    </Card>
+  );
+}
+
+export default function SettingsPage() {
+  const lastExport = useLastExport();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [pendingImport, setPendingImport] = useState<BackupData | null>(null);
+  const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const counts = useLiveQuery(
+    async () => ({
+      workouts: await db.workouts.count(),
+      sets: await db.sets.count(),
+      exercises: await db.exercises.count(),
+      bodyLogs: await db.bodyLogs.count(),
+    }),
+    [],
+  );
+
+  const exportJson = async () => {
+    const data = await repo.exportAll();
+    const ok = await saveFile(
+      `gym-tracker-${toDateInputValue(data.exportedAt)}.json`,
+      JSON.stringify(data, null, 2),
+      'application/json',
+    );
+    if (ok) {
+      setLastExportAt(data.exportedAt);
+      setMessage({ kind: 'ok', text: 'Copia de seguridad exportada.' });
+    }
+  };
+
+  const exportCsv = async () => {
+    const [exercises, workouts, sets] = await Promise.all([
+      db.exercises.toArray(),
+      db.workouts.toArray(),
+      db.sets.toArray(),
+    ]);
+    await saveFile(
+      `gym-tracker-series-${toDateInputValue(Date.now())}.csv`,
+      setsToCsv(exercises, workouts, sets),
+      'text/csv',
+    );
+  };
+
+  const onFile = async (file: File | undefined) => {
+    if (!file) return;
+    const result = parseBackup(await file.text());
+    if (fileInput.current) fileInput.current.value = '';
+    if (result.ok) setPendingImport(result.data);
+    else setMessage({ kind: 'error', text: result.error });
+  };
+
+  const confirmImport = async () => {
+    if (!pendingImport) return;
+    try {
+      await repo.importAll(pendingImport);
+      setMessage({ kind: 'ok', text: 'Datos importados correctamente.' });
+    } catch (e) {
+      setMessage({ kind: 'error', text: `No se pudo importar: ${(e as Error).message}` });
+    } finally {
+      setPendingImport(null);
+    }
+  };
+
+  return (
+    <>
+      <PageHeader title="Ajustes" />
+      <BackupReminder />
+
+      <div className="flex flex-col gap-4">
+        <Link to="/ajustes/ejercicios" className="block">
+          <Card className="flex min-h-11 items-center justify-between active:bg-surface-2">
+            <span className="font-medium">Ejercicios</span>
+            <span className="flex items-center gap-1 text-neutral-400">
+              {counts?.exercises} <ChevronRightIcon className="size-5" />
+            </span>
+          </Card>
+        </Link>
+
+        <Card>
+          <SectionTitle>Copia de seguridad</SectionTitle>
+          <p className="mb-3 text-sm text-neutral-400">
+            Tus datos solo están en este dispositivo. Exporta una copia de vez en cuando y guárdala
+            en Archivos o iCloud Drive.
+            <br />
+            Última exportación:{' '}
+            <span className="text-neutral-200">
+              {lastExport ? formatDate(lastExport) : 'nunca'}
+            </span>
+          </p>
+          {message && (
+            <p
+              role="status"
+              className={`mb-3 rounded-lg px-3 py-2 text-sm ${
+                message.kind === 'ok' ? 'bg-accent/15 text-accent' : 'bg-red-500/15 text-red-300'
+              }`}
+            >
+              {message.text}
+            </p>
+          )}
+          <div className="flex flex-col gap-2">
+            <Button variant="primary" onClick={() => void exportJson()}>
+              Exportar copia (JSON)
+            </Button>
+            <Button onClick={() => fileInput.current?.click()}>Importar copia (JSON)</Button>
+            <Button onClick={() => void exportCsv()}>Exportar series (CSV)</Button>
+          </div>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(e) => void onFile(e.target.files?.[0])}
+          />
+        </Card>
+
+        <StorageStatus />
+
+        {counts && (
+          <p className="text-center text-sm text-neutral-500">
+            {counts.workouts} entrenos · {counts.sets} series · {counts.bodyLogs} pesos registrados
+            <br />
+            Gym Tracker v{__APP_VERSION__}
+          </p>
+        )}
+      </div>
+
+      {pendingImport && (
+        <ConfirmDialog
+          title="¿Sobrescribir todos los datos?"
+          confirmLabel="Importar y sobrescribir"
+          danger
+          onConfirm={() => void confirmImport()}
+          onCancel={() => setPendingImport(null)}
+        >
+          <p>
+            La copia
+            {pendingImport.exportedAt ? ` del ${formatDate(pendingImport.exportedAt)}` : ''}{' '}
+            contiene {pendingImport.workouts.length} entrenos, {pendingImport.sets.length} series,{' '}
+            {pendingImport.exercises.length} ejercicios y {pendingImport.bodyLogs.length} registros
+            de peso.
+          </p>
+          <p className="mt-2 font-semibold text-red-300">
+            Se borrarán todos los datos actuales de este dispositivo y se reemplazarán por los de la
+            copia.
+          </p>
+        </ConfirmDialog>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,137 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../db/db';
+import type { Exercise, Workout } from '../db/types';
+import {
+  exerciseProgress,
+  personalRecords,
+  type PersonalRecord,
+  type SessionStats,
+} from '../lib/calculations';
+import { formatDate, formatKg, formatShortDate, formatVolume } from '../lib/format';
+import ProgressChart from './ProgressChart';
+import { Card, EmptyState, Segmented, SectionTitle, inputClass } from './ui';
+
+type Metric = keyof SessionStats;
+
+const METRICS: { value: Metric; label: string; title: string }[] = [
+  { value: 'maxWeight', label: 'Peso máx.', title: 'Peso máximo por sesión' },
+  { value: 'best1RM', label: '1RM est.', title: '1RM estimado (Epley) por sesión' },
+  { value: 'volume', label: 'Volumen', title: 'Volumen por sesión (reps × kg)' },
+];
+
+function RecordTile({
+  label,
+  record,
+  format,
+}: {
+  label: string;
+  record: PersonalRecord | null;
+  format: (n: number) => string;
+}) {
+  return (
+    <Card className="p-3">
+      <p className="text-xs text-neutral-400">{label}</p>
+      <p className="text-lg font-bold tabular-nums">{record ? format(record.value) : '—'}</p>
+      {record && <p className="text-xs text-neutral-500">{formatShortDate(record.date)}</p>}
+    </Card>
+  );
+}
+
+export default function ExerciseProgress() {
+  const [selected, setSelected] = useState<number | null>(null);
+  const [metric, setMetric] = useState<Metric>('best1RM');
+
+  // Exercises that have at least one set, most recently trained first.
+  const data = useLiveQuery(async () => {
+    const [exercises, workouts, sets] = await Promise.all([
+      db.exercises.toArray() as Promise<Exercise[]>,
+      db.workouts.toArray() as Promise<Workout[]>,
+      db.sets.toArray(),
+    ]);
+    const workoutDate = new Map(workouts.map((w) => [w.id, w.date]));
+    const lastDone = new Map<number, number>();
+    for (const s of sets) {
+      const d = workoutDate.get(s.workoutId) ?? 0;
+      lastDone.set(s.exerciseId, Math.max(lastDone.get(s.exerciseId) ?? 0, d));
+    }
+    const trained = exercises
+      .filter((e) => lastDone.has(e.id))
+      .sort((a, b) => lastDone.get(b.id)! - lastDone.get(a.id)!);
+    return { trained, workouts, sets };
+  }, []);
+
+  if (!data) return null;
+  if (data.trained.length === 0) {
+    return <EmptyState>Registra algún entreno para ver tu progreso aquí.</EmptyState>;
+  }
+
+  const exerciseId = selected ?? data.trained[0]!.id;
+  const points = exerciseProgress(exerciseId, data.workouts, data.sets);
+  const records = personalRecords(points);
+  const metricInfo = METRICS.find((m) => m.value === metric)!;
+  const fmt = metric === 'volume' ? formatVolume : formatKg;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <label className="block">
+        <span className="mb-1 block text-sm text-neutral-400">Ejercicio</span>
+        <select
+          value={exerciseId}
+          onChange={(e) => setSelected(Number(e.target.value))}
+          className={inputClass}
+        >
+          {data.trained.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.name}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <div>
+        <SectionTitle>Récords personales</SectionTitle>
+        <div className="grid grid-cols-3 gap-2">
+          <RecordTile label="Mayor peso" record={records.maxWeight} format={formatKg} />
+          <RecordTile label="Mejor 1RM est." record={records.best1RM} format={formatKg} />
+          <RecordTile label="Mayor volumen" record={records.maxVolume} format={formatVolume} />
+        </div>
+      </div>
+
+      <Segmented value={metric} onChange={setMetric} options={METRICS} />
+
+      <Card className="px-1 pb-2">
+        <p className="mb-2 px-3 text-sm font-medium text-neutral-300">{metricInfo.title}</p>
+        {points.length >= 2 ? (
+          <ProgressChart
+            label={metricInfo.title}
+            unit="kg"
+            data={points.map((p) => ({ date: p.date, value: Math.round(p[metric] * 10) / 10 }))}
+          />
+        ) : (
+          <p className="px-3 py-8 text-center text-sm text-neutral-400">
+            Necesitas al menos 2 sesiones para ver la gráfica.
+          </p>
+        )}
+      </Card>
+
+      <div>
+        <SectionTitle>Sesiones</SectionTitle>
+        <ul className="divide-y divide-neutral-800 rounded-2xl bg-surface">
+          {[...points].reverse().map((p) => (
+            <li key={p.workoutId}>
+              <Link
+                to={`/historial/${p.workoutId}`}
+                className="flex min-h-11 items-center justify-between gap-2 px-4 py-2 active:bg-surface-2"
+              >
+                <span>{formatDate(p.date)}</span>
+                <span className="tabular-nums text-neutral-300">{fmt(p[metric])}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}

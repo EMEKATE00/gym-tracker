@@ -1,5 +1,5 @@
 import { db as defaultDb, type GymDB } from './db';
-import type { BodyLog, Exercise, MuscleGroup, Stored, WorkoutSet } from './types';
+import type { BodyLog, Exercise, MuscleGroup, WorkoutSet } from './types';
 import { nextOrder } from '../lib/calculations';
 import { BACKUP_APP_ID, BACKUP_FORMAT_VERSION, type BackupData } from '../lib/backup';
 
@@ -51,12 +51,15 @@ export function createRepo(db: GymDB) {
 
     async updateSet(id: number, changes: Pick<WorkoutSet, 'reps' | 'weightKg' | 'rpe'>) {
       // Dexie ignores `undefined` in update(), so clear the RPE explicitly.
-      await db.sets.where('id').equals(id).modify((s) => {
-        s.reps = changes.reps;
-        s.weightKg = changes.weightKg;
-        if (changes.rpe === undefined) delete s.rpe;
-        else s.rpe = changes.rpe;
-      });
+      await db.sets
+        .where('id')
+        .equals(id)
+        .modify((s) => {
+          s.reps = changes.reps;
+          s.weightKg = changes.weightKg;
+          if (changes.rpe === undefined) delete s.rpe;
+          else s.rpe = changes.rpe;
+        });
     },
 
     async deleteSet(id: number) {
@@ -96,7 +99,7 @@ export function createRepo(db: GymDB) {
         app: BACKUP_APP_ID,
         formatVersion: BACKUP_FORMAT_VERSION,
         exportedAt: now,
-        exercises: (await db.exercises.toArray()) as Stored<Exercise>[],
+        exercises: (await db.exercises.toArray()) as Exercise[],
         workouts: await db.workouts.toArray(),
         sets: await db.sets.toArray(),
         bodyLogs: await db.bodyLogs.toArray(),

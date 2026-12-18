@@ -32,3 +32,22 @@ describe('formatDuration', () => {
     expect(formatDuration(65 * 60_000)).toBe('1 h 05 min');
   });
 });
+
+describe('text helpers', () => {
+  it('pluralises', async () => {
+    const { plural } = await import('./format');
+    expect(plural(1, 'serie')).toBe('1 serie');
+    expect(plural(3, 'serie')).toBe('3 series');
+  });
+  it('capitalises only the first letter of dates', async () => {
+    const { formatDate } = await import('./format');
+    const s = formatDate(new Date(2026, 11, 18).getTime());
+    expect(s[0]).toBe(s[0]!.toUpperCase());
+    expect(s).toMatch(/dic/);
+  });
+  it('formats sets', async () => {
+    const { formatSet } = await import('./format');
+    expect(formatSet({ reps: 8, weightKg: 82.5, rpe: 8 })).toBe('82,5 × 8 @8');
+    expect(formatSet({ reps: 12, weightKg: 0 })).toBe('12 reps');
+  });
+});

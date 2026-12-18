@@ -1,4 +1,4 @@
-import type { Stored, Workout, WorkoutSet } from '../db/types';
+import type { Workout, WorkoutSet } from '../db/types';
 
 type SetLike = Pick<WorkoutSet, 'reps' | 'weightKg'>;
 
@@ -39,7 +39,7 @@ export interface ProgressPoint extends SessionStats {
 /** One point per workout in which the exercise was performed, oldest first. */
 export function exerciseProgress(
   exerciseId: number,
-  workouts: readonly Stored<Workout>[],
+  workouts: readonly Workout[],
   sets: readonly WorkoutSet[],
 ): ProgressPoint[] {
   const byWorkout = new Map<number, WorkoutSet[]>();
@@ -82,7 +82,7 @@ export function personalRecords(points: readonly ProgressPoint[]): PersonalRecor
 }
 
 export interface LastSession {
-  workout: Stored<Workout>;
+  workout: Workout;
   sets: WorkoutSet[];
 }
 
@@ -93,7 +93,7 @@ export interface LastSession {
 export function lastSessionForExercise(
   exerciseId: number,
   currentWorkoutId: number | null,
-  workouts: readonly Stored<Workout>[],
+  workouts: readonly Workout[],
   sets: readonly WorkoutSet[],
   before = Number.POSITIVE_INFINITY,
 ): LastSession | null {

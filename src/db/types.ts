@@ -15,7 +15,7 @@ export const MUSCLE_GROUPS = [
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
 
 export interface Exercise {
-  id?: number;
+  id: number;
   name: string;
   muscleGroup: MuscleGroup;
   isCustom: boolean;
@@ -23,7 +23,7 @@ export interface Exercise {
 }
 
 export interface Workout {
-  id?: number;
+  id: number;
   /** Start time of the workout. */
   date: number;
   notes?: string;
@@ -32,7 +32,7 @@ export interface Workout {
 }
 
 export interface WorkoutSet {
-  id?: number;
+  id: number;
   workoutId: number;
   exerciseId: number;
   /** Position inside the workout; also defines the order of exercises. */
@@ -43,10 +43,7 @@ export interface WorkoutSet {
 }
 
 export interface BodyLog {
-  id?: number;
+  id: number;
   date: number;
   bodyWeightKg: number;
 }
-
-/** Entity that has been read from the database, so its id is known. */
-export type Stored<T extends { id?: number }> = T & { id: number };

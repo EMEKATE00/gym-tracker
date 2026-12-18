@@ -1,3 +1,5 @@
+import type { WorkoutSet } from '../db/types';
+
 const dateFmt = new Intl.DateTimeFormat('es-ES', {
   weekday: 'short',
   day: 'numeric',
@@ -9,8 +11,10 @@ const timeFmt = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-d
 const numberFmt = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
 const intFmt = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 });
 
-/** "lun, 3 nov 2026" */
-export const formatDate = (ts: number) => dateFmt.format(ts);
+const capitalizeFirst = (s: string) => s.charAt(0).toLocaleUpperCase('es') + s.slice(1);
+
+/** "Lun, 3 nov 2026" */
+export const formatDate = (ts: number) => capitalizeFirst(dateFmt.format(ts));
 /** "3 nov" */
 export const formatShortDate = (ts: number) => shortDateFmt.format(ts);
 /** "18:05" */
@@ -55,4 +59,15 @@ export function fromDateInputValue(value: string, keepTimeFrom?: number): number
   const d = keepTimeFrom === undefined ? new Date(0, 0, 1, 12) : new Date(keepTimeFrom);
   d.setFullYear(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   return d.getTime();
+}
+
+/** "80 × 8" (or "8 reps" for bodyweight) with optional "@8" RPE. */
+export function formatSet(s: Pick<WorkoutSet, 'reps' | 'weightKg' | 'rpe'>): string {
+  const main = s.weightKg > 0 ? `${numberFmt.format(s.weightKg)} × ${s.reps}` : `${s.reps} reps`;
+  return s.rpe !== undefined ? `${main} @${numberFmt.format(s.rpe)}` : main;
+}
+
+/** "1 serie", "3 series" */
+export function plural(n: number, singular: string, pluralForm = `${singular}s`): string {
+  return `${n} ${n === 1 ? singular : pluralForm}`;
 }
