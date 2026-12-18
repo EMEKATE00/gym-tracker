@@ -158,6 +158,18 @@ describe('repo', () => {
     await repo.finishWorkout(id, 2000);
     await repo.addBodyLog({ date: 1000, bodyWeightKg: 80 });
     await repo.createRoutineFromTemplate('ppl', 1000);
+    const per100 = { kcal: 100, protein: 10, carbs: 10, fat: 2 };
+    await repo.addMealEntry({
+      day: '2026-12-18',
+      meal: 'comida',
+      name: 'Pollo',
+      grams: 150,
+      per100,
+    });
+    await repo.saveCustomFood({ name: 'Mi tarta', ...per100 });
+    await repo.setSetting('nutrition', {
+      manual: { kcal: 2000, protein: 150, carbs: 200, fat: 60 },
+    });
 
     const backup = JSON.parse(JSON.stringify(await repo.exportAll(3000)));
     const parsed = validateBackup(backup);
@@ -171,5 +183,49 @@ describe('repo', () => {
     expect(await db.bodyLogs.count()).toBe(1);
     expect(await db.routines.count()).toBe(1);
     expect((await db.workouts.get(id))!.finishedAt).toBe(2000);
+    expect(await db.mealEntries.count()).toBe(1);
+    expect(await db.foods.count()).toBe(1);
+    expect(await repo.getSetting('nutrition')).toMatchObject({ manual: { kcal: 2000 } });
+  });
+
+  it('logs meals, copies a day and saves Open Food Facts products once', async () => {
+    const per100 = { kcal: 50, protein: 1, carbs: 10, fat: 0 };
+    await repo.addMealEntry({
+      day: '2026-12-17',
+      meal: 'cena',
+      name: 'Gazpacho',
+      grams: 250,
+      per100,
+    });
+    await repo.addMealEntry({ day: '2026-12-17', meal: 'comida', name: 'Pan', grams: 60, per100 });
+    expect(await repo.copyDay('2026-12-17', '2026-12-18')).toBe(2);
+    expect(await db.mealEntries.where('day').equals('2026-12-18').count()).toBe(2);
+
+    const product = { barcode: '123', name: 'Gazpacho', ...per100 };
+    const a = await repo.upsertOffFood(product);
+    const b = await repo.upsertOffFood({ ...product, kcal: 26 });
+    expect(a).toBe(b);
+    expect(await db.foods.count()).toBe(1);
+    expect((await db.foods.get(a))!.kcal).toBe(26);
+  });
+
+  it('migrates a v3 database to the nutrition tables without losing data', async () => {
+    const name = `v3-${crypto.randomUUID()}`;
+    const v3 = new Dexie(name);
+    v3.version(3).stores({
+      exercises: '++id, name, muscleGroup',
+      workouts: '++id, date, finishedAt',
+      sets: '++id, workoutId, exerciseId, [workoutId+order]',
+      bodyLogs: '++id, date',
+      routines: '++id, name',
+    });
+    await v3.open();
+    await v3.table('bodyLogs').add({ date: 1, bodyWeightKg: 80 });
+    v3.close();
+    const upgraded = new GymDB(name);
+    await upgraded.open();
+    expect(await upgraded.bodyLogs.count()).toBe(1);
+    expect(await upgraded.mealEntries.count()).toBe(0);
+    await upgraded.delete();
   });
 });

@@ -1,6 +1,11 @@
 import {
   MUSCLE_GROUPS,
   type BodyLog,
+  type Food,
+  type Macros,
+  type MealEntry,
+  type Setting,
+  MEALS,
   type ExerciseTarget,
   type Routine,
   type Exercise,
@@ -12,7 +17,7 @@ import { musclesForExercise } from '../db/exerciseMuscles';
 import { isMuscle, type Muscle } from './muscles';
 
 export const BACKUP_APP_ID = 'gym-tracker';
-export const BACKUP_FORMAT_VERSION = 3;
+export const BACKUP_FORMAT_VERSION = 4;
 
 export interface BackupData {
   app: typeof BACKUP_APP_ID;
@@ -24,6 +29,10 @@ export interface BackupData {
   bodyLogs: BodyLog[];
   /** Since format 3. */
   routines: Routine[];
+  /** Since format 4. */
+  foods: Food[];
+  mealEntries: MealEntry[];
+  settings: Setting[];
 }
 
 export type ValidationResult = { ok: true; data: BackupData } | { ok: false; error: string };
@@ -189,6 +198,73 @@ export function validateBackup(input: unknown): ValidationResult {
 
     assertUniqueIds(exercises, 'ejercicios');
     assertUniqueIds(routines, 'rutinas');
+
+    // Nutrition was added in format 4.
+    const parseMacros = (v: unknown): Macros | null => {
+      if (!isObj(v)) return null;
+      const { kcal, protein, carbs, fat } = v;
+      return isNum(kcal) &&
+        isNum(protein) &&
+        isNum(carbs) &&
+        isNum(fat) &&
+        kcal >= 0 &&
+        protein >= 0 &&
+        carbs >= 0 &&
+        fat >= 0
+        ? { kcal, protein, carbs, fat }
+        : null;
+    };
+    const foods =
+      input.foods === undefined
+        ? []
+        : list(input, 'foods', 'alimentos', (o): Food | null => {
+            const m = parseMacros(o);
+            if (!m || !isId(o.id) || typeof o.name !== 'string' || !o.name.trim()) return null;
+            if (o.source !== 'custom' && o.source !== 'off') return null;
+            if (!isOptStr(o.brand) || !isOptStr(o.barcode) || !isOptNum(o.servingG)) return null;
+            if (!isNum(o.createdAt)) return null;
+            const food: Food = {
+              id: o.id,
+              name: o.name,
+              source: o.source,
+              createdAt: o.createdAt,
+              ...m,
+            };
+            if (typeof o.brand === 'string') food.brand = o.brand;
+            if (typeof o.barcode === 'string') food.barcode = o.barcode;
+            if (isNum(o.servingG)) food.servingG = o.servingG;
+            return food;
+          });
+    const mealEntries =
+      input.mealEntries === undefined
+        ? []
+        : list(input, 'mealEntries', 'comidas', (o): MealEntry | null => {
+            const per100 = parseMacros(o.per100);
+            if (!per100 || !isId(o.id) || typeof o.name !== 'string') return null;
+            if (typeof o.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(o.day)) return null;
+            if (!MEALS.includes(o.meal as MealEntry['meal'])) return null;
+            if (!isNum(o.grams) || o.grams <= 0 || !isNum(o.createdAt)) return null;
+            if (!isOptStr(o.brand) || !isOptStr(o.ref) || !isOptNum(o.servingG)) return null;
+            const entry: MealEntry = {
+              id: o.id,
+              day: o.day,
+              meal: o.meal as MealEntry['meal'],
+              name: o.name,
+              grams: o.grams,
+              per100,
+              createdAt: o.createdAt,
+            };
+            if (typeof o.brand === 'string') entry.brand = o.brand;
+            if (typeof o.ref === 'string') entry.ref = o.ref;
+            if (isNum(o.servingG)) entry.servingG = o.servingG;
+            return entry;
+          });
+    // Only known settings are restored.
+    const settings = (Array.isArray(input.settings) ? input.settings : []).filter(
+      (s): s is Setting => isObj(s) && s.key === 'nutrition' && isObj(s.value),
+    );
+    assertUniqueIds(foods, 'alimentos');
+    assertUniqueIds(mealEntries, 'comidas');
     assertUniqueIds(workouts, 'entrenos');
     assertUniqueIds(sets, 'series');
     assertUniqueIds(bodyLogs, 'registros de peso corporal');
@@ -224,6 +300,9 @@ export function validateBackup(input: unknown): ValidationResult {
         sets,
         bodyLogs,
         routines,
+        foods,
+        mealEntries,
+        settings,
       },
     };
   } catch (e) {

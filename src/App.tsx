@@ -9,6 +9,10 @@ import ExercisesPage from './pages/ExercisesPage';
 import RoutinesPage from './pages/RoutinesPage';
 import RoutineEditorPage from './pages/RoutineEditorPage';
 import TemplatePage from './pages/TemplatePage';
+import DietPage from './pages/DietPage';
+import TargetsPage from './pages/TargetsPage';
+import RecipesPage from './pages/RecipesPage';
+import RecipeDetailPage from './pages/RecipeDetailPage';
 
 // Recharts is the heaviest dependency: load it only when opening Progreso.
 const ProgressPage = lazy(() => import('./pages/ProgressPage'));
@@ -23,6 +27,10 @@ export default function App() {
             <Route path="/rutinas" element={<RoutinesPage />} />
             <Route path="/rutinas/plantilla/:key" element={<TemplatePage />} />
             <Route path="/rutinas/:id" element={<RoutineEditorPage />} />
+            <Route path="/dieta" element={<DietPage />} />
+            <Route path="/dieta/objetivos" element={<TargetsPage />} />
+            <Route path="/dieta/recetas" element={<RecipesPage />} />
+            <Route path="/dieta/recetas/:key" element={<RecipeDetailPage />} />
             <Route path="/historial" element={<HistoryPage />} />
             <Route path="/historial/:id" element={<WorkoutDetailPage />} />
             <Route path="/progreso" element={<ProgressPage />} />

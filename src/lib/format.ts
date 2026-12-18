@@ -71,3 +71,10 @@ export function formatSet(s: Pick<WorkoutSet, 'reps' | 'weightKg' | 'rpe'>): str
 export function plural(n: number, singular: string, pluralForm = `${singular}s`): string {
   return `${n} ${n === 1 ? singular : pluralForm}`;
 }
+
+/** Whole number, Spanish grouping ("1.240"). */
+export const formatInt = (n: number) => intFmtGrouped.format(Math.round(n));
+const intFmtGrouped = new Intl.NumberFormat('es-ES', {
+  maximumFractionDigits: 0,
+  useGrouping: 'always',
+});

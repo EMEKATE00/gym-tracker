@@ -1,5 +1,6 @@
 import { db as defaultDb, type GymDB } from './db';
-import type { BodyLog, Exercise, MuscleGroup, Routine, WorkoutSet } from './types';
+import type { BodyLog, Exercise, Food, MealEntry, MuscleGroup, Routine, WorkoutSet } from './types';
+import type { OffProduct } from '../lib/openFoodFacts';
 import { findTemplate } from '../data/routineTemplates';
 import { SEED, toExercise } from './seed';
 import { defaultMusclesForGroup, type MuscleTargets } from '../lib/muscles';
@@ -231,6 +232,70 @@ export function createRepo(db: GymDB) {
       });
     },
 
+    // ---- Nutrition ----
+
+    async addMealEntry(entry: Omit<MealEntry, 'id' | 'createdAt'>, now = Date.now()) {
+      return db.mealEntries.add({ ...entry, createdAt: now });
+    },
+
+    async updateMealEntry(id: number, changes: Pick<MealEntry, 'grams' | 'meal'>) {
+      await db.mealEntries.update(id, changes);
+    },
+
+    async deleteMealEntry(id: number) {
+      await db.mealEntries.delete(id);
+    },
+
+    /** Copies every entry of one day into another (e.g. "repeat yesterday"). */
+    async copyDay(fromDay: string, toDay: string, now = Date.now()) {
+      const entries = await db.mealEntries.where('day').equals(fromDay).toArray();
+      await db.mealEntries.bulkAdd(
+        entries.map((e, i) => {
+          const copy: Omit<MealEntry, 'id'> & { id?: number } = {
+            ...e,
+            day: toDay,
+            createdAt: now + i,
+          };
+          delete copy.id;
+          return copy;
+        }),
+      );
+      return entries.length;
+    },
+
+    async saveCustomFood(food: Omit<Food, 'id' | 'source' | 'createdAt'> & { id?: number }) {
+      if (food.id !== undefined) {
+        await db.foods.update(food.id, { ...food });
+        return food.id;
+      }
+      return db.foods.add({ ...food, source: 'custom', createdAt: Date.now() });
+    },
+
+    /** Saves an Open Food Facts product on the device (once per barcode). */
+    async upsertOffFood(p: OffProduct): Promise<number> {
+      return db.transaction('rw', db.foods, async () => {
+        const existing = await db.foods.where('barcode').equals(p.barcode).first();
+        const { barcode, ...rest } = p;
+        if (existing) {
+          await db.foods.update(existing.id, { ...rest });
+          return existing.id;
+        }
+        return db.foods.add({ ...rest, barcode, source: 'off', createdAt: Date.now() });
+      });
+    },
+
+    async deleteFood(id: number) {
+      await db.foods.delete(id);
+    },
+
+    async getSetting<T>(key: string): Promise<T | undefined> {
+      return (await db.settings.get(key))?.value as T | undefined;
+    },
+
+    async setSetting(key: string, value: unknown) {
+      await db.settings.put({ key, value });
+    },
+
     async addBodyLog(log: Omit<BodyLog, 'id'>) {
       return db.bodyLogs.add(log);
     },
@@ -240,7 +305,16 @@ export function createRepo(db: GymDB) {
     },
 
     async exportAll(now = Date.now()): Promise<BackupData> {
-      const tables = [db.exercises, db.workouts, db.sets, db.bodyLogs, db.routines];
+      const tables = [
+        db.exercises,
+        db.workouts,
+        db.sets,
+        db.bodyLogs,
+        db.routines,
+        db.foods,
+        db.mealEntries,
+        db.settings,
+      ];
       return db.transaction('r', tables, async () => ({
         app: BACKUP_APP_ID,
         formatVersion: BACKUP_FORMAT_VERSION,
@@ -250,15 +324,30 @@ export function createRepo(db: GymDB) {
         sets: await db.sets.toArray(),
         bodyLogs: await db.bodyLogs.toArray(),
         routines: await db.routines.toArray(),
+        foods: await db.foods.toArray(),
+        mealEntries: await db.mealEntries.toArray(),
+        settings: await db.settings.toArray(),
       }));
     },
 
     /** Replaces ALL data with the backup, atomically. */
     async importAll(data: BackupData) {
-      const tables = [db.exercises, db.workouts, db.sets, db.bodyLogs, db.routines];
+      const tables = [
+        db.exercises,
+        db.workouts,
+        db.sets,
+        db.bodyLogs,
+        db.routines,
+        db.foods,
+        db.mealEntries,
+        db.settings,
+      ];
       await db.transaction('rw', tables, async () => {
         await Promise.all(tables.map((t) => t.clear()));
         await db.routines.bulkAdd(data.routines);
+        await db.foods.bulkAdd(data.foods);
+        await db.mealEntries.bulkAdd(data.mealEntries);
+        await db.settings.bulkPut(data.settings);
         await db.exercises.bulkAdd(data.exercises);
         await db.workouts.bulkAdd(data.workouts);
         await db.sets.bulkAdd(data.sets);

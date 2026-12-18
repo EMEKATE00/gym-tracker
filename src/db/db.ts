@@ -1,5 +1,14 @@
 import Dexie, { type EntityTable, type Table } from 'dexie';
-import type { BodyLog, Exercise, Routine, Workout, WorkoutSet } from './types';
+import type {
+  BodyLog,
+  Exercise,
+  Food,
+  MealEntry,
+  Routine,
+  Setting,
+  Workout,
+  WorkoutSet,
+} from './types';
 import { SEED, SEED_ADDED_IN, seedExercises, toExercise } from './seed';
 import { musclesForExercise } from './exerciseMuscles';
 
@@ -9,6 +18,9 @@ export class GymDB extends Dexie {
   sets!: EntityTable<WorkoutSet, 'id'>;
   bodyLogs!: EntityTable<BodyLog, 'id'>;
   routines!: EntityTable<Routine, 'id'>;
+  foods!: EntityTable<Food, 'id'>;
+  mealEntries!: EntityTable<MealEntry, 'id'>;
+  settings!: EntityTable<Setting, 'key'>;
 
   constructor(name = 'gym-tracker') {
     super(name);
@@ -37,6 +49,13 @@ export class GymDB extends Dexie {
     this.version(3)
       .stores({ routines: '++id, name' })
       .upgrade((tx) => addSeedExercises(tx.table('exercises'), 3));
+
+    // v4: nutrition (foods saved on the device, meal log, settings such as targets).
+    this.version(4).stores({
+      foods: '++id, name, barcode',
+      mealEntries: '++id, day, createdAt',
+      settings: 'key',
+    });
 
     this.on('populate', (tx) => {
       void tx.table('exercises').bulkAdd(seedExercises());

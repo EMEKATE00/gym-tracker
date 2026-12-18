@@ -89,3 +89,61 @@ export interface BodyLog {
   date: number;
   bodyWeightKg: number;
 }
+
+// ---- Nutrition ----
+
+export const MEALS = ['desayuno', 'comida', 'merienda', 'cena', 'snacks'] as const;
+export type Meal = (typeof MEALS)[number];
+
+export const MEAL_LABELS: Record<Meal, string> = {
+  desayuno: 'Desayuno',
+  comida: 'Comida',
+  merienda: 'Merienda',
+  cena: 'Cena',
+  snacks: 'Picoteo',
+};
+
+/** Energy and macronutrients. For foods they are per 100 g. */
+export interface Macros {
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+}
+
+/** A food stored on the device: created by the user or saved from Open Food Facts. */
+export interface Food extends Macros {
+  id: number;
+  name: string;
+  brand?: string;
+  /** Typical portion in grams, if known. */
+  servingG?: number;
+  barcode?: string;
+  source: 'custom' | 'off';
+  createdAt: number;
+}
+
+/**
+ * Something eaten. Keeps a snapshot of the nutrition values so editing or
+ * deleting a food never changes past days.
+ */
+export interface MealEntry {
+  id: number;
+  /** Local day, "YYYY-MM-DD". */
+  day: string;
+  meal: Meal;
+  name: string;
+  brand?: string;
+  grams: number;
+  per100: Macros;
+  /** Where it came from: "base:<key>", "food:<id>", "off:<barcode>" or "recipe:<key>". */
+  ref?: string;
+  /** Typical portion of the source, to offer it again. */
+  servingG?: number;
+  createdAt: number;
+}
+
+export interface Setting {
+  key: string;
+  value: unknown;
+}

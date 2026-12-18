@@ -1,8 +1,9 @@
 import { NavLink } from 'react-router-dom';
-import { ChartIcon, DumbbellIcon, HistoryIcon, SettingsIcon } from './icons';
+import { ChartIcon, DietIcon, DumbbellIcon, HistoryIcon, SettingsIcon } from './icons';
 
 const ITEMS = [
   { to: '/', label: 'Entreno', Icon: DumbbellIcon, end: true },
+  { to: '/dieta', label: 'Dieta', Icon: DietIcon, end: false },
   { to: '/historial', label: 'Historial', Icon: HistoryIcon, end: false },
   { to: '/progreso', label: 'Progreso', Icon: ChartIcon, end: false },
   { to: '/ajustes', label: 'Ajustes', Icon: SettingsIcon, end: false },

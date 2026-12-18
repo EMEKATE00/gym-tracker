@@ -1,6 +1,7 @@
 # Gym Tracker
 
-A mobile-first, offline-first **Progressive Web App** to log gym workouts and track progress.
+A mobile-first, offline-first **Progressive Web App** to log gym workouts, track progress and keep
+a food diary.
 Built to be used one-handed between sets on an iPhone, installed from Safari to the Home Screen.
 No backend, no accounts and no App Store: all data stays on the device (IndexedDB), and it is hosted
 for free on GitHub Pages.
@@ -41,6 +42,16 @@ _Coming soon._
 - **Progress per exercise** (filterable by 3 months / 6 months / 1 year / all): chart over time for max weight, estimated 1RM (Epley:
   `weight × (1 + reps / 30)`) and session volume (Σ reps × kg), plus personal records.
 - **Body weight** log with a chart.
+- **Nutrition**:
+  - A food diary by meal, with calories and macros against daily targets.
+  - Targets are calculated with Mifflin-St Jeor (activity level and goal) or set by hand.
+  - Food comes from a built-in database of ~130 common Spanish foods, your own foods, or
+    [Open Food Facts](https://world.openfoodfacts.org). You can search Open Food Facts or **scan
+    a barcode** with the camera (ZXing compiled to WebAssembly, self-hosted and lazy-loaded,
+    because iOS Safari has no `BarcodeDetector`).
+  - 16 fit recipes, with macros computed from their ingredients. The app suggests the ones that
+    fit what is left of the day.
+  - Recent foods remember the last amount you logged, and you can copy the previous day.
 - **Custom exercises**: add, edit and delete (with a warning if they have recorded sets). Ships with
   ~50 common free-weight, machine and cable exercises.
 - **Backups**: export/import all data as JSON (validated, with confirmation before overwriting) and
@@ -56,6 +67,7 @@ _Coming soon._
 | Storage     | [Dexie.js](https://dexie.org) on IndexedDB + `dexie-react-hooks` |
 | PWA         | [vite-plugin-pwa](https://vite-pwa-org.netlify.app) (Workbox)    |
 | Charts      | [Recharts](https://recharts.org) (lazy-loaded)                   |
+| Barcodes    | `barcode-detector` ponyfill + `zxing-wasm` (lazy-loaded)         |
 | Styling     | Tailwind CSS v4                                                  |
 | Routing     | React Router (`HashRouter`, so GitHub Pages never 404s)          |
 | Tests       | Vitest (+ `fake-indexeddb` for the data layer)                   |
@@ -66,7 +78,9 @@ _Coming soon._
 ```
 src/
 ├── db/            Dexie schema (versioned), seed data, repository (all writes), queries
-├── lib/           Pure, unit-tested logic: calculations, backup validation, CSV, formatting
+├── data/          Built-in routines, foods and recipes
+├── lib/           Pure, unit-tested logic: calculations, nutrition, Open Food Facts parsing,
+│                  backup validation, CSV, formatting
 ├── hooks/         Small React hooks
 ├── components/    UI building blocks (set editor, exercise picker, charts, dialogs…)
 ├── pages/         One file per screen
@@ -130,14 +144,16 @@ greatly reduces that risk, but **exporting a JSON backup regularly** (Settings �
 the safest option. On iPhone the export opens the share sheet, so you can save it to Files or
 iCloud Drive.
 
+Products found on Open Food Facts are saved on the device, so they can be logged offline next time.
+Only the search terms or the barcode are sent to Open Food Facts; nothing personal leaves the device.
+
 The Dexie schema is versioned (`src/db/db.ts`) so future versions can migrate existing data.
 
 ## Roadmap
 
 Planned:
 
-- [ ] Nutrition: food log with calories and macros, daily targets, healthy recipes
-
+- [ ] Edit and delete your own foods; weekly nutrition charts
 - [ ] Rest timer between sets
 - [ ] Notifications
 - [ ] Optional cloud sync

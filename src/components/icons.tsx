@@ -49,3 +49,21 @@ export const ChevronLeftIcon = (p: P) => (
     <path d="m15 18-6-6 6-6" />
   </svg>
 );
+export const DietIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M12 7c-1.5-1.3-4-1.6-5.6-.3C4.5 8.3 4.6 11.6 6 14.6 7.3 17.4 9.4 20 11 20c.6 0 .8-.3 1-.3s.4.3 1 .3c1.6 0 3.7-2.6 5-5.4 1.4-3 1.5-6.3-.4-7.9C17 5.4 14.5 5.7 13 7z" />
+    <path d="M12 7c0-2 1-3.5 3-4" />
+  </svg>
+);
+export const CameraIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2" />
+    <path d="M8 8v8M11 8v8M14 8v8M17 8v8" />
+  </svg>
+);
+export const SearchIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </svg>
+);
