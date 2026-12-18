@@ -34,6 +34,11 @@ export interface Workout {
   /** Start time of the workout. */
   date: number;
   notes?: string;
+  /**
+   * Exercises of the workout in display order, including those without sets
+   * yet. Optional: older workouts only have sets (see `workoutExercises`).
+   */
+  exerciseIds?: number[];
   /** Undefined while the workout is in progress. */
   finishedAt?: number;
 }

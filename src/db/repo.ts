@@ -1,7 +1,7 @@
 import { db as defaultDb, type GymDB } from './db';
 import type { BodyLog, Exercise, MuscleGroup, WorkoutSet } from './types';
 import { defaultMusclesForGroup, type MuscleTargets } from '../lib/muscles';
-import { nextOrder } from '../lib/calculations';
+import { moveItem, nextOrder, workoutExercises } from '../lib/calculations';
 import { BACKUP_APP_ID, BACKUP_FORMAT_VERSION, type BackupData } from '../lib/backup';
 
 /** All write operations live here so pages stay thin and the logic is testable. */
@@ -12,15 +12,61 @@ export function createRepo(db: GymDB) {
       return all.find((w) => w.finishedAt === undefined) ?? null;
     },
 
-    /** Starts a workout, or returns the one already in progress. */
-    async startWorkout(now = Date.now()): Promise<number> {
+    /** Starts a workout (optionally with exercises), or returns the one already in progress. */
+    async startWorkout(now = Date.now(), exerciseIds: number[] = []): Promise<number> {
       return db.transaction('rw', db.workouts, async () => {
         const active = await this.getActiveWorkout();
         if (active) return active.id;
-        return db.workouts.add({ date: now });
+        return db.workouts.add({ date: now, exerciseIds: [...new Set(exerciseIds)] });
       });
     },
 
+    /** Starts a new workout with the same exercises as `sourceId`. */
+    async repeatWorkout(sourceId: number, now = Date.now()): Promise<number> {
+      const source = await db.workouts.get(sourceId);
+      const sets = await db.sets.where('workoutId').equals(sourceId).toArray();
+      return this.startWorkout(now, source ? workoutExercises(source, sets) : []);
+    },
+
+    /** Current exercise list of a workout, materialised from its sets if needed. */
+    async getWorkoutExercises(workoutId: number): Promise<number[]> {
+      const workout = await db.workouts.get(workoutId);
+      if (!workout) return [];
+      const sets = await db.sets.where('workoutId').equals(workoutId).toArray();
+      return workoutExercises(workout, sets);
+    },
+
+    async addExercisesToWorkout(workoutId: number, exerciseIds: number[]) {
+      await db.transaction('rw', db.workouts, db.sets, async () => {
+        const current = await this.getWorkoutExercises(workoutId);
+        const next = [...current, ...exerciseIds.filter((id) => !current.includes(id))];
+        await db.workouts.update(workoutId, { exerciseIds: [...new Set(next)] });
+      });
+    },
+
+    async moveExerciseInWorkout(workoutId: number, exerciseId: number, delta: -1 | 1) {
+      await db.transaction('rw', db.workouts, db.sets, async () => {
+        const current = await this.getWorkoutExercises(workoutId);
+        await db.workouts.update(workoutId, { exerciseIds: moveItem(current, exerciseId, delta) });
+      });
+    },
+
+    /** Removes the exercise and its sets from one workout. */
+    async removeExerciseFromWorkout(workoutId: number, exerciseId: number) {
+      await db.transaction('rw', db.workouts, db.sets, async () => {
+        const current = await this.getWorkoutExercises(workoutId);
+        await db.sets
+          .where('workoutId')
+          .equals(workoutId)
+          .filter((s) => s.exerciseId === exerciseId)
+          .delete();
+        await db.workouts.update(workoutId, {
+          exerciseIds: current.filter((id) => id !== exerciseId),
+        });
+      });
+    },
+
+    /** Finishes the workout. Exercises left without sets are dropped from it. */
     async finishWorkout(id: number, now = Date.now()) {
       const count = await db.sets.where('workoutId').equals(id).count();
       if (count === 0) {
@@ -28,7 +74,10 @@ export function createRepo(db: GymDB) {
         await db.workouts.delete(id);
         return false;
       }
-      await db.workouts.update(id, { finishedAt: now });
+      const sets = await db.sets.where('workoutId').equals(id).toArray();
+      const done = new Set(sets.map((s) => s.exerciseId));
+      const exerciseIds = (await this.getWorkoutExercises(id)).filter((e) => done.has(e));
+      await db.workouts.update(id, { finishedAt: now, exerciseIds });
       return true;
     },
 
@@ -93,10 +142,15 @@ export function createRepo(db: GymDB) {
       return db.sets.where('exerciseId').equals(id).count();
     },
 
-    /** Deletes the exercise and every set recorded for it. */
+    /** Deletes the exercise, every set recorded for it and its place in workouts. */
     async deleteExercise(id: number) {
-      await db.transaction('rw', db.exercises, db.sets, async () => {
+      await db.transaction('rw', db.exercises, db.sets, db.workouts, async () => {
         await db.sets.where('exerciseId').equals(id).delete();
+        await db.workouts
+          .filter((w) => w.exerciseIds?.includes(id) ?? false)
+          .modify((w) => {
+            w.exerciseIds = w.exerciseIds!.filter((e) => e !== id);
+          });
         await db.exercises.delete(id);
       });
     },

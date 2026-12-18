@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Exercise, Workout, WorkoutSet } from '../db/types';
 import { fetchLastSession } from '../db/queries';
-import { formatShortDate, formatNumber } from '../lib/format';
+import { suggestNextSet, type SetValues } from '../lib/calculations';
+import { formatNumber, formatSet, formatShortDate } from '../lib/format';
+import Modal from './Modal';
 import SetChips from './SetChips';
 import { Button, Card } from './ui';
 import { PlusIcon } from './icons';
@@ -11,30 +14,15 @@ interface Props {
   exercise: Exercise | undefined;
   exerciseId: number;
   sets: WorkoutSet[];
-  onAddSet: () => void;
+  isFirst: boolean;
+  isLast: boolean;
+  /** Add a set with these values right away. */
+  onQuickAdd: (values: SetValues) => void;
+  /** Open the set editor for a new set, pre-filled with `initial`. */
+  onCustomAdd: (initial: SetValues | null) => void;
   onEditSet: (set: WorkoutSet) => void;
-}
-
-function LastTime({ exerciseId, workout }: { exerciseId: number; workout: Workout }) {
-  const last = useLiveQuery(
-    () => fetchLastSession(exerciseId, workout),
-    [exerciseId, workout.id, workout.date],
-  );
-  if (last === undefined) return null;
-  return (
-    <div className="mt-3 rounded-xl border border-dashed border-neutral-700 p-3">
-      {last ? (
-        <>
-          <p className="mb-1.5 text-xs font-semibold tracking-wide text-neutral-400 uppercase">
-            Última vez · {formatShortDate(last.workout.date)}
-          </p>
-          <SetChips sets={last.sets} />
-        </>
-      ) : (
-        <p className="text-sm text-neutral-500">Primera vez que haces este ejercicio 💪</p>
-      )}
-    </div>
-  );
+  onMove: (delta: -1 | 1) => void;
+  onRemove: () => void;
 }
 
 export default function ExerciseBlock({
@@ -42,47 +30,140 @@ export default function ExerciseBlock({
   exercise,
   exerciseId,
   sets,
-  onAddSet,
+  isFirst,
+  isLast,
+  onQuickAdd,
+  onCustomAdd,
   onEditSet,
+  onMove,
+  onRemove,
 }: Props) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const last = useLiveQuery(
+    () => fetchLastSession(exerciseId, workout),
+    [exerciseId, workout.id, workout.date],
+  );
+  const suggestion = last === undefined ? null : suggestNextSet(sets, last?.sets);
+  const name = exercise?.name ?? 'Ejercicio borrado';
+
   return (
     <Card>
-      <h3 className="text-lg font-semibold">{exercise?.name ?? 'Ejercicio borrado'}</h3>
-      {exercise && <p className="text-sm text-neutral-400">{exercise.muscleGroup}</p>}
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h3 className="text-lg font-semibold">{name}</h3>
+          {exercise && <p className="text-sm text-neutral-400">{exercise.muscleGroup}</p>}
+        </div>
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-xl text-neutral-400 active:bg-surface-2"
+          aria-label={`Opciones de ${name}`}
+        >
+          ⋯
+        </button>
+      </div>
 
-      <ol className="mt-3 flex flex-col gap-1.5">
-        {sets.map((s, i) => (
-          <li key={s.id}>
-            <button
-              type="button"
-              onClick={() => onEditSet(s)}
-              className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-surface-2 px-3 text-left tabular-nums active:bg-neutral-700"
-              aria-label={`Editar serie ${i + 1}`}
+      {sets.length > 0 && (
+        <ol className="mt-3 flex flex-col gap-1.5">
+          {sets.map((s, i) => (
+            <li key={s.id}>
+              <button
+                type="button"
+                onClick={() => onEditSet(s)}
+                className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-surface-2 px-3 text-left tabular-nums active:bg-neutral-700"
+                aria-label={`Editar serie ${i + 1}`}
+              >
+                <span className="w-6 text-sm text-neutral-400">{i + 1}</span>
+                <span className="flex-1 text-lg font-semibold">
+                  {formatNumber(s.weightKg)}{' '}
+                  <span className="text-sm font-normal text-neutral-400">kg</span>
+                  {'  ×  '}
+                  {s.reps} <span className="text-sm font-normal text-neutral-400">reps</span>
+                </span>
+                {s.rpe !== undefined && (
+                  <span className="text-sm text-neutral-400">RPE {formatNumber(s.rpe)}</span>
+                )}
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <div className="mt-2 flex gap-2">
+        <Button
+          variant={sets.length === 0 ? 'primary' : 'secondary'}
+          className="flex-1"
+          onClick={() => (suggestion ? onQuickAdd(suggestion) : onCustomAdd(null))}
+          aria-label={`Añadir serie a ${name}`}
+        >
+          <PlusIcon className="size-5" />
+          {suggestion ? (
+            <span className="tabular-nums">
+              Serie {sets.length + 1} · {formatSet(suggestion)}
+            </span>
+          ) : (
+            'Añadir serie'
+          )}
+        </Button>
+        {suggestion && (
+          <Button
+            onClick={() => onCustomAdd(suggestion)}
+            aria-label={`Añadir serie con otros valores a ${name}`}
+            className="px-3"
+          >
+            ✎
+          </Button>
+        )}
+      </div>
+
+      {last !== undefined && (
+        <div className="mt-3 rounded-xl border border-dashed border-neutral-700 p-3">
+          {last ? (
+            <>
+              <p className="mb-1.5 text-xs font-semibold tracking-wide text-neutral-400 uppercase">
+                Última vez · {formatShortDate(last.workout.date)}
+              </p>
+              <SetChips sets={last.sets} />
+            </>
+          ) : (
+            <p className="text-sm text-neutral-500">Primera vez que haces este ejercicio</p>
+          )}
+        </div>
+      )}
+
+      {menuOpen && (
+        <Modal title={name} onClose={() => setMenuOpen(false)}>
+          <div className="flex flex-col gap-2">
+            <Button
+              disabled={isFirst}
+              onClick={() => {
+                onMove(-1);
+                setMenuOpen(false);
+              }}
             >
-              <span className="w-6 text-sm text-neutral-400">{i + 1}</span>
-              <span className="flex-1 text-lg font-semibold">
-                {formatNumber(s.weightKg)}{' '}
-                <span className="text-sm font-normal text-neutral-400">kg</span>
-                {'  ×  '}
-                {s.reps} <span className="text-sm font-normal text-neutral-400">reps</span>
-              </span>
-              {s.rpe !== undefined && (
-                <span className="text-sm text-neutral-400">RPE {formatNumber(s.rpe)}</span>
-              )}
-            </button>
-          </li>
-        ))}
-      </ol>
-
-      <Button
-        onClick={onAddSet}
-        className="mt-2 w-full"
-        aria-label={`Añadir serie a ${exercise?.name ?? 'ejercicio'}`}
-      >
-        <PlusIcon className="size-5" /> Añadir serie
-      </Button>
-
-      <LastTime exerciseId={exerciseId} workout={workout} />
+              ↑ Subir
+            </Button>
+            <Button
+              disabled={isLast}
+              onClick={() => {
+                onMove(1);
+                setMenuOpen(false);
+              }}
+            >
+              ↓ Bajar
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                setMenuOpen(false);
+                onRemove();
+              }}
+            >
+              Quitar del entreno
+            </Button>
+          </div>
+        </Modal>
+      )}
     </Card>
   );
 }

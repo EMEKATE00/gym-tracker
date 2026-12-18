@@ -86,11 +86,16 @@ export function validateBackup(input: unknown): ValidationResult {
         : null,
     );
     const workouts = list(input, 'workouts', 'entrenos', (o) =>
-      isId(o.id) && isNum(o.date) && isOptStr(o.notes) && isOptNum(o.finishedAt)
+      isId(o.id) &&
+      isNum(o.date) &&
+      isOptStr(o.notes) &&
+      isOptNum(o.finishedAt) &&
+      (o.exerciseIds === undefined || (Array.isArray(o.exerciseIds) && o.exerciseIds.every(isId)))
         ? {
             id: o.id,
             date: o.date,
             notes: (o.notes as string | null) ?? undefined,
+            exerciseIds: o.exerciseIds as number[] | undefined,
             finishedAt: (o.finishedAt as number | null) ?? undefined,
           }
         : null,
@@ -129,6 +134,12 @@ export function validateBackup(input: unknown): ValidationResult {
 
     const exerciseIds = new Set(exercises.map((e) => e.id));
     const workoutIds = new Set(workouts.map((w) => w.id));
+    // Drop references to exercises that are not in the backup.
+    for (const w of workouts) {
+      if (w.exerciseIds) w.exerciseIds = w.exerciseIds.filter((id) => exerciseIds.has(id));
+      else delete w.exerciseIds;
+    }
+
     const orphan = sets.find((s) => !exerciseIds.has(s.exerciseId) || !workoutIds.has(s.workoutId));
     if (orphan) {
       throw new InvalidBackup(`La serie ${orphan.id} apunta a un ejercicio o entreno inexistente.`);

@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { repo } from '../db/repo';
-import { fetchExerciseMap, fetchLastSession, fetchWorkoutSets } from '../db/queries';
-import type { Exercise, Workout, WorkoutSet } from '../db/types';
-import { exerciseOrder } from '../lib/calculations';
+import { fetchExerciseMap, fetchWorkoutSets } from '../db/queries';
+import type { Workout, WorkoutSet } from '../db/types';
+import { workoutExercises, type SetValues } from '../lib/calculations';
+import { plural } from '../lib/format';
+import ConfirmDialog from './ConfirmDialog';
 import ExerciseBlock from './ExerciseBlock';
 import ExercisePicker from './ExercisePicker';
-import SetEditor, { type SetValues } from './SetEditor';
+import SetEditor from './SetEditor';
 import { Button } from './ui';
 import { PlusIcon } from './icons';
 
 type Editing =
-  | { mode: 'new'; exercise: Exercise; initial?: Partial<SetValues> }
+  | { mode: 'new'; exerciseId: number; initial: SetValues | null }
   | { mode: 'edit'; set: WorkoutSet };
 
 /** Exercises and sets of one workout. Shared by the active workout and the history detail. */
@@ -20,58 +22,48 @@ export default function WorkoutEditor({ workout }: { workout: Workout }) {
   const exercises = useLiveQuery(fetchExerciseMap, []);
   const [picking, setPicking] = useState(false);
   const [editing, setEditing] = useState<Editing | null>(null);
+  const [removing, setRemoving] = useState<{ exerciseId: number; setCount: number } | null>(null);
 
   if (!sets || !exercises) return null;
-  const order = exerciseOrder(sets);
-
-  const pickExercise = async (exercise: Exercise) => {
-    setPicking(false);
-    // Pre-fill with the last set done of this exercise: today, or the previous session.
-    const today = sets.filter((s) => s.exerciseId === exercise.id).at(-1);
-    const previous = today ?? (await fetchLastSession(exercise.id, workout))?.sets[0];
-    setEditing({ mode: 'new', exercise, initial: previous });
-  };
-
-  const addCopy = (exerciseId: number) => {
-    const last = sets.filter((s) => s.exerciseId === exerciseId).at(-1);
-    if (!last) return;
-    void repo.addSet({
-      workoutId: workout.id,
-      exerciseId,
-      reps: last.reps,
-      weightKg: last.weightKg,
-      rpe: last.rpe,
-    });
-  };
+  const order = workoutExercises(workout, sets);
 
   const save = async (values: SetValues) => {
     if (!editing) return;
     if (editing.mode === 'new') {
-      await repo.addSet({ workoutId: workout.id, exerciseId: editing.exercise.id, ...values });
+      await repo.addSet({ workoutId: workout.id, exerciseId: editing.exerciseId, ...values });
     } else {
       await repo.updateSet(editing.set.id, values);
     }
     setEditing(null);
   };
 
-  const editingTitle =
-    editing?.mode === 'new'
-      ? editing.exercise.name
-      : editing
-        ? `Editar · ${exercises.get(editing.set.exerciseId)?.name ?? 'serie'}`
-        : '';
+  const askRemove = (exerciseId: number) => {
+    const setCount = sets.filter((s) => s.exerciseId === exerciseId).length;
+    if (setCount === 0) void repo.removeExerciseFromWorkout(workout.id, exerciseId);
+    else setRemoving({ exerciseId, setCount });
+  };
+
+  const editingExerciseId = editing?.mode === 'new' ? editing.exerciseId : editing?.set.exerciseId;
+  const editingName = editingExerciseId ? (exercises.get(editingExerciseId)?.name ?? 'Serie') : '';
 
   return (
     <div className="flex flex-col gap-3">
-      {order.map((exerciseId) => (
+      {order.map((exerciseId, i) => (
         <ExerciseBlock
           key={exerciseId}
           workout={workout}
           exerciseId={exerciseId}
           exercise={exercises.get(exerciseId)}
           sets={sets.filter((s) => s.exerciseId === exerciseId)}
-          onAddSet={() => addCopy(exerciseId)}
+          isFirst={i === 0}
+          isLast={i === order.length - 1}
+          onQuickAdd={(values) =>
+            void repo.addSet({ workoutId: workout.id, exerciseId, ...values })
+          }
+          onCustomAdd={(initial) => setEditing({ mode: 'new', exerciseId, initial })}
           onEditSet={(set) => setEditing({ mode: 'edit', set })}
+          onMove={(delta) => void repo.moveExerciseInWorkout(workout.id, exerciseId, delta)}
+          onRemove={() => askRemove(exerciseId)}
         />
       ))}
 
@@ -80,18 +72,25 @@ export default function WorkoutEditor({ workout }: { workout: Workout }) {
         onClick={() => setPicking(true)}
         className="min-h-14 border border-dashed border-neutral-600"
       >
-        <PlusIcon className="size-5" /> Añadir ejercicio
+        <PlusIcon className="size-5" /> Añadir ejercicios
       </Button>
 
       {picking && (
-        <ExercisePicker usedIds={order} onSelect={pickExercise} onClose={() => setPicking(false)} />
+        <ExercisePicker
+          usedIds={order}
+          onConfirm={(ids) => {
+            setPicking(false);
+            void repo.addExercisesToWorkout(workout.id, ids);
+          }}
+          onClose={() => setPicking(false)}
+        />
       )}
 
       {editing && (
         <SetEditor
-          key={editing.mode === 'edit' ? editing.set.id : `new-${editing.exercise.id}`}
-          title={editingTitle}
-          initial={editing.mode === 'edit' ? editing.set : editing.initial}
+          key={editing.mode === 'edit' ? editing.set.id : `new-${editing.exerciseId}`}
+          title={editing.mode === 'edit' ? `Editar · ${editingName}` : editingName}
+          initial={editing.mode === 'edit' ? editing.set : (editing.initial ?? undefined)}
           onSave={save}
           onDelete={
             editing.mode === 'edit'
@@ -103,6 +102,21 @@ export default function WorkoutEditor({ workout }: { workout: Workout }) {
           }
           onClose={() => setEditing(null)}
         />
+      )}
+
+      {removing && (
+        <ConfirmDialog
+          title={`¿Quitar ${exercises.get(removing.exerciseId)?.name ?? 'el ejercicio'}?`}
+          confirmLabel={`Quitar y borrar ${plural(removing.setCount, 'serie')}`}
+          danger
+          onConfirm={() => {
+            void repo.removeExerciseFromWorkout(workout.id, removing.exerciseId);
+            setRemoving(null);
+          }}
+          onCancel={() => setRemoving(null)}
+        >
+          Se borrarán las series de este ejercicio en este entreno.
+        </ConfirmDialog>
       )}
     </div>
   );

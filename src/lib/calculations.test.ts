@@ -4,10 +4,14 @@ import {
   exerciseOrder,
   exerciseProgress,
   lastSessionForExercise,
+  moveItem,
   nextOrder,
+  recentExerciseIds,
+  suggestNextSet,
   personalRecords,
   sessionStats,
   totalVolume,
+  workoutExercises,
   workoutSummary,
 } from './calculations';
 import type { Workout, WorkoutSet } from '../db/types';
@@ -135,5 +139,47 @@ describe('workout helpers', () => {
   it('computes the next order', () => {
     expect(nextOrder([])).toBe(0);
     expect(nextOrder([{ order: 0 }, { order: 4 }])).toBe(5);
+  });
+});
+
+describe('workoutExercises', () => {
+  const w2 = sets.filter((s) => s.workoutId === 2);
+  it('falls back to the order of the sets for old workouts', () => {
+    expect(workoutExercises({}, w2)).toEqual([SQUAT, BENCH]);
+  });
+  it('keeps the planned order, including exercises without sets', () => {
+    expect(workoutExercises({ exerciseIds: [BENCH, 99, SQUAT] }, w2)).toEqual([BENCH, 99, SQUAT]);
+  });
+  it('appends exercises that have sets but are not planned', () => {
+    expect(workoutExercises({ exerciseIds: [99] }, w2)).toEqual([99, SQUAT, BENCH]);
+  });
+});
+
+describe('suggestNextSet', () => {
+  const last = sets.filter((s) => s.workoutId === 2 && s.exerciseId === BENCH);
+  it('copies the first set of last time for the first set', () => {
+    expect(suggestNextSet([], last)).toEqual({ reps: 8, weightKg: 80, rpe: undefined });
+  });
+  it('copies the previous set of today afterwards', () => {
+    const today = [set(3, BENCH, 0, 6, 85), set(3, BENCH, 1, 5, 87.5)];
+    expect(suggestNextSet(today, last)).toMatchObject({ reps: 5, weightKg: 87.5 });
+  });
+  it('returns null the first time ever', () => {
+    expect(suggestNextSet([], undefined)).toBeNull();
+  });
+});
+
+describe('recentExerciseIds', () => {
+  it('orders by the last date each exercise was done', () => {
+    expect(recentExerciseIds(workouts, sets)).toEqual([BENCH, SQUAT]);
+    expect(recentExerciseIds(workouts, sets, 1)).toEqual([BENCH]);
+  });
+});
+
+describe('moveItem', () => {
+  it('moves up and down within bounds', () => {
+    expect(moveItem([1, 2, 3], 3, -1)).toEqual([1, 3, 2]);
+    expect(moveItem([1, 2, 3], 1, 1)).toEqual([2, 1, 3]);
+    expect(moveItem([1, 2, 3], 1, -1)).toEqual([1, 2, 3]);
   });
 });

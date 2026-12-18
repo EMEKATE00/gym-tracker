@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { repo } from '../db/repo';
 import type { Workout } from '../db/types';
-import { workoutSummary } from '../lib/calculations';
+import { workoutExercises, workoutSummary } from '../lib/calculations';
 import { plural, formatDate, formatDuration, formatTime, formatVolume } from '../lib/format';
 import { useNow } from '../hooks/useNow';
 import BackupReminder from '../components/BackupReminder';
@@ -98,21 +98,32 @@ function LastWorkoutCard() {
     const last = all.find((w) => w.finishedAt !== undefined);
     if (!last) return null;
     const sets = await db.sets.where('workoutId').equals(last.id).toArray();
-    return { workout: last, summary: workoutSummary(sets) };
+    const names = await Promise.all(
+      workoutExercises(last, sets).map(async (id) => (await db.exercises.get(id))?.name),
+    );
+    return {
+      workout: last,
+      summary: workoutSummary(sets),
+      names: names.filter((n): n is string => n !== undefined),
+    };
   }, []);
   if (!data) return null;
-  const { workout, summary } = data;
+  const { workout, summary, names } = data;
   return (
-    <Link to={`/historial/${workout.id}`} className="block">
-      <Card className="active:bg-surface-2">
+    <Card className="mb-4">
+      <Link to={`/historial/${workout.id}`} className="block">
         <p className="text-sm text-neutral-400">Último entreno</p>
         <p className="font-semibold">{formatDate(workout.date)}</p>
         <p className="text-sm text-neutral-400">
           {plural(summary.exerciseCount, 'ejercicio')} · {plural(summary.setCount, 'serie')} ·{' '}
           {formatVolume(summary.volume)}
         </p>
-      </Card>
-    </Link>
+        <p className="mt-1 line-clamp-2 text-sm text-neutral-300">{names.join(' · ')}</p>
+      </Link>
+      <Button className="mt-3 w-full" onClick={() => void repo.repeatWorkout(workout.id)}>
+        Repetir este entreno
+      </Button>
+    </Card>
   );
 }
 
@@ -133,8 +144,8 @@ export default function WorkoutPage() {
       >
         Empezar entreno
       </Button>
-      <WeekBodyMap />
       <LastWorkoutCard />
+      <WeekBodyMap />
     </>
   );
 }

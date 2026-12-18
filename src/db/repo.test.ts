@@ -90,6 +90,40 @@ describe('repo', () => {
     expect(await db.sets.count()).toBe(0);
   });
 
+  it('plans exercises, reorders, removes and repeats workouts', async () => {
+    const [a, b, c] = (await db.exercises.limit(3).toArray()).map((e) => e.id) as [
+      number,
+      number,
+      number,
+    ];
+    const id = await repo.startWorkout(1000);
+    await repo.addExercisesToWorkout(id, [a, b]);
+    await repo.addExercisesToWorkout(id, [b, c]);
+    expect(await repo.getWorkoutExercises(id)).toEqual([a, b, c]);
+
+    await repo.moveExerciseInWorkout(id, c, -1);
+    expect(await repo.getWorkoutExercises(id)).toEqual([a, c, b]);
+
+    await repo.addSet({ workoutId: id, exerciseId: a, reps: 5, weightKg: 50 });
+    await repo.addSet({ workoutId: id, exerciseId: c, reps: 5, weightKg: 50 });
+    await repo.removeExerciseFromWorkout(id, c);
+    expect(await repo.getWorkoutExercises(id)).toEqual([a, b]);
+    expect(await db.sets.count()).toBe(1);
+
+    // b has no sets: it is dropped on finish
+    await repo.finishWorkout(id, 2000);
+    expect((await db.workouts.get(id))!.exerciseIds).toEqual([a]);
+
+    const again = await repo.repeatWorkout(id, 3000);
+    expect(again).not.toBe(id);
+    expect(await repo.getWorkoutExercises(again)).toEqual([a]);
+    // only one active workout at a time
+    expect(await repo.repeatWorkout(id, 4000)).toBe(again);
+
+    await repo.deleteExercise(a);
+    expect(await repo.getWorkoutExercises(again)).toEqual([]);
+  });
+
   it('round-trips export and import', async () => {
     const id = await repo.startWorkout(1000);
     const ex = (await db.exercises.toCollection().first())!;

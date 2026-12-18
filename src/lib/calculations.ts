@@ -138,3 +138,60 @@ export function workoutSummary(sets: readonly WorkoutSet[]): WorkoutSummary {
 export function nextOrder(sets: readonly Pick<WorkoutSet, 'order'>[]): number {
   return sets.reduce((max, s) => Math.max(max, s.order), -1) + 1;
 }
+
+/**
+ * Exercises shown in a workout, in order: the planned list first, then any
+ * exercise that only appears in the sets (workouts created before the list existed).
+ */
+export function workoutExercises(
+  workout: Pick<Workout, 'exerciseIds'>,
+  sets: readonly WorkoutSet[],
+): number[] {
+  const ids = [...new Set(workout.exerciseIds ?? [])];
+  for (const id of exerciseOrder(sets)) if (!ids.includes(id)) ids.push(id);
+  return ids;
+}
+
+export type SetValues = Pick<WorkoutSet, 'reps' | 'weightKg' | 'rpe'>;
+
+/**
+ * Values for the next set of an exercise: repeat the previous set of today or,
+ * for the first set, the first set of last time. Null if there is nothing to copy.
+ */
+export function suggestNextSet(
+  todaySets: readonly WorkoutSet[],
+  lastTimeSets: readonly WorkoutSet[] | undefined,
+): SetValues | null {
+  const source =
+    [...todaySets].sort((a, b) => a.order - b.order).at(-1) ??
+    [...(lastTimeSets ?? [])].sort((a, b) => a.order - b.order)[0];
+  return source ? { reps: source.reps, weightKg: source.weightKg, rpe: source.rpe } : null;
+}
+
+/** Exercise ids by the date they were last done, most recent first. */
+export function recentExerciseIds(
+  workouts: readonly Workout[],
+  sets: readonly WorkoutSet[],
+  limit = 8,
+): number[] {
+  const date = new Map(workouts.map((w) => [w.id, w.date]));
+  const last = new Map<number, number>();
+  for (const s of sets) {
+    const d = date.get(s.workoutId);
+    if (d !== undefined && d > (last.get(s.exerciseId) ?? -Infinity)) last.set(s.exerciseId, d);
+  }
+  return [...last.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([id]) => id);
+}
+
+/** Moves `id` one position up (-1) or down (+1). Returns a new array. */
+export function moveItem<T>(list: readonly T[], item: T, delta: -1 | 1): T[] {
+  const from = list.indexOf(item);
+  const to = from + delta;
+  if (from === -1 || to < 0 || to >= list.length) return [...list];
+  const next = [...list];
+  [next[from], next[to]] = [next[to]!, next[from]!];
+  return next;
+}

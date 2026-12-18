@@ -33,6 +33,8 @@ export default function WorkoutDetailPage() {
     [id],
   );
 
+  const hasActive = useLiveQuery(async () => (await repo.getActiveWorkout()) !== null, []);
+
   if (workout === undefined) return null;
 
   return (
@@ -79,7 +81,20 @@ export default function WorkoutDetailPage() {
             />
           </div>
 
-          <Button variant="danger" className="mt-6 w-full" onClick={() => setConfirmDelete(true)}>
+          {workout.finishedAt !== undefined && (
+            <Button
+              className="mt-6 w-full"
+              disabled={hasActive}
+              onClick={async () => {
+                await repo.repeatWorkout(workout.id);
+                navigate('/');
+              }}
+            >
+              {hasActive ? 'Termina el entreno en curso para repetir este' : 'Repetir este entreno'}
+            </Button>
+          )}
+
+          <Button variant="danger" className="mt-2 w-full" onClick={() => setConfirmDelete(true)}>
             Borrar entreno
           </Button>
 
