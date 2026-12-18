@@ -1,0 +1,129 @@
+import { describe, expect, it } from 'vitest';
+import {
+  epley1RM,
+  exerciseOrder,
+  exerciseProgress,
+  lastSessionForExercise,
+  nextOrder,
+  personalRecords,
+  sessionStats,
+  totalVolume,
+  workoutSummary,
+} from './calculations';
+import type { Stored, Workout, WorkoutSet } from '../db/types';
+
+const DAY = 86_400_000;
+const workouts: Stored<Workout>[] = [
+  { id: 1, date: 1 * DAY, finishedAt: 1 * DAY + 3600 },
+  { id: 2, date: 3 * DAY, finishedAt: 3 * DAY + 3600 },
+  { id: 3, date: 5 * DAY }, // in progress
+];
+const BENCH = 10;
+const SQUAT = 20;
+let nextId = 1;
+const set = (workoutId: number, exerciseId: number, order: number, reps: number, weightKg: number) =>
+  ({ id: nextId++, workoutId, exerciseId, order, reps, weightKg }) satisfies WorkoutSet;
+
+const sets: WorkoutSet[] = [
+  set(1, BENCH, 0, 8, 80),
+  set(1, BENCH, 1, 6, 85),
+  set(1, SQUAT, 2, 5, 100),
+  set(2, SQUAT, 0, 5, 110),
+  set(2, BENCH, 2, 5, 90),
+  set(2, BENCH, 1, 8, 80),
+  set(3, BENCH, 0, 8, 82.5),
+];
+
+describe('epley1RM', () => {
+  it('applies weight × (1 + reps/30)', () => {
+    expect(epley1RM(100, 10)).toBeCloseTo(133.333, 3);
+    expect(epley1RM(60, 30)).toBe(120);
+  });
+  it('returns 0 for empty or invalid sets', () => {
+    expect(epley1RM(0, 10)).toBe(0);
+    expect(epley1RM(100, 0)).toBe(0);
+  });
+});
+
+describe('volume and session stats', () => {
+  it('sums reps × kg', () => {
+    expect(totalVolume([{ reps: 10, weightKg: 50 }, { reps: 5, weightKg: 100 }])).toBe(1000);
+    expect(totalVolume([])).toBe(0);
+  });
+  it('computes max weight, best 1RM and volume', () => {
+    const stats = sessionStats([
+      { reps: 10, weightKg: 100 },
+      { reps: 1, weightKg: 120 },
+    ]);
+    expect(stats.maxWeight).toBe(120);
+    expect(stats.best1RM).toBeCloseTo(133.333, 3);
+    expect(stats.volume).toBe(1120);
+  });
+});
+
+describe('exerciseProgress', () => {
+  it('returns one point per workout, oldest first', () => {
+    const points = exerciseProgress(BENCH, [...workouts].reverse(), sets);
+    expect(points.map((p) => p.workoutId)).toEqual([1, 2, 3]);
+    expect(points[0]).toMatchObject({ maxWeight: 85, volume: 8 * 80 + 6 * 85 });
+    expect(points[1]!.maxWeight).toBe(90);
+  });
+  it('ignores workouts without the exercise', () => {
+    expect(exerciseProgress(999, workouts, sets)).toEqual([]);
+  });
+});
+
+describe('personalRecords', () => {
+  it('finds the best value of each metric', () => {
+    const pr = personalRecords(exerciseProgress(BENCH, workouts, sets));
+    expect(pr.maxWeight).toMatchObject({ value: 90, workoutId: 2 });
+    expect(pr.best1RM).toMatchObject({ value: 105, workoutId: 2 }); // 90 × (1 + 5/30)
+    expect(pr.maxVolume).toMatchObject({ value: 1150, workoutId: 1 });
+  });
+  it('keeps the earliest session on ties', () => {
+    const pr = personalRecords([
+      { workoutId: 1, date: 1, maxWeight: 50, best1RM: 60, volume: 100 },
+      { workoutId: 2, date: 2, maxWeight: 50, best1RM: 60, volume: 100 },
+    ]);
+    expect(pr.maxWeight?.workoutId).toBe(1);
+  });
+  it('returns null when there is no data', () => {
+    expect(personalRecords([])).toEqual({ maxWeight: null, best1RM: null, maxVolume: null });
+  });
+});
+
+describe('lastSessionForExercise', () => {
+  it('returns the most recent previous workout with the exercise, sets in order', () => {
+    const last = lastSessionForExercise(BENCH, 3, workouts, sets);
+    expect(last?.workout.id).toBe(2);
+    expect(last?.sets.map((s) => s.weightKg)).toEqual([80, 90]);
+  });
+  it('skips workouts that do not contain the exercise', () => {
+    const last = lastSessionForExercise(SQUAT, 3, workouts, sets);
+    expect(last?.workout.id).toBe(2);
+  });
+  it('only considers workouts before the given date', () => {
+    const last = lastSessionForExercise(BENCH, 2, workouts, sets, 3 * DAY);
+    expect(last?.workout.id).toBe(1);
+  });
+  it('returns null the first time an exercise is done', () => {
+    expect(lastSessionForExercise(BENCH, 1, workouts, sets, 1 * DAY)).toBeNull();
+  });
+});
+
+describe('workout helpers', () => {
+  it('orders exercises by first appearance', () => {
+    expect(exerciseOrder(sets.filter((s) => s.workoutId === 2))).toEqual([SQUAT, BENCH]);
+  });
+  it('summarises a workout', () => {
+    expect(workoutSummary(sets.filter((s) => s.workoutId === 1))).toEqual({
+      exerciseCount: 2,
+      setCount: 3,
+      volume: 640 + 510 + 500,
+    });
+  });
+  it('computes the next order', () => {
+    expect(nextOrder([])).toBe(0);
+    expect(nextOrder([{ order: 0 }, { order: 4 }])).toBe(5);
+  });
+});

@@ -1,0 +1,155 @@
+import {
+  MUSCLE_GROUPS,
+  type BodyLog,
+  type Exercise,
+  type MuscleGroup,
+  type Stored,
+  type Workout,
+  type WorkoutSet,
+} from '../db/types';
+
+export const BACKUP_APP_ID = 'gym-tracker';
+export const BACKUP_FORMAT_VERSION = 1;
+
+export interface BackupData {
+  app: typeof BACKUP_APP_ID;
+  formatVersion: number;
+  exportedAt: number;
+  exercises: Stored<Exercise>[];
+  workouts: Stored<Workout>[];
+  sets: Stored<WorkoutSet>[];
+  bodyLogs: Stored<BodyLog>[];
+}
+
+export type ValidationResult = { ok: true; data: BackupData } | { ok: false; error: string };
+
+type Obj = { [key: string]: unknown };
+const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const isId = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0;
+const isOptNum = (v: unknown) => v === undefined || v === null || isNum(v);
+const isOptStr = (v: unknown) => v === undefined || v === null || typeof v === 'string';
+
+class InvalidBackup extends Error {}
+
+function list<T>(root: Obj, key: string, label: string, parse: (o: Obj) => T | null): T[] {
+  const value = root[key];
+  if (!Array.isArray(value)) throw new InvalidBackup(`Falta la lista de ${label}.`);
+  return value.map((item, i) => {
+    const parsed = isObj(item) ? parse(item) : null;
+    if (parsed === null) throw new InvalidBackup(`El elemento ${i + 1} de ${label} no es válido.`);
+    return parsed;
+  });
+}
+
+function assertUniqueIds(items: { id: number }[], label: string) {
+  if (new Set(items.map((i) => i.id)).size !== items.length) {
+    throw new InvalidBackup(`Hay ids duplicados en ${label}.`);
+  }
+}
+
+/** Validates a parsed JSON backup and normalises it (drops unknown fields, nulls → undefined). */
+export function validateBackup(input: unknown): ValidationResult {
+  try {
+    if (!isObj(input) || input.app !== BACKUP_APP_ID) {
+      throw new InvalidBackup('El archivo no es una copia de seguridad de Gym Tracker.');
+    }
+    if (!isNum(input.formatVersion) || input.formatVersion > BACKUP_FORMAT_VERSION) {
+      throw new InvalidBackup(
+        'La copia es de una versión más reciente de la app. Actualiza la app e inténtalo de nuevo.',
+      );
+    }
+
+    const exercises = list(input, 'exercises', 'ejercicios', (o) =>
+      isId(o.id) &&
+      typeof o.name === 'string' &&
+      o.name.trim() !== '' &&
+      MUSCLE_GROUPS.includes(o.muscleGroup as MuscleGroup) &&
+      typeof o.isCustom === 'boolean' &&
+      isNum(o.createdAt)
+        ? {
+            id: o.id,
+            name: o.name,
+            muscleGroup: o.muscleGroup as MuscleGroup,
+            isCustom: o.isCustom,
+            createdAt: o.createdAt,
+          }
+        : null,
+    );
+    const workouts = list(input, 'workouts', 'entrenos', (o) =>
+      isId(o.id) && isNum(o.date) && isOptStr(o.notes) && isOptNum(o.finishedAt)
+        ? {
+            id: o.id,
+            date: o.date,
+            notes: (o.notes as string | null) ?? undefined,
+            finishedAt: (o.finishedAt as number | null) ?? undefined,
+          }
+        : null,
+    );
+    const sets = list(input, 'sets', 'series', (o) =>
+      isId(o.id) &&
+      isId(o.workoutId) &&
+      isId(o.exerciseId) &&
+      isNum(o.order) &&
+      isNum(o.reps) &&
+      o.reps >= 0 &&
+      isNum(o.weightKg) &&
+      o.weightKg >= 0 &&
+      isOptNum(o.rpe)
+        ? {
+            id: o.id,
+            workoutId: o.workoutId,
+            exerciseId: o.exerciseId,
+            order: o.order,
+            reps: o.reps,
+            weightKg: o.weightKg,
+            rpe: (o.rpe as number | null) ?? undefined,
+          }
+        : null,
+    );
+    const bodyLogs = list(input, 'bodyLogs', 'registros de peso corporal', (o) =>
+      isId(o.id) && isNum(o.date) && isNum(o.bodyWeightKg) && o.bodyWeightKg > 0
+        ? { id: o.id, date: o.date, bodyWeightKg: o.bodyWeightKg }
+        : null,
+    );
+
+    assertUniqueIds(exercises, 'ejercicios');
+    assertUniqueIds(workouts, 'entrenos');
+    assertUniqueIds(sets, 'series');
+    assertUniqueIds(bodyLogs, 'registros de peso corporal');
+
+    const exerciseIds = new Set(exercises.map((e) => e.id));
+    const workoutIds = new Set(workouts.map((w) => w.id));
+    const orphan = sets.find((s) => !exerciseIds.has(s.exerciseId) || !workoutIds.has(s.workoutId));
+    if (orphan) {
+      throw new InvalidBackup(`La serie ${orphan.id} apunta a un ejercicio o entreno inexistente.`);
+    }
+
+    return {
+      ok: true,
+      data: {
+        app: BACKUP_APP_ID,
+        formatVersion: input.formatVersion,
+        exportedAt: isNum(input.exportedAt) ? input.exportedAt : 0,
+        exercises,
+        workouts,
+        sets,
+        bodyLogs,
+      },
+    };
+  } catch (e) {
+    if (e instanceof InvalidBackup) return { ok: false, error: e.message };
+    throw e;
+  }
+}
+
+/** Parses the text of a backup file. Never throws. */
+export function parseBackup(text: string): ValidationResult {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    return { ok: false, error: 'El archivo no es un JSON válido.' };
+  }
+  return validateBackup(json);
+}
