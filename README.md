@@ -25,13 +25,21 @@ _Coming soon._
   did that exercise.
 - **Crash-proof**: the workout in progress is saved to IndexedDB on every change, so closing the app
   loses nothing.
+- **Routines**: four built-in templates for a machine gym (Full Body, Upper/Lower, Push/Pull/Legs,
+  5-day split) that you copy and edit, or build your own. Each exercise has target sets and a rep
+  range, the app suggests the next day, and uses double progression: when you hit the top of the
+  range in every set, the next session suggests +2.5 kg.
+- **Muscle map**: front/back body figure shaded by weekly sets per muscle (primary muscles count 1,
+  secondary ½), for your training and for each routine's planned volume.
+- **Fast logging**: one-tap "add set" that repeats the previous set (or last time's), multi-select
+  exercise picker with recent exercises, repeat any past workout.
 - **History**: workouts by date with a summary (exercises, sets, total volume). Edit or delete any
   workout.
 - **Progress per exercise**: chart over time for max weight, estimated 1RM (Epley:
   `weight × (1 + reps / 30)`) and session volume (Σ reps × kg), plus personal records.
 - **Body weight** log with a chart.
 - **Custom exercises**: add, edit and delete (with a warning if they have recorded sets). Ships with
-  25 common exercises.
+  ~50 common free-weight, machine and cable exercises.
 - **Backups**: export/import all data as JSON (validated, with confirmation before overwriting) and
   export sets as CSV. Reminder if the last export is older than 14 days.
 - **Persistent storage** requested via `navigator.storage.persist()`; its status is shown in Settings.
@@ -123,9 +131,11 @@ The Dexie schema is versioned (`src/db/db.ts`) so future versions can migrate ex
 
 ## Roadmap
 
-Not in v1, planned for later:
+Planned:
 
-- [ ] Saved routines / workout templates
+- [ ] Nutrition: food log with calories and macros, daily targets, healthy recipes
+- [ ] More charts: weekly volume per muscle over time, training frequency
+
 - [ ] Rest timer between sets
 - [ ] Notifications
 - [ ] Optional cloud sync

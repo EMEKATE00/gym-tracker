@@ -1,5 +1,7 @@
 import { db as defaultDb, type GymDB } from './db';
-import type { BodyLog, Exercise, MuscleGroup, WorkoutSet } from './types';
+import type { BodyLog, Exercise, MuscleGroup, Routine, WorkoutSet } from './types';
+import { findTemplate } from '../data/routineTemplates';
+import { SEED, toExercise } from './seed';
 import { defaultMusclesForGroup, type MuscleTargets } from '../lib/muscles';
 import { moveItem, nextOrder, workoutExercises } from '../lib/calculations';
 import { BACKUP_APP_ID, BACKUP_FORMAT_VERSION, type BackupData } from '../lib/backup';
@@ -142,16 +144,90 @@ export function createRepo(db: GymDB) {
       return db.sets.where('exerciseId').equals(id).count();
     },
 
-    /** Deletes the exercise, every set recorded for it and its place in workouts. */
+    /** Deletes the exercise, every set recorded for it and its place in workouts and routines. */
     async deleteExercise(id: number) {
-      await db.transaction('rw', db.exercises, db.sets, db.workouts, async () => {
+      await db.transaction('rw', [db.exercises, db.sets, db.workouts, db.routines], async () => {
         await db.sets.where('exerciseId').equals(id).delete();
+        await db.routines.toCollection().modify((r) => {
+          for (const d of r.days) d.exercises = d.exercises.filter((t) => t.exerciseId !== id);
+        });
         await db.workouts
           .filter((w) => w.exerciseIds?.includes(id) ?? false)
           .modify((w) => {
             w.exerciseIds = w.exerciseIds!.filter((e) => e !== id);
           });
         await db.exercises.delete(id);
+      });
+    },
+
+    // ---- Routines ----
+
+    /** Copies a built-in template into "Mis rutinas". Missing seed exercises are re-created. */
+    async createRoutineFromTemplate(key: string, now = Date.now()): Promise<number> {
+      const template = findTemplate(key);
+      if (!template) throw new Error(`Unknown template ${key}`);
+      return db.transaction('rw', db.exercises, db.routines, async () => {
+        const idByName = new Map((await db.exercises.toArray()).map((e) => [e.name, e.id]));
+        const resolve = async (name: string) => {
+          const known = idByName.get(name);
+          if (known !== undefined) return known;
+          const seed = SEED.find((s) => s.name === name);
+          if (!seed) return null;
+          const id = await db.exercises.add(toExercise(seed, now));
+          idByName.set(name, id);
+          return id;
+        };
+        const days: Routine['days'] = [];
+        for (const day of template.days) {
+          const exercises = [];
+          for (const [name, sets, repsMin, repsMax] of day.exercises) {
+            const exerciseId = await resolve(name);
+            if (exerciseId !== null) exercises.push({ exerciseId, sets, repsMin, repsMax });
+          }
+          days.push({ name: day.name, exercises });
+        }
+        return db.routines.add({
+          name: template.name,
+          description: template.description,
+          templateKey: template.key,
+          days,
+          createdAt: now,
+        });
+      });
+    },
+
+    async createRoutine(name: string, now = Date.now()): Promise<number> {
+      return db.routines.add({
+        name: name.trim() || 'Mi rutina',
+        days: [{ name: 'Día 1', exercises: [] }],
+        createdAt: now,
+      });
+    },
+
+    async saveRoutine(routine: Routine) {
+      await db.routines.put(routine);
+    },
+
+    async deleteRoutine(id: number) {
+      await db.routines.delete(id);
+    },
+
+    /** Starts a workout with the exercises and targets of a routine day. */
+    async startWorkoutFromRoutine(routineId: number, dayIndex: number, now = Date.now()) {
+      return db.transaction('rw', db.workouts, db.routines, async () => {
+        const active = await this.getActiveWorkout();
+        if (active) return active.id;
+        const routine = await db.routines.get(routineId);
+        const day = routine?.days[dayIndex];
+        if (!routine || !day) throw new Error('Routine day not found');
+        return db.workouts.add({
+          date: now,
+          exerciseIds: [...new Set(day.exercises.map((t) => t.exerciseId))],
+          targets: day.exercises.map((t) => ({ ...t })),
+          routineId,
+          routineDayIndex: dayIndex,
+          title: day.name,
+        });
       });
     },
 
@@ -164,7 +240,8 @@ export function createRepo(db: GymDB) {
     },
 
     async exportAll(now = Date.now()): Promise<BackupData> {
-      return db.transaction('r', db.exercises, db.workouts, db.sets, db.bodyLogs, async () => ({
+      const tables = [db.exercises, db.workouts, db.sets, db.bodyLogs, db.routines];
+      return db.transaction('r', tables, async () => ({
         app: BACKUP_APP_ID,
         formatVersion: BACKUP_FORMAT_VERSION,
         exportedAt: now,
@@ -172,18 +249,16 @@ export function createRepo(db: GymDB) {
         workouts: await db.workouts.toArray(),
         sets: await db.sets.toArray(),
         bodyLogs: await db.bodyLogs.toArray(),
+        routines: await db.routines.toArray(),
       }));
     },
 
     /** Replaces ALL data with the backup, atomically. */
     async importAll(data: BackupData) {
-      await db.transaction('rw', db.exercises, db.workouts, db.sets, db.bodyLogs, async () => {
-        await Promise.all([
-          db.exercises.clear(),
-          db.workouts.clear(),
-          db.sets.clear(),
-          db.bodyLogs.clear(),
-        ]);
+      const tables = [db.exercises, db.workouts, db.sets, db.bodyLogs, db.routines];
+      await db.transaction('rw', tables, async () => {
+        await Promise.all(tables.map((t) => t.clear()));
+        await db.routines.bulkAdd(data.routines);
         await db.exercises.bulkAdd(data.exercises);
         await db.workouts.bulkAdd(data.workouts);
         await db.sets.bulkAdd(data.sets);

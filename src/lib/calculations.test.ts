@@ -5,6 +5,8 @@ import {
   exerciseProgress,
   lastSessionForExercise,
   moveItem,
+  nextRoutineDayIndex,
+  reachedRepTarget,
   nextOrder,
   recentExerciseIds,
   suggestNextSet,
@@ -181,5 +183,60 @@ describe('moveItem', () => {
     expect(moveItem([1, 2, 3], 3, -1)).toEqual([1, 3, 2]);
     expect(moveItem([1, 2, 3], 1, 1)).toEqual([2, 1, 3]);
     expect(moveItem([1, 2, 3], 1, -1)).toEqual([1, 2, 3]);
+  });
+});
+
+describe('progression', () => {
+  const lastTime = [set(9, BENCH, 0, 10, 60), set(9, BENCH, 1, 10, 60), set(9, BENCH, 2, 12, 60)];
+  const target = { sets: 3, repsMin: 8, repsMax: 10 };
+
+  it('detects when every target set reached the top of the range', () => {
+    expect(reachedRepTarget(lastTime, target)).toBe(true);
+    expect(reachedRepTarget(lastTime.slice(0, 2), target)).toBe(false);
+    expect(reachedRepTarget([...lastTime.slice(0, 2), set(9, BENCH, 2, 9, 60)], target)).toBe(
+      false,
+    );
+  });
+
+  it('suggests +2.5 kg at the bottom of the range for the first set', () => {
+    expect(suggestNextSet([], lastTime, target)).toEqual({
+      reps: 8,
+      weightKg: 62.5,
+      increased: true,
+    });
+  });
+
+  it('does not raise bodyweight exercises', () => {
+    const bw = lastTime.map((s) => ({ ...s, weightKg: 0 }));
+    expect(suggestNextSet([], bw, target)).toMatchObject({ weightKg: 0, reps: 10 });
+  });
+
+  it('copies today once the first set is done', () => {
+    expect(suggestNextSet([set(3, BENCH, 0, 8, 62.5)], lastTime, target)).toEqual({
+      reps: 8,
+      weightKg: 62.5,
+      rpe: undefined,
+    });
+  });
+});
+
+describe('nextRoutineDayIndex', () => {
+  const routine = {
+    id: 5,
+    days: [
+      { name: 'A', exercises: [] },
+      { name: 'B', exercises: [] },
+    ],
+  };
+  it('starts at day 0 and cycles after the last finished day', () => {
+    expect(nextRoutineDayIndex(routine, [])).toBe(0);
+    const ws = [
+      { id: 1, date: 1, finishedAt: 2, routineId: 5, routineDayIndex: 0 },
+      { id: 2, date: 3, finishedAt: 4, routineId: 5, routineDayIndex: 1 },
+      { id: 3, date: 5, routineId: 5, routineDayIndex: 0 }, // in progress: ignored
+      { id: 4, date: 9, finishedAt: 10, routineId: 6, routineDayIndex: 1 }, // other routine
+    ];
+    expect(nextRoutineDayIndex(routine, ws)).toBe(0);
+    expect(nextRoutineDayIndex(routine, ws.slice(0, 1))).toBe(1);
   });
 });

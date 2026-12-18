@@ -101,3 +101,19 @@ export function heatLevel(sets: number, weeks = 1): number {
   const idx = HEAT_THRESHOLDS.findIndex((t, i) => i > 0 && sets <= t * weeks);
   return idx === -1 ? 5 : idx;
 }
+
+/** Weekly sets per muscle planned by a routine, doing each day once. */
+export function plannedMuscleSets(
+  items: readonly {
+    sets: number;
+    primaryMuscles: readonly Muscle[];
+    secondaryMuscles: readonly Muscle[];
+  }[],
+): MuscleSets {
+  const counts = emptyMuscleSets();
+  for (const item of items) {
+    for (const m of item.primaryMuscles) counts[m] += item.sets;
+    for (const m of item.secondaryMuscles) counts[m] += item.sets * SECONDARY_WEIGHT;
+  }
+  return counts;
+}

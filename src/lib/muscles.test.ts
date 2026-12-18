@@ -60,3 +60,15 @@ describe('defaultMusclesForGroup', () => {
     expect(defaultMusclesForGroup('Otros').primaryMuscles).toEqual([]);
   });
 });
+
+describe('plannedMuscleSets', () => {
+  it('adds target sets, half for secondary muscles', async () => {
+    const { plannedMuscleSets } = await import('./muscles');
+    const counts = plannedMuscleSets([
+      { sets: 4, primaryMuscles: ['pecho'], secondaryMuscles: ['triceps'] },
+      { sets: 3, primaryMuscles: ['triceps'], secondaryMuscles: [] },
+    ]);
+    expect(counts.pecho).toBe(4);
+    expect(counts.triceps).toBe(5);
+  });
+});

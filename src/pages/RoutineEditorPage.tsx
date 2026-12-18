@@ -1,0 +1,311 @@
+import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../db/db';
+import { repo } from '../db/repo';
+import { fetchExerciseMap } from '../db/queries';
+import type { Exercise, ExerciseTarget, Routine } from '../db/types';
+import { moveItem } from '../lib/calculations';
+import { plannedMuscleSets } from '../lib/muscles';
+import { plural } from '../lib/format';
+import BackLink from '../components/BackLink';
+import BodyMap from '../components/BodyMap';
+import ConfirmDialog from '../components/ConfirmDialog';
+import ExercisePicker from '../components/ExercisePicker';
+import IntInput from '../components/IntInput';
+import Modal from '../components/Modal';
+import { Button, Card, EmptyState, SectionTitle, inputClass } from '../components/ui';
+import { PlusIcon } from '../components/icons';
+
+function TargetRow({
+  target,
+  exercise,
+  isFirst,
+  isLast,
+  onChange,
+  onMove,
+  onRemove,
+}: {
+  target: ExerciseTarget;
+  exercise: Exercise | undefined;
+  isFirst: boolean;
+  isLast: boolean;
+  onChange: (t: ExerciseTarget) => void;
+  onMove: (delta: -1 | 1) => void;
+  onRemove: () => void;
+}) {
+  const [menu, setMenu] = useState(false);
+  const name = exercise?.name ?? 'Ejercicio borrado';
+  return (
+    <li className="rounded-xl bg-surface-2 p-3">
+      <div className="flex items-start justify-between gap-2">
+        <p className="pt-1 font-medium">{name}</p>
+        <button
+          type="button"
+          onClick={() => setMenu(true)}
+          className="-mt-1 -mr-1 flex size-11 shrink-0 items-center justify-center rounded-full text-xl text-neutral-400 active:bg-neutral-700"
+          aria-label={`Opciones de ${name}`}
+        >
+          ⋯
+        </button>
+      </div>
+      <div className="mt-1 flex items-center gap-2 text-sm text-neutral-400">
+        <span>Series</span>
+        <IntInput
+          label={`Series de ${name}`}
+          value={target.sets}
+          max={20}
+          onChange={(sets) => onChange({ ...target, sets })}
+        />
+        <span className="ml-2">Reps</span>
+        <IntInput
+          label={`Repeticiones mínimas de ${name}`}
+          value={target.repsMin}
+          onChange={(repsMin) =>
+            onChange({ ...target, repsMin, repsMax: Math.max(repsMin, target.repsMax) })
+          }
+        />
+        <span>–</span>
+        <IntInput
+          label={`Repeticiones máximas de ${name}`}
+          value={target.repsMax}
+          onChange={(repsMax) =>
+            onChange({ ...target, repsMax, repsMin: Math.min(repsMax, target.repsMin) })
+          }
+        />
+      </div>
+      {menu && (
+        <Modal title={name} onClose={() => setMenu(false)}>
+          <div className="flex flex-col gap-2">
+            <Button disabled={isFirst} onClick={() => (onMove(-1), setMenu(false))}>
+              ↑ Subir
+            </Button>
+            <Button disabled={isLast} onClick={() => (onMove(1), setMenu(false))}>
+              ↓ Bajar
+            </Button>
+            <Button variant="danger" onClick={() => (onRemove(), setMenu(false))}>
+              Quitar de este día
+            </Button>
+          </div>
+        </Modal>
+      )}
+    </li>
+  );
+}
+
+function RoutineEditor({ initial }: { initial: Routine }) {
+  const navigate = useNavigate();
+  const exercises = useLiveQuery(fetchExerciseMap, []);
+  const hasActive = useLiveQuery(async () => (await repo.getActiveWorkout()) !== null, []);
+  const [routine, setRoutine] = useState(initial);
+  const [dayIndex, setDayIndex] = useState(0);
+  const [picking, setPicking] = useState(false);
+  const [confirm, setConfirm] = useState<'day' | 'routine' | null>(null);
+
+  const update = (next: Routine) => {
+    setRoutine(next);
+    void repo.saveRoutine(next);
+  };
+  const day = routine.days[dayIndex];
+  const updateDay = (changes: Partial<Routine['days'][number]>) =>
+    update({
+      ...routine,
+      days: routine.days.map((d, i) => (i === dayIndex ? { ...d, ...changes } : d)),
+    });
+
+  const addDay = () => {
+    const days = [...routine.days, { name: `Día ${routine.days.length + 1}`, exercises: [] }];
+    update({ ...routine, days });
+    setDayIndex(days.length - 1);
+  };
+  const deleteDay = () => {
+    const days = routine.days.filter((_, i) => i !== dayIndex);
+    update({ ...routine, days });
+    setDayIndex(Math.max(0, dayIndex - 1));
+    setConfirm(null);
+  };
+
+  if (!exercises) return null;
+
+  const weekly = plannedMuscleSets(
+    routine.days.flatMap((d) =>
+      d.exercises.flatMap((t) => {
+        const e = exercises.get(t.exerciseId);
+        return e ? [{ sets: t.sets, ...e }] : [];
+      }),
+    ),
+  );
+
+  return (
+    <>
+      <label className="mb-4 block">
+        <span className="mb-1 block text-sm text-neutral-400">Nombre de la rutina</span>
+        <input
+          defaultValue={routine.name}
+          onBlur={(e) =>
+            e.target.value.trim() && update({ ...routine, name: e.target.value.trim() })
+          }
+          className={`${inputClass} text-lg font-semibold`}
+        />
+      </label>
+
+      <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1" role="tablist">
+        {routine.days.map((d, i) => (
+          <button
+            key={i}
+            type="button"
+            role="tab"
+            aria-selected={i === dayIndex}
+            onClick={() => setDayIndex(i)}
+            className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-medium ${
+              i === dayIndex ? 'bg-white text-neutral-950' : 'bg-surface-2 text-neutral-300'
+            }`}
+          >
+            {d.name || `Día ${i + 1}`}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={addDay}
+          className="flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-dashed border-neutral-600 px-4 text-sm text-neutral-300"
+        >
+          <PlusIcon className="size-4" /> Día
+        </button>
+      </div>
+
+      {day ? (
+        <Card>
+          <label className="mb-3 block">
+            <span className="mb-1 block text-sm text-neutral-400">Nombre del día</span>
+            <input
+              key={dayIndex}
+              defaultValue={day.name}
+              onBlur={(e) => updateDay({ name: e.target.value.trim() || `Día ${dayIndex + 1}` })}
+              className={inputClass}
+            />
+          </label>
+
+          <ul className="flex flex-col gap-2">
+            {day.exercises.map((t, i) => (
+              <TargetRow
+                key={t.exerciseId}
+                target={t}
+                exercise={exercises.get(t.exerciseId)}
+                isFirst={i === 0}
+                isLast={i === day.exercises.length - 1}
+                onChange={(next) =>
+                  updateDay({ exercises: day.exercises.map((x) => (x === t ? next : x)) })
+                }
+                onMove={(delta) => updateDay({ exercises: moveItem(day.exercises, t, delta) })}
+                onRemove={() => updateDay({ exercises: day.exercises.filter((x) => x !== t) })}
+              />
+            ))}
+          </ul>
+          {day.exercises.length === 0 && (
+            <p className="py-2 text-sm text-neutral-400">Este día aún no tiene ejercicios.</p>
+          )}
+
+          <Button
+            className="mt-3 w-full border border-dashed border-neutral-600"
+            onClick={() => setPicking(true)}
+          >
+            <PlusIcon className="size-5" /> Añadir ejercicios
+          </Button>
+
+          <div className="mt-3 flex flex-col gap-2">
+            <Button
+              variant="primary"
+              disabled={day.exercises.length === 0 || hasActive !== false}
+              onClick={async () => {
+                await repo.startWorkoutFromRoutine(routine.id, dayIndex);
+                navigate('/');
+              }}
+            >
+              {hasActive ? 'Ya tienes un entreno en curso' : `Empezar ${day.name}`}
+            </Button>
+            {routine.days.length > 1 && (
+              <Button
+                variant="ghost"
+                onClick={() => (day.exercises.length ? setConfirm('day') : deleteDay())}
+              >
+                Borrar este día
+              </Button>
+            )}
+          </div>
+        </Card>
+      ) : (
+        <EmptyState>Esta rutina no tiene días. Añade uno.</EmptyState>
+      )}
+
+      <div className="mt-6">
+        <SectionTitle>Series por semana</SectionTitle>
+        <Card>
+          <BodyMap counts={weekly} />
+        </Card>
+        <p className="mt-2 text-sm text-neutral-500">Haciendo cada día una vez por semana.</p>
+      </div>
+
+      <Button variant="danger" className="mt-6 w-full" onClick={() => setConfirm('routine')}>
+        Borrar rutina
+      </Button>
+
+      {picking && day && (
+        <ExercisePicker
+          usedIds={day.exercises.map((t) => t.exerciseId)}
+          onConfirm={(ids) => {
+            setPicking(false);
+            updateDay({
+              exercises: [
+                ...day.exercises,
+                ...ids.map((exerciseId) => ({ exerciseId, sets: 3, repsMin: 8, repsMax: 12 })),
+              ],
+            });
+          }}
+          onClose={() => setPicking(false)}
+        />
+      )}
+
+      {confirm === 'day' && day && (
+        <ConfirmDialog
+          title={`¿Borrar ${day.name}?`}
+          confirmLabel="Borrar día"
+          danger
+          onConfirm={deleteDay}
+          onCancel={() => setConfirm(null)}
+        >
+          Tiene {plural(day.exercises.length, 'ejercicio')}. Tus entrenos ya hechos no se borran.
+        </ConfirmDialog>
+      )}
+      {confirm === 'routine' && (
+        <ConfirmDialog
+          title={`¿Borrar «${routine.name}»?`}
+          confirmLabel="Borrar rutina"
+          danger
+          onConfirm={async () => {
+            await repo.deleteRoutine(routine.id);
+            navigate('/rutinas', { replace: true });
+          }}
+          onCancel={() => setConfirm(null)}
+        >
+          Tus entrenos ya hechos con esta rutina no se borran.
+        </ConfirmDialog>
+      )}
+    </>
+  );
+}
+
+export default function RoutineEditorPage() {
+  const id = Number(useParams().id);
+  // Read once: the editor keeps its own draft and saves every change.
+  const routine = useLiveQuery(async () => (await db.routines.get(id)) ?? null, [id]);
+  const [loaded, setLoaded] = useState<Routine | null>(null);
+  if (routine && loaded?.id !== routine.id) setLoaded(routine);
+
+  return (
+    <>
+      <BackLink to="/rutinas" label="Rutinas" />
+      {routine === null && <EmptyState>Esta rutina no existe o se ha borrado.</EmptyState>}
+      {loaded && <RoutineEditor key={loaded.id} initial={loaded} />}
+    </>
+  );
+}

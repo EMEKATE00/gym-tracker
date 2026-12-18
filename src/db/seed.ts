@@ -97,10 +97,81 @@ export const SEED: SeedExercise[] = [
     primary: ['abdominales'],
     secondary: ['oblicuos', 'dorsales'],
   },
+
+  // ---- Added in v3: machines and cables ----
+  {
+    name: 'Press de pecho en máquina',
+    group: 'Pecho',
+    primary: ['pecho'],
+    secondary: ['triceps', 'hombros'],
+  },
+  { name: 'Contractora (pec deck)', group: 'Pecho', primary: ['pecho'], secondary: ['hombros'] },
+  { name: 'Cruce de poleas', group: 'Pecho', primary: ['pecho'] },
+  {
+    name: 'Remo en máquina',
+    group: 'Espalda',
+    primary: ['dorsales', 'trapecio'],
+    secondary: ['biceps'],
+  },
+  {
+    name: 'Jalón con agarre estrecho',
+    group: 'Espalda',
+    primary: ['dorsales'],
+    secondary: ['biceps'],
+  },
+  { name: 'Pullover en polea', group: 'Espalda', primary: ['dorsales'] },
+  {
+    name: 'Hiperextensiones',
+    group: 'Espalda',
+    primary: ['lumbares', 'gluteos'],
+    secondary: ['isquiotibiales'],
+  },
+  {
+    name: 'Press de hombros en máquina',
+    group: 'Hombros',
+    primary: ['hombros'],
+    secondary: ['triceps'],
+  },
+  { name: 'Elevaciones laterales en polea', group: 'Hombros', primary: ['hombros'] },
+  { name: 'Pájaros en máquina', group: 'Hombros', primary: ['hombros'], secondary: ['trapecio'] },
+  { name: 'Curl bíceps en polea', group: 'Bíceps', primary: ['biceps'], secondary: ['antebrazos'] },
+  { name: 'Curl predicador en máquina', group: 'Bíceps', primary: ['biceps'] },
+  { name: 'Fondos en máquina', group: 'Tríceps', primary: ['triceps'], secondary: ['pecho'] },
+  {
+    name: 'Extensión de tríceps por encima de la cabeza en polea',
+    group: 'Tríceps',
+    primary: ['triceps'],
+  },
+  {
+    name: 'Sentadilla hack',
+    group: 'Piernas',
+    primary: ['cuadriceps', 'gluteos'],
+    secondary: ['aductores'],
+  },
+  { name: 'Curl femoral sentado', group: 'Piernas', primary: ['isquiotibiales'] },
+  { name: 'Aductores en máquina', group: 'Piernas', primary: ['aductores'] },
+  { name: 'Elevación de gemelos sentado', group: 'Piernas', primary: ['gemelos'] },
+  { name: 'Abductores en máquina', group: 'Glúteos', primary: ['gluteos'] },
+  {
+    name: 'Patada de glúteo en polea',
+    group: 'Glúteos',
+    primary: ['gluteos'],
+    secondary: ['isquiotibiales'],
+  },
+  { name: 'Crunch en polea', group: 'Core', primary: ['abdominales'], secondary: ['oblicuos'] },
+  {
+    name: 'Elevaciones de piernas colgado',
+    group: 'Core',
+    primary: ['abdominales'],
+    secondary: ['oblicuos'],
+  },
 ];
 
-/** Exercises added after v1 of the app; inserted by the v2 migration on existing installs. */
-export const SEED_ADDED_IN_V2 = ['Encogimientos con mancuernas', 'Elevación de gemelos'];
+/** Seed exercises added after the first version, by the Dexie version that inserts them on existing installs. */
+export const SEED_ADDED_IN: Record<number, string[]> = {
+  2: ['Encogimientos con mancuernas', 'Elevación de gemelos'],
+  3: SEED.slice(SEED.findIndex((s) => s.name === 'Press de pecho en máquina')).map((s) => s.name),
+};
 
 const SEED_BY_NAME = new Map(SEED.map((s) => [s.name, s]));
 

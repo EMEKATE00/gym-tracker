@@ -32,6 +32,7 @@ export default function HistoryPage() {
                 <Card className="flex items-center gap-3 active:bg-surface-2">
                   <div className="flex-1">
                     <p className="font-semibold">
+                      {workout.title ? `${workout.title} · ` : ''}
                       {formatDate(workout.date)}
                       {inProgress && (
                         <span className="ml-2 rounded-full bg-white/15 px-2 py-0.5 text-xs text-white">

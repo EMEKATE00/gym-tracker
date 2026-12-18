@@ -1,6 +1,8 @@
 import {
   MUSCLE_GROUPS,
   type BodyLog,
+  type ExerciseTarget,
+  type Routine,
   type Exercise,
   type MuscleGroup,
   type Workout,
@@ -10,7 +12,7 @@ import { musclesForExercise } from '../db/exerciseMuscles';
 import { isMuscle, type Muscle } from './muscles';
 
 export const BACKUP_APP_ID = 'gym-tracker';
-export const BACKUP_FORMAT_VERSION = 2;
+export const BACKUP_FORMAT_VERSION = 3;
 
 export interface BackupData {
   app: typeof BACKUP_APP_ID;
@@ -20,6 +22,8 @@ export interface BackupData {
   workouts: Workout[];
   sets: WorkoutSet[];
   bodyLogs: BodyLog[];
+  /** Since format 3. */
+  routines: Routine[];
 }
 
 export type ValidationResult = { ok: true; data: BackupData } | { ok: false; error: string };
@@ -44,6 +48,27 @@ function list<T>(root: Obj, key: string, label: string, parse: (o: Obj) => T | n
     if (parsed === null) throw new InvalidBackup(`El elemento ${i + 1} de ${label} no es válido.`);
     return parsed;
   });
+}
+
+const isPosInt = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0;
+
+function parseTarget(v: unknown): ExerciseTarget | null {
+  if (!isObj(v)) return null;
+  const { exerciseId, sets, repsMin, repsMax } = v;
+  return isId(exerciseId) &&
+    isPosInt(sets) &&
+    isPosInt(repsMin) &&
+    isPosInt(repsMax) &&
+    repsMin <= repsMax
+    ? { exerciseId, sets, repsMin, repsMax }
+    : null;
+}
+
+/** Parses a list of targets; null if any item is invalid. */
+function parseTargets(v: unknown): ExerciseTarget[] | null {
+  if (!Array.isArray(v)) return null;
+  const parsed = v.map(parseTarget);
+  return parsed.every((t) => t !== null) ? (parsed as ExerciseTarget[]) : null;
 }
 
 function assertUniqueIds(items: { id: number }[], label: string) {
@@ -90,13 +115,22 @@ export function validateBackup(input: unknown): ValidationResult {
       isNum(o.date) &&
       isOptStr(o.notes) &&
       isOptNum(o.finishedAt) &&
-      (o.exerciseIds === undefined || (Array.isArray(o.exerciseIds) && o.exerciseIds.every(isId)))
+      (o.exerciseIds === undefined ||
+        (Array.isArray(o.exerciseIds) && o.exerciseIds.every(isId))) &&
+      (o.routineId === undefined || isId(o.routineId)) &&
+      (o.routineDayIndex === undefined || Number.isInteger(o.routineDayIndex)) &&
+      isOptStr(o.title) &&
+      (o.targets === undefined || parseTargets(o.targets) !== null)
         ? {
             id: o.id,
             date: o.date,
             notes: (o.notes as string | null) ?? undefined,
             exerciseIds: o.exerciseIds as number[] | undefined,
             finishedAt: (o.finishedAt as number | null) ?? undefined,
+            routineId: o.routineId as number | undefined,
+            routineDayIndex: o.routineDayIndex as number | undefined,
+            title: (o.title as string | null) ?? undefined,
+            targets: o.targets === undefined ? undefined : parseTargets(o.targets)!,
           }
         : null,
     );
@@ -127,7 +161,34 @@ export function validateBackup(input: unknown): ValidationResult {
         : null,
     );
 
+    // Routines were added in format 3: older backups simply have none.
+    const routines =
+      input.routines === undefined
+        ? []
+        : list(input, 'routines', 'rutinas', (o): Routine | null => {
+            if (!isId(o.id) || typeof o.name !== 'string' || !o.name.trim()) return null;
+            if (!isOptStr(o.description) || !isOptStr(o.templateKey) || !isNum(o.createdAt)) {
+              return null;
+            }
+            if (!Array.isArray(o.days)) return null;
+            const days = o.days.map((d) => {
+              if (!isObj(d) || typeof d.name !== 'string') return null;
+              const exercises = parseTargets(d.exercises);
+              return exercises ? { name: d.name, exercises } : null;
+            });
+            if (days.some((d) => d === null)) return null;
+            return {
+              id: o.id,
+              name: o.name,
+              description: (o.description as string | null) ?? undefined,
+              templateKey: (o.templateKey as string | null) ?? undefined,
+              createdAt: o.createdAt,
+              days: days as Routine['days'],
+            };
+          });
+
     assertUniqueIds(exercises, 'ejercicios');
+    assertUniqueIds(routines, 'rutinas');
     assertUniqueIds(workouts, 'entrenos');
     assertUniqueIds(sets, 'series');
     assertUniqueIds(bodyLogs, 'registros de peso corporal');
@@ -137,7 +198,14 @@ export function validateBackup(input: unknown): ValidationResult {
     // Drop references to exercises that are not in the backup.
     for (const w of workouts) {
       if (w.exerciseIds) w.exerciseIds = w.exerciseIds.filter((id) => exerciseIds.has(id));
-      else delete w.exerciseIds;
+      if (w.targets) w.targets = w.targets.filter((t) => exerciseIds.has(t.exerciseId));
+      for (const key of Object.keys(w) as (keyof Workout)[]) {
+        if (w[key] === undefined) delete w[key];
+      }
+    }
+    for (const r of routines) {
+      for (const d of r.days)
+        d.exercises = d.exercises.filter((t) => exerciseIds.has(t.exerciseId));
     }
 
     const orphan = sets.find((s) => !exerciseIds.has(s.exerciseId) || !workoutIds.has(s.workoutId));
@@ -155,6 +223,7 @@ export function validateBackup(input: unknown): ValidationResult {
         workouts,
         sets,
         bodyLogs,
+        routines,
       },
     };
   } catch (e) {

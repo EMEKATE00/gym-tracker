@@ -1,4 +1,4 @@
-import type { Workout, WorkoutSet } from '../db/types';
+import type { ExerciseTarget, Routine, Workout, WorkoutSet } from '../db/types';
 
 type SetLike = Pick<WorkoutSet, 'reps' | 'weightKg'>;
 
@@ -154,18 +154,62 @@ export function workoutExercises(
 
 export type SetValues = Pick<WorkoutSet, 'reps' | 'weightKg' | 'rpe'>;
 
+/** Weight added when the rep target was reached last time. */
+export const PROGRESSION_INCREMENT_KG = 2.5;
+
+export type SetSuggestion = SetValues & {
+  /** True when the weight was raised because last time hit the top of the rep range. */
+  increased?: boolean;
+};
+
+/**
+ * Double progression: last time reached the top of the rep range in every
+ * target set (with load), so it is time to add weight.
+ */
+export function reachedRepTarget(
+  lastTimeSets: readonly WorkoutSet[],
+  target: Pick<ExerciseTarget, 'sets' | 'repsMax'>,
+): boolean {
+  const work = [...lastTimeSets].sort((a, b) => a.order - b.order).slice(0, target.sets);
+  return (
+    work.length >= target.sets && work.every((s) => s.reps >= target.repsMax && s.weightKg > 0)
+  );
+}
+
 /**
  * Values for the next set of an exercise: repeat the previous set of today or,
- * for the first set, the first set of last time. Null if there is nothing to copy.
+ * for the first set, the first set of last time (raising the weight if the rep
+ * target was reached). Null if there is nothing to copy.
  */
 export function suggestNextSet(
   todaySets: readonly WorkoutSet[],
   lastTimeSets: readonly WorkoutSet[] | undefined,
-): SetValues | null {
-  const source =
-    [...todaySets].sort((a, b) => a.order - b.order).at(-1) ??
-    [...(lastTimeSets ?? [])].sort((a, b) => a.order - b.order)[0];
-  return source ? { reps: source.reps, weightKg: source.weightKg, rpe: source.rpe } : null;
+  target?: Pick<ExerciseTarget, 'sets' | 'repsMin' | 'repsMax'>,
+): SetSuggestion | null {
+  const previous = [...todaySets].sort((a, b) => a.order - b.order).at(-1);
+  if (previous) return { reps: previous.reps, weightKg: previous.weightKg, rpe: previous.rpe };
+
+  const last = [...(lastTimeSets ?? [])].sort((a, b) => a.order - b.order);
+  const first = last[0];
+  if (!first) return null;
+  if (target && reachedRepTarget(last, target)) {
+    const top = Math.max(...last.slice(0, target.sets).map((s) => s.weightKg));
+    return { reps: target.repsMin, weightKg: top + PROGRESSION_INCREMENT_KG, increased: true };
+  }
+  return { reps: first.reps, weightKg: first.weightKg, rpe: first.rpe };
+}
+
+/** Index of the routine day that comes after the last finished workout of that routine. */
+export function nextRoutineDayIndex(
+  routine: Pick<Routine, 'id' | 'days'>,
+  workouts: readonly Workout[],
+): number {
+  if (routine.days.length === 0) return 0;
+  const last = workouts
+    .filter((w) => w.routineId === routine.id && w.finishedAt !== undefined)
+    .sort((a, b) => b.date - a.date)[0];
+  if (last?.routineDayIndex === undefined) return 0;
+  return (last.routineDayIndex + 1) % routine.days.length;
 }
 
 /** Exercise ids by the date they were last done, most recent first. */

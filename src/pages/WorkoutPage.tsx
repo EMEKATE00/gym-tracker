@@ -9,6 +9,7 @@ import { plural, formatDate, formatDuration, formatTime, formatVolume } from '..
 import { useNow } from '../hooks/useNow';
 import BackupReminder from '../components/BackupReminder';
 import BodyMap from '../components/BodyMap';
+import RoutineStart from '../components/RoutineStart';
 import { useMuscleCounts } from '../hooks/useMuscleCounts';
 import ConfirmDialog from '../components/ConfirmDialog';
 import NotesField from '../components/NotesField';
@@ -21,7 +22,7 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
 
   return (
     <>
-      <PageHeader title="Entreno en curso" />
+      <PageHeader title={workout.title ?? 'Entreno en curso'} />
       <p className="-mt-3 mb-4 text-neutral-400">
         Empezado a las {formatTime(workout.date)} · {formatDuration(now - workout.date)}
       </p>
@@ -137,12 +138,13 @@ export default function WorkoutPage() {
     <>
       <PageHeader title="Entreno" />
       <BackupReminder />
+      <RoutineStart />
       <Button
-        variant="primary"
-        className="mb-6 min-h-24 w-full rounded-3xl text-2xl"
+        variant="secondary"
+        className="mb-6 min-h-14 w-full text-lg"
         onClick={() => void repo.startWorkout()}
       >
-        Empezar entreno
+        Empezar entreno libre
       </Button>
       <LastWorkoutCard />
       <WeekBodyMap />

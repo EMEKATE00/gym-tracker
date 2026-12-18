@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import type { Exercise, Workout, WorkoutSet } from '../db/types';
+import type { Exercise, ExerciseTarget, Workout, WorkoutSet } from '../db/types';
 import { fetchLastSession } from '../db/queries';
 import { suggestNextSet, type SetValues } from '../lib/calculations';
 import { formatNumber, formatSet, formatShortDate } from '../lib/format';
+import { formatTarget } from '../lib/routineText';
 import Modal from './Modal';
 import SetChips from './SetChips';
 import { Button, Card } from './ui';
@@ -14,12 +15,14 @@ interface Props {
   exercise: Exercise | undefined;
   exerciseId: number;
   sets: WorkoutSet[];
+  /** Planned sets and reps, when the workout comes from a routine. */
+  target?: ExerciseTarget;
   isFirst: boolean;
   isLast: boolean;
   /** Add a set with these values right away. */
   onQuickAdd: (values: SetValues) => void;
   /** Open the set editor for a new set, pre-filled with `initial`. */
-  onCustomAdd: (initial: SetValues | null) => void;
+  onCustomAdd: (initial: Partial<SetValues> | null) => void;
   onEditSet: (set: WorkoutSet) => void;
   onMove: (delta: -1 | 1) => void;
   onRemove: () => void;
@@ -30,6 +33,7 @@ export default function ExerciseBlock({
   exercise,
   exerciseId,
   sets,
+  target,
   isFirst,
   isLast,
   onQuickAdd,
@@ -43,7 +47,8 @@ export default function ExerciseBlock({
     () => fetchLastSession(exerciseId, workout),
     [exerciseId, workout.id, workout.date],
   );
-  const suggestion = last === undefined ? null : suggestNextSet(sets, last?.sets);
+  const suggestion = last === undefined ? null : suggestNextSet(sets, last?.sets, target);
+  const done = target !== undefined && sets.length >= target.sets;
   const name = exercise?.name ?? 'Ejercicio borrado';
 
   return (
@@ -51,7 +56,16 @@ export default function ExerciseBlock({
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="text-lg font-semibold">{name}</h3>
-          {exercise && <p className="text-sm text-neutral-400">{exercise.muscleGroup}</p>}
+          {target ? (
+            <p className="text-sm text-neutral-400">
+              Objetivo {formatTarget(target)} ·{' '}
+              <span className={done ? 'font-semibold text-white' : ''}>
+                {done ? '✓ hecho' : `${sets.length}/${target.sets}`}
+              </span>
+            </p>
+          ) : (
+            exercise && <p className="text-sm text-neutral-400">{exercise.muscleGroup}</p>
+          )}
         </div>
         <button
           type="button"
@@ -89,11 +103,30 @@ export default function ExerciseBlock({
         </ol>
       )}
 
+      {suggestion?.increased && sets.length === 0 && (
+        <p className="mt-3 rounded-lg border border-neutral-500 px-3 py-2 text-sm text-neutral-200">
+          <span className="font-semibold">↑ Toca subir peso.</span> La última vez llegaste a{' '}
+          {target?.repsMax} reps en todas las series.
+        </p>
+      )}
+
       <div className="mt-2 flex gap-2">
         <Button
-          variant={sets.length === 0 ? 'primary' : 'secondary'}
+          variant={sets.length === 0 || (target && !done) ? 'primary' : 'secondary'}
           className="flex-1"
-          onClick={() => (suggestion ? onQuickAdd(suggestion) : onCustomAdd(null))}
+          // Wait for "last time" to load, so the first tap uses the suggestion.
+          disabled={last === undefined}
+          onClick={() => {
+            if (suggestion) {
+              onQuickAdd({
+                reps: suggestion.reps,
+                weightKg: suggestion.weightKg,
+                rpe: suggestion.rpe,
+              });
+            } else {
+              onCustomAdd(target ? { reps: target.repsMin } : null);
+            }
+          }}
           aria-label={`Añadir serie a ${name}`}
         >
           <PlusIcon className="size-5" />

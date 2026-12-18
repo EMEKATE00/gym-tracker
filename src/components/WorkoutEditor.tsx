@@ -13,7 +13,7 @@ import { Button } from './ui';
 import { PlusIcon } from './icons';
 
 type Editing =
-  | { mode: 'new'; exerciseId: number; initial: SetValues | null }
+  | { mode: 'new'; exerciseId: number; initial: Partial<SetValues> | null }
   | { mode: 'edit'; set: WorkoutSet };
 
 /** Exercises and sets of one workout. Shared by the active workout and the history detail. */
@@ -55,6 +55,7 @@ export default function WorkoutEditor({ workout }: { workout: Workout }) {
           exerciseId={exerciseId}
           exercise={exercises.get(exerciseId)}
           sets={sets.filter((s) => s.exerciseId === exerciseId)}
+          target={workout.targets?.find((t) => t.exerciseId === exerciseId)}
           isFirst={i === 0}
           isLast={i === order.length - 1}
           onQuickAdd={(values) =>

@@ -41,6 +41,36 @@ export interface Workout {
   exerciseIds?: number[];
   /** Undefined while the workout is in progress. */
   finishedAt?: number;
+  /** Set when the workout was started from a routine. */
+  routineId?: number;
+  routineDayIndex?: number;
+  /** Snapshot of the routine day name, e.g. "Torso A". */
+  title?: string;
+  /** Targets copied from the routine when the workout started. */
+  targets?: ExerciseTarget[];
+}
+
+/** Planned sets and rep range for an exercise. */
+export interface ExerciseTarget {
+  exerciseId: number;
+  sets: number;
+  repsMin: number;
+  repsMax: number;
+}
+
+export interface RoutineDay {
+  name: string;
+  exercises: ExerciseTarget[];
+}
+
+export interface Routine {
+  id: number;
+  name: string;
+  description?: string;
+  days: RoutineDay[];
+  /** Template it was copied from, if any. */
+  templateKey?: string;
+  createdAt: number;
 }
 
 export interface WorkoutSet {

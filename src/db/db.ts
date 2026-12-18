@@ -1,6 +1,6 @@
-import Dexie, { type EntityTable } from 'dexie';
-import type { BodyLog, Exercise, Workout, WorkoutSet } from './types';
-import { SEED, SEED_ADDED_IN_V2, seedExercises, toExercise } from './seed';
+import Dexie, { type EntityTable, type Table } from 'dexie';
+import type { BodyLog, Exercise, Routine, Workout, WorkoutSet } from './types';
+import { SEED, SEED_ADDED_IN, seedExercises, toExercise } from './seed';
 import { musclesForExercise } from './exerciseMuscles';
 
 export class GymDB extends Dexie {
@@ -8,6 +8,7 @@ export class GymDB extends Dexie {
   workouts!: EntityTable<Workout, 'id'>;
   sets!: EntityTable<WorkoutSet, 'id'>;
   bodyLogs!: EntityTable<BodyLog, 'id'>;
+  routines!: EntityTable<Routine, 'id'>;
 
   constructor(name = 'gym-tracker') {
     super(name);
@@ -29,18 +30,27 @@ export class GymDB extends Dexie {
         await exercises.toCollection().modify((e) => {
           Object.assign(e, musclesForExercise(e));
         });
-        const existing = new Set((await exercises.toArray()).map((e) => e.name));
-        const now = Date.now();
-        const toAdd = SEED.filter(
-          (s) => SEED_ADDED_IN_V2.includes(s.name) && !existing.has(s.name),
-        );
-        await exercises.bulkAdd(toAdd.map((s) => toExercise(s, now)) as Exercise[]);
+        await addSeedExercises(tx.table('exercises'), 2);
       });
+
+    // v3: routines, and machine/cable exercises.
+    this.version(3)
+      .stores({ routines: '++id, name' })
+      .upgrade((tx) => addSeedExercises(tx.table('exercises'), 3));
 
     this.on('populate', (tx) => {
       void tx.table('exercises').bulkAdd(seedExercises());
     });
   }
+}
+
+/** Inserts the seed exercises introduced in `version`, skipping names that already exist. */
+async function addSeedExercises(table: Table<Exercise, number>, version: number) {
+  const existing = new Set((await table.toArray()).map((e) => e.name));
+  const now = Date.now();
+  const names = SEED_ADDED_IN[version] ?? [];
+  const toAdd = SEED.filter((s) => names.includes(s.name) && !existing.has(s.name));
+  await table.bulkAdd(toAdd.map((s) => toExercise(s, now)) as Exercise[]);
 }
 
 export const db = new GymDB();

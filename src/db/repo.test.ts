@@ -3,6 +3,7 @@ import Dexie from 'dexie';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { GymDB } from './db';
 import { createRepo } from './repo';
+import { SEED, SEED_ADDED_IN } from './seed';
 import { validateBackup } from '../lib/backup';
 
 let db: GymDB;
@@ -19,10 +20,9 @@ afterEach(async () => {
 });
 
 describe('repo', () => {
-  it('seeds ~20-30 exercises with muscles on first open', async () => {
+  it('seeds every built-in exercise with muscles on first open', async () => {
     const all = await db.exercises.toArray();
-    expect(all.length).toBeGreaterThanOrEqual(20);
-    expect(all.length).toBeLessThanOrEqual(30);
+    expect(all.length).toBe(SEED.length);
     expect(all.every((e) => e.primaryMuscles.length > 0)).toBe(true);
   });
 
@@ -50,7 +50,11 @@ describe('repo', () => {
     expect(bench.secondaryMuscles).toEqual(['triceps', 'hombros']);
     expect((await migrated.exercises.get(2))!.primaryMuscles).toEqual(['biceps']);
     expect(await migrated.exercises.where('name').equals('Elevación de gemelos').count()).toBe(1);
-    expect(await migrated.exercises.count()).toBe(4);
+    expect(await migrated.exercises.where('name').equals('Sentadilla hack').count()).toBe(1);
+    expect(await migrated.exercises.count()).toBe(
+      2 + SEED_ADDED_IN[2]!.length + SEED_ADDED_IN[3]!.length,
+    );
+    expect(await migrated.routines.count()).toBe(0);
     expect(await migrated.sets.count()).toBe(1);
     await migrated.delete();
   });
@@ -124,12 +128,36 @@ describe('repo', () => {
     expect(await repo.getWorkoutExercises(again)).toEqual([]);
   });
 
+  it('copies templates into routines and starts workouts from them', async () => {
+    // A seed exercise the template needs was deleted: it is re-created.
+    const hack = await db.exercises.where('name').equals('Sentadilla hack').first();
+    await repo.deleteExercise(hack!.id);
+
+    const id = await repo.createRoutineFromTemplate('full-body-3', 100);
+    const routine = (await db.routines.get(id))!;
+    expect(routine.name).toBe('Full Body');
+    expect(routine.days.map((d) => d.name)).toEqual(['Día A', 'Día B', 'Día C']);
+    expect(routine.days[1]!.exercises).toHaveLength(6);
+    expect(await db.exercises.where('name').equals('Sentadilla hack').count()).toBe(1);
+
+    const w = await repo.startWorkoutFromRoutine(id, 1, 200);
+    const workout = (await db.workouts.get(w))!;
+    expect(workout).toMatchObject({ routineId: id, routineDayIndex: 1, title: 'Día B' });
+    expect(workout.exerciseIds).toHaveLength(6);
+    expect(workout.targets![0]).toMatchObject({ sets: 3, repsMin: 8, repsMax: 12 });
+
+    // Deleting an exercise removes it from routines too.
+    await repo.deleteExercise(routine.days[1]!.exercises[0]!.exerciseId);
+    expect((await db.routines.get(id))!.days[1]!.exercises).toHaveLength(5);
+  });
+
   it('round-trips export and import', async () => {
     const id = await repo.startWorkout(1000);
     const ex = (await db.exercises.toCollection().first())!;
     await repo.addSet({ workoutId: id, exerciseId: ex.id, reps: 5, weightKg: 100 });
     await repo.finishWorkout(id, 2000);
     await repo.addBodyLog({ date: 1000, bodyWeightKg: 80 });
+    await repo.createRoutineFromTemplate('ppl', 1000);
 
     const backup = JSON.parse(JSON.stringify(await repo.exportAll(3000)));
     const parsed = validateBackup(backup);
@@ -141,6 +169,7 @@ describe('repo', () => {
     if (parsed.ok) await repo.importAll(parsed.data);
     expect(await db.sets.count()).toBe(1);
     expect(await db.bodyLogs.count()).toBe(1);
+    expect(await db.routines.count()).toBe(1);
     expect((await db.workouts.get(id))!.finishedAt).toBe(2000);
   });
 });
