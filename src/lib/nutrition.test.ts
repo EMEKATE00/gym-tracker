@@ -11,7 +11,15 @@ import {
 } from './nutrition';
 import { parseOffProduct } from './openFoodFacts';
 import { BASE_FOODS, FOOD_CATEGORIES } from '../data/foods';
-import { RECIPES, recipePer100, recipePerServing, servingGrams } from '../data/recipes';
+import {
+  RECIPES,
+  recipeCost,
+  recipePer100,
+  recipePerServing,
+  roundGrams,
+  scaleIngredients,
+  servingGrams,
+} from '../data/recipes';
 
 describe('macros', () => {
   it('scales per-100 g values', () => {
@@ -86,7 +94,21 @@ describe('recipes', () => {
       expect(m.kcal, r.name).toBeLessThan(1000);
       const per100 = recipePer100(r);
       expect(per100.kcal * (servingGrams(r) / 100)).toBeCloseTo(m.kcal);
+      // Every ingredient has a price, and a serving costs something plausible.
+      const cost = recipeCost(r);
+      expect(cost, `${r.name}: missing price`).not.toBeNull();
+      expect(cost!, r.name).toBeGreaterThan(0.2);
+      expect(cost!, r.name).toBeLessThan(6);
     }
+    expect(RECIPES.length).toBeGreaterThanOrEqual(50);
+  });
+
+  it('scales ingredients per person with kitchen rounding', () => {
+    const r = RECIPES.find((x) => x.key === 'lentejas-guisadas')!; // 4 servings
+    expect(scaleIngredients(r, 1)[0]).toEqual(['Lentejas (secas)', 75]);
+    expect(scaleIngredients(r, 2)[0]).toEqual(['Lentejas (secas)', 150]);
+    expect(scaleIngredients(r, 1).find(([n]) => n === 'Aceite de oliva')![1]).toBe(5);
+    expect([3.4, 47, 212, 0.2].map(roundGrams)).toEqual([3, 45, 210, 1]);
   });
 
   it('suggests recipes that fit what is left, favouring protein and the meal', () => {

@@ -78,3 +78,7 @@ const intFmtGrouped = new Intl.NumberFormat('es-ES', {
   maximumFractionDigits: 0,
   useGrouping: 'always',
 });
+
+const eurFmt = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+/** "1,25 €" */
+export const formatEur = (n: number) => eurFmt.format(n);

@@ -49,7 +49,9 @@ _Coming soon._
     [Open Food Facts](https://world.openfoodfacts.org). You can search Open Food Facts or **scan
     a barcode** with the camera (ZXing compiled to WebAssembly, self-hosted and lazy-loaded,
     because iOS Safari has no `BarcodeDetector`).
-  - 16 fit recipes, with macros computed from their ingredients. The app suggests the ones that
+  - 57 fit recipes, many of them cheap (estimated cost per serving from approximate Spanish
+    supermarket prices), for 1 or 2 people, with macros computed from their ingredients. The app
+    suggests the ones that
     fit what is left of the day.
   - Recent foods remember the last amount you logged, and you can copy the previous day.
 - **Custom exercises**: add, edit and delete (with a warning if they have recorded sets). Ships with

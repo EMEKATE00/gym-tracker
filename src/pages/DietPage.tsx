@@ -6,7 +6,7 @@ import { repo } from '../db/repo';
 import { MEALS, MEAL_LABELS, type Meal, type MealEntry } from '../db/types';
 import { recipesWithMacros } from '../data/recipes';
 import { dayKey, dayLabel, shiftDay } from '../lib/days';
-import { formatInt, formatNumber, plural } from '../lib/format';
+import { formatEur, formatInt, formatNumber, plural } from '../lib/format';
 import { choiceFromEntry } from '../lib/foodSearch';
 import { entryMacros, mealForHour, remaining, suggestRecipes, totalOf } from '../lib/nutrition';
 import { useNow } from '../hooks/useNow';
@@ -166,7 +166,7 @@ export default function DietPage() {
                       <span className="block">{r.name}</span>
                       <span className="block text-sm text-neutral-400 tabular-nums">
                         {formatInt(r.perServing.kcal)} kcal · {formatInt(r.perServing.protein)} g
-                        proteína · {r.minutes} min
+                        proteína · {r.minutes} min{r.cost !== null && ` · ≈ ${formatEur(r.cost)}`}
                       </span>
                     </span>
                     <ChevronRightIcon className="size-5 shrink-0 text-neutral-500" />
