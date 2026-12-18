@@ -8,6 +8,8 @@ import { workoutSummary } from '../lib/calculations';
 import { plural, formatDate, formatDuration, formatTime, formatVolume } from '../lib/format';
 import { useNow } from '../hooks/useNow';
 import BackupReminder from '../components/BackupReminder';
+import BodyMap from '../components/BodyMap';
+import { useMuscleCounts } from '../hooks/useMuscleCounts';
 import ConfirmDialog from '../components/ConfirmDialog';
 import NotesField from '../components/NotesField';
 import WorkoutEditor from '../components/WorkoutEditor';
@@ -74,6 +76,22 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
   );
 }
 
+function WeekBodyMap() {
+  const counts = useMuscleCounts(7);
+  if (!counts) return null;
+  return (
+    <Card className="mb-4">
+      <div className="mb-2 flex items-center justify-between">
+        <p className="font-semibold">Esta semana</p>
+        <Link to="/progreso" className="flex min-h-11 items-center px-2 text-sm text-neutral-400">
+          Ver detalle
+        </Link>
+      </div>
+      <BodyMap counts={counts} />
+    </Card>
+  );
+}
+
 function LastWorkoutCard() {
   const data = useLiveQuery(async () => {
     const all = await db.workouts.orderBy('date').reverse().toArray();
@@ -115,6 +133,7 @@ export default function WorkoutPage() {
       >
         Empezar entreno
       </Button>
+      <WeekBodyMap />
       <LastWorkoutCard />
     </>
   );

@@ -14,7 +14,7 @@ export interface ChartPoint {
   value: number;
 }
 
-const ACCENT = '#a3e635';
+const ACCENT = '#e5e5e5';
 const AXIS = '#a3a3a3';
 const GRID = '#2a2a2a';
 

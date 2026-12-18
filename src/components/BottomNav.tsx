@@ -22,7 +22,7 @@ export default function BottomNav() {
               end={end}
               className={({ isActive }) =>
                 `flex h-full flex-col items-center justify-center gap-0.5 text-xs font-medium ${
-                  isActive ? 'text-accent' : 'text-neutral-400'
+                  isActive ? 'text-white' : 'text-neutral-500'
                 }`
               }
             >

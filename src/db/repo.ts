@@ -1,5 +1,6 @@
 import { db as defaultDb, type GymDB } from './db';
 import type { BodyLog, Exercise, MuscleGroup, WorkoutSet } from './types';
+import { defaultMusclesForGroup, type MuscleTargets } from '../lib/muscles';
 import { nextOrder } from '../lib/calculations';
 import { BACKUP_APP_ID, BACKUP_FORMAT_VERSION, type BackupData } from '../lib/backup';
 
@@ -66,11 +67,25 @@ export function createRepo(db: GymDB) {
       await db.sets.delete(id);
     },
 
-    async addExercise(name: string, muscleGroup: MuscleGroup, now = Date.now()) {
-      return db.exercises.add({ name: name.trim(), muscleGroup, isCustom: true, createdAt: now });
+    async addExercise(
+      name: string,
+      muscleGroup: MuscleGroup,
+      muscles: MuscleTargets = defaultMusclesForGroup(muscleGroup),
+      now = Date.now(),
+    ) {
+      return db.exercises.add({
+        name: name.trim(),
+        muscleGroup,
+        ...muscles,
+        isCustom: true,
+        createdAt: now,
+      });
     },
 
-    async updateExercise(id: number, changes: Pick<Exercise, 'name' | 'muscleGroup'>) {
+    async updateExercise(
+      id: number,
+      changes: Pick<Exercise, 'name' | 'muscleGroup' | 'primaryMuscles' | 'secondaryMuscles'>,
+    ) {
       await db.exercises.update(id, { ...changes, name: changes.name.trim() });
     },
 

@@ -5,6 +5,8 @@ import { db } from '../db/db';
 import { repo } from '../db/repo';
 import { MUSCLE_GROUPS, type Exercise, type MuscleGroup } from '../db/types';
 import ConfirmDialog from '../components/ConfirmDialog';
+import MuscleSelector from '../components/MuscleSelector';
+import { defaultMusclesForGroup, type MuscleTargets } from '../lib/muscles';
 import Modal from '../components/Modal';
 import { Button, PageHeader, SectionTitle, inputClass } from '../components/ui';
 import { ChevronLeftIcon, PlusIcon } from '../components/icons';
@@ -15,17 +17,24 @@ function ExerciseForm({
   onDelete,
 }: {
   initial?: Exercise;
-  onSave: (name: string, group: MuscleGroup) => void;
+  onSave: (name: string, group: MuscleGroup, muscles: MuscleTargets) => void;
   onDelete?: () => void;
 }) {
   const [name, setName] = useState(initial?.name ?? '');
   const [group, setGroup] = useState<MuscleGroup>(initial?.muscleGroup ?? 'Pecho');
+  const [muscles, setMuscles] = useState<MuscleTargets>(() =>
+    initial
+      ? { primaryMuscles: initial.primaryMuscles, secondaryMuscles: initial.secondaryMuscles }
+      : defaultMusclesForGroup('Pecho'),
+  );
+  // Until the user edits the muscles by hand, follow the selected group's default.
+  const [musclesTouched, setMusclesTouched] = useState(initial !== undefined);
   return (
     <form
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        if (name.trim()) onSave(name, group);
+        if (name.trim()) onSave(name, group, muscles);
       }}
     >
       <label className="block">
@@ -41,7 +50,11 @@ function ExerciseForm({
         <span className="mb-1 block text-sm text-neutral-400">Grupo muscular</span>
         <select
           value={group}
-          onChange={(e) => setGroup(e.target.value as MuscleGroup)}
+          onChange={(e) => {
+            const g = e.target.value as MuscleGroup;
+            setGroup(g);
+            if (!musclesTouched) setMuscles(defaultMusclesForGroup(g));
+          }}
           className={inputClass}
         >
           {MUSCLE_GROUPS.map((g) => (
@@ -49,6 +62,13 @@ function ExerciseForm({
           ))}
         </select>
       </label>
+      <MuscleSelector
+        value={muscles}
+        onChange={(m) => {
+          setMuscles(m);
+          setMusclesTouched(true);
+        }}
+      />
       <Button type="submit" variant="primary" disabled={!name.trim()}>
         Guardar
       </Button>
@@ -121,9 +141,9 @@ export default function ExercisesPage() {
         >
           <ExerciseForm
             initial={editing === 'new' ? undefined : editing}
-            onSave={async (name, muscleGroup) => {
-              if (editing === 'new') await repo.addExercise(name, muscleGroup);
-              else await repo.updateExercise(editing.id, { name, muscleGroup });
+            onSave={async (name, muscleGroup, muscles) => {
+              if (editing === 'new') await repo.addExercise(name, muscleGroup, muscles);
+              else await repo.updateExercise(editing.id, { name, muscleGroup, ...muscles });
               setEditing(null);
             }}
             onDelete={editing === 'new' ? undefined : () => void askDelete(editing)}

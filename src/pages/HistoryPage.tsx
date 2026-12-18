@@ -34,7 +34,7 @@ export default function HistoryPage() {
                     <p className="font-semibold">
                       {formatDate(workout.date)}
                       {inProgress && (
-                        <span className="ml-2 rounded-full bg-accent/20 px-2 py-0.5 text-xs text-accent">
+                        <span className="ml-2 rounded-full bg-white/15 px-2 py-0.5 text-xs text-white">
                           En curso
                         </span>
                       )}

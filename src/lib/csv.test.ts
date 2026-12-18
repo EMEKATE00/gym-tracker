@@ -13,7 +13,17 @@ describe('csvCell', () => {
 describe('setsToCsv', () => {
   it('writes one row per set with set numbers per exercise', () => {
     const csv = setsToCsv(
-      [{ id: 1, name: 'Press banca', muscleGroup: 'Pecho', isCustom: false, createdAt: 0 }],
+      [
+        {
+          id: 1,
+          name: 'Press banca',
+          muscleGroup: 'Pecho',
+          primaryMuscles: ['pecho'],
+          secondaryMuscles: [],
+          isCustom: false,
+          createdAt: 0,
+        },
+      ],
       [{ id: 7, date: new Date(2026, 0, 2, 10, 0).getTime() }],
       [
         { id: 2, workoutId: 7, exerciseId: 1, order: 1, reps: 5, weightKg: 90, rpe: 9 },

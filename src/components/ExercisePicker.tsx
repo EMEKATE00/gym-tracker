@@ -76,7 +76,9 @@ export default function ExercisePicker({ onSelect, onClose, usedIds = [] }: Prop
                 <span className="block font-medium">{e.name}</span>
                 <span className="text-sm text-neutral-400">{e.muscleGroup}</span>
               </span>
-              {usedIds.includes(e.id) && <span className="text-sm text-accent">En el entreno</span>}
+              {usedIds.includes(e.id) && (
+                <span className="text-sm text-neutral-400">En el entreno</span>
+              )}
             </button>
           </li>
         ))}

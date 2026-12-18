@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { Segmented, PageHeader } from '../components/ui';
 import ExerciseProgress from '../components/ExerciseProgress';
 import BodyWeight from '../components/BodyWeight';
+import MuscleProgress from '../components/MuscleProgress';
 
-type Tab = 'exercise' | 'body';
+type Tab = 'muscles' | 'exercise' | 'body';
 
 export default function ProgressPage() {
-  const [tab, setTab] = useState<Tab>('exercise');
+  const [tab, setTab] = useState<Tab>('muscles');
   return (
     <>
       <PageHeader title="Progreso" />
@@ -15,12 +16,15 @@ export default function ProgressPage() {
           value={tab}
           onChange={setTab}
           options={[
+            { value: 'muscles', label: 'Músculos' },
             { value: 'exercise', label: 'Ejercicios' },
-            { value: 'body', label: 'Peso corporal' },
+            { value: 'body', label: 'Peso' },
           ]}
         />
       </div>
-      {tab === 'exercise' ? <ExerciseProgress /> : <BodyWeight />}
+      {tab === 'muscles' && <MuscleProgress />}
+      {tab === 'exercise' && <ExerciseProgress />}
+      {tab === 'body' && <BodyWeight />}
     </>
   );
 }

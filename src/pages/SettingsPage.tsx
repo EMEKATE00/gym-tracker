@@ -39,7 +39,9 @@ function StorageStatus() {
       <SectionTitle>Almacenamiento</SectionTitle>
       <p className="flex items-center justify-between gap-2">
         <span>Estado</span>
-        <span className={persisted ? 'font-semibold text-accent' : 'text-amber-300'}>{label}</span>
+        <span className={persisted ? 'font-semibold text-accent' : 'text-neutral-400'}>
+          {label}
+        </span>
       </p>
       {persisted === false && (
         <>
@@ -150,7 +152,7 @@ export default function SettingsPage() {
             <p
               role="status"
               className={`mb-3 rounded-lg px-3 py-2 text-sm ${
-                message.kind === 'ok' ? 'bg-accent/15 text-accent' : 'bg-red-500/15 text-red-300'
+                message.kind === 'ok' ? 'bg-white/10 text-white' : 'bg-red-500/15 text-red-300'
               }`}
             >
               {message.text}

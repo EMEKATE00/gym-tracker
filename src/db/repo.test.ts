@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { GymDB } from './db';
 import { createRepo } from './repo';
@@ -18,10 +19,40 @@ afterEach(async () => {
 });
 
 describe('repo', () => {
-  it('seeds ~20-25 exercises on first open', async () => {
-    const count = await db.exercises.count();
-    expect(count).toBeGreaterThanOrEqual(20);
-    expect(count).toBeLessThanOrEqual(30);
+  it('seeds ~20-30 exercises with muscles on first open', async () => {
+    const all = await db.exercises.toArray();
+    expect(all.length).toBeGreaterThanOrEqual(20);
+    expect(all.length).toBeLessThanOrEqual(30);
+    expect(all.every((e) => e.primaryMuscles.length > 0)).toBe(true);
+  });
+
+  it('migrates a v1 database: adds muscles and the new seed exercises, keeps data', async () => {
+    const name = `v1-${crypto.randomUUID()}`;
+    const v1 = new Dexie(name);
+    v1.version(1).stores({
+      exercises: '++id, name, muscleGroup',
+      workouts: '++id, date, finishedAt',
+      sets: '++id, workoutId, exerciseId, [workoutId+order]',
+      bodyLogs: '++id, date',
+    });
+    await v1.table('exercises').bulkAdd([
+      { name: 'Press banca', muscleGroup: 'Pecho', isCustom: false, createdAt: 1 },
+      { name: 'Mi curl raro', muscleGroup: 'Bíceps', isCustom: true, createdAt: 2 },
+    ]);
+    await v1.table('workouts').add({ date: 10, finishedAt: 20 });
+    await v1.table('sets').add({ workoutId: 1, exerciseId: 1, order: 0, reps: 5, weightKg: 100 });
+    v1.close();
+
+    const migrated = new GymDB(name);
+    await migrated.open();
+    const bench = (await migrated.exercises.get(1))!;
+    expect(bench.primaryMuscles).toEqual(['pecho']);
+    expect(bench.secondaryMuscles).toEqual(['triceps', 'hombros']);
+    expect((await migrated.exercises.get(2))!.primaryMuscles).toEqual(['biceps']);
+    expect(await migrated.exercises.where('name').equals('Elevación de gemelos').count()).toBe(1);
+    expect(await migrated.exercises.count()).toBe(4);
+    expect(await migrated.sets.count()).toBe(1);
+    await migrated.delete();
   });
 
   it('keeps a single active workout and orders sets', async () => {
@@ -48,7 +79,10 @@ describe('repo', () => {
 
   it('cascades deletes', async () => {
     const id = await repo.startWorkout();
-    const exId = await repo.addExercise('  Mi ejercicio ', 'Otros');
+    const exId = await repo.addExercise('  Mi ejercicio ', 'Otros', {
+      primaryMuscles: ['gemelos'],
+      secondaryMuscles: [],
+    });
     expect((await db.exercises.get(exId))!.name).toBe('Mi ejercicio');
     await repo.addSet({ workoutId: id, exerciseId: exId, reps: 5, weightKg: 10 });
     expect(await repo.countSetsForExercise(exId)).toBe(1);

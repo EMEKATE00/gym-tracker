@@ -12,6 +12,23 @@ const valid = () => ({
 });
 
 describe('validateBackup', () => {
+  it('fills in muscles for v1 backups', () => {
+    const res = validateBackup(valid());
+    expect(res.ok && res.data.exercises[0]).toMatchObject({
+      primaryMuscles: ['cuadriceps', 'gluteos'],
+      secondaryMuscles: ['aductores', 'lumbares'],
+    });
+  });
+
+  it('keeps muscles from v2 backups and rejects unknown ones', () => {
+    const v2 = { ...valid(), formatVersion: 2 };
+    Object.assign(v2.exercises[0]!, { primaryMuscles: ['gemelos'], secondaryMuscles: [] });
+    const res = validateBackup(v2);
+    expect(res.ok && res.data.exercises[0]!.primaryMuscles).toEqual(['gemelos']);
+    Object.assign(v2.exercises[0]!, { primaryMuscles: ['orejas'] });
+    expect(validateBackup(v2).ok).toBe(false);
+  });
+
   it('accepts a valid backup and normalises nulls', () => {
     const res = validateBackup(valid());
     expect(res.ok).toBe(true);

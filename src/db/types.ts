@@ -1,5 +1,7 @@
 /** All timestamps are milliseconds since epoch (Date.now()). */
 
+import type { Muscle } from '../lib/muscles';
+
 export const MUSCLE_GROUPS = [
   'Pecho',
   'Espalda',
@@ -17,7 +19,12 @@ export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
 export interface Exercise {
   id: number;
   name: string;
+  /** Used for filtering in the exercise picker. */
   muscleGroup: MuscleGroup;
+  /** Muscles that do most of the work: a set counts 1 for each of them. */
+  primaryMuscles: Muscle[];
+  /** Helper muscles: a set counts ½ for each of them. */
+  secondaryMuscles: Muscle[];
   isCustom: boolean;
   createdAt: number;
 }

@@ -6,9 +6,11 @@ import {
   type Workout,
   type WorkoutSet,
 } from '../db/types';
+import { musclesForExercise } from '../db/exerciseMuscles';
+import { isMuscle, type Muscle } from './muscles';
 
 export const BACKUP_APP_ID = 'gym-tracker';
-export const BACKUP_FORMAT_VERSION = 1;
+export const BACKUP_FORMAT_VERSION = 2;
 
 export interface BackupData {
   app: typeof BACKUP_APP_ID;
@@ -28,6 +30,9 @@ const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFin
 const isId = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0;
 const isOptNum = (v: unknown) => v === undefined || v === null || isNum(v);
 const isOptStr = (v: unknown) => v === undefined || v === null || typeof v === 'string';
+const isMuscleList = (v: unknown): v is Muscle[] => Array.isArray(v) && v.every(isMuscle);
+/** Muscle lists are optional: backups from v1 of the app do not have them. */
+const isOptMuscleList = (v: unknown) => v === undefined || isMuscleList(v);
 
 class InvalidBackup extends Error {}
 
@@ -65,11 +70,16 @@ export function validateBackup(input: unknown): ValidationResult {
       o.name.trim() !== '' &&
       MUSCLE_GROUPS.includes(o.muscleGroup as MuscleGroup) &&
       typeof o.isCustom === 'boolean' &&
-      isNum(o.createdAt)
+      isNum(o.createdAt) &&
+      isOptMuscleList(o.primaryMuscles) &&
+      isOptMuscleList(o.secondaryMuscles)
         ? {
             id: o.id,
             name: o.name,
             muscleGroup: o.muscleGroup as MuscleGroup,
+            ...(isMuscleList(o.primaryMuscles) && isMuscleList(o.secondaryMuscles)
+              ? { primaryMuscles: o.primaryMuscles, secondaryMuscles: o.secondaryMuscles }
+              : musclesForExercise({ name: o.name, muscleGroup: o.muscleGroup as MuscleGroup })),
             isCustom: o.isCustom,
             createdAt: o.createdAt,
           }
