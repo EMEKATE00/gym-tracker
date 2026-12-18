@@ -1,0 +1,132 @@
+# Gym Tracker
+
+A mobile-first, offline-first **Progressive Web App** to log gym workouts and track progress.
+Built to be used one-handed between sets on an iPhone, installed from Safari to the Home Screen.
+No backend, no accounts and no App Store: all data stays on the device (IndexedDB), and it is hosted
+for free on GitHub Pages.
+
+> The UI is in Spanish (units in kg, Spanish date format).
+
+## Screenshots
+
+_Coming soon._
+
+<!--
+| Active workout | Progress | History |
+| --- | --- | --- |
+| ![](docs/workout.png) | ![](docs/progress.png) | ![](docs/history.png) |
+-->
+
+## Features
+
+- **Active workout**: start a workout, pick exercises (search + muscle-group filter), log sets
+  (reps, kg, optional RPE). "Add set" copies the previous set in one tap.
+- **"Last time" panel**: under each exercise you see the sets from the previous session in which you
+  did that exercise.
+- **Crash-proof**: the workout in progress is saved to IndexedDB on every change, so closing the app
+  loses nothing.
+- **History**: workouts by date with a summary (exercises, sets, total volume). Edit or delete any
+  workout.
+- **Progress per exercise**: chart over time for max weight, estimated 1RM (Epley:
+  `weight × (1 + reps / 30)`) and session volume (Σ reps × kg), plus personal records.
+- **Body weight** log with a chart.
+- **Custom exercises**: add, edit and delete (with a warning if they have recorded sets). Ships with
+  25 common exercises.
+- **Backups**: export/import all data as JSON (validated, with confirmation before overwriting) and
+  export sets as CSV. Reminder if the last export is older than 14 days.
+- **Persistent storage** requested via `navigator.storage.persist()`; its status is shown in Settings.
+- **Installable & offline** thanks to a precaching service worker.
+
+## Tech stack
+
+| Concern     | Choice                                                           |
+| ----------- | ---------------------------------------------------------------- |
+| Build / dev | [Vite](https://vite.dev) + React + TypeScript (strict)           |
+| Storage     | [Dexie.js](https://dexie.org) on IndexedDB + `dexie-react-hooks` |
+| PWA         | [vite-plugin-pwa](https://vite-pwa-org.netlify.app) (Workbox)    |
+| Charts      | [Recharts](https://recharts.org) (lazy-loaded)                   |
+| Styling     | Tailwind CSS v4                                                  |
+| Routing     | React Router (`HashRouter`, so GitHub Pages never 404s)          |
+| Tests       | Vitest (+ `fake-indexeddb` for the data layer)                   |
+| Quality     | ESLint + Prettier, GitHub Actions CI                             |
+
+## Project structure
+
+```
+src/
+├── db/            Dexie schema (versioned), seed data, repository (all writes), queries
+├── lib/           Pure, unit-tested logic: calculations, backup validation, CSV, formatting
+├── hooks/         Small React hooks
+├── components/    UI building blocks (set editor, exercise picker, charts, dialogs…)
+├── pages/         One file per screen
+└── App.tsx        Routes + bottom navigation
+scripts/
+└── generate-icons.mjs   Dependency-free PNG icon generator
+```
+
+## Getting started
+
+Requirements: Node.js 20+ (CI uses 24).
+
+```bash
+npm install
+npm run dev          # http://localhost:5173
+npm test             # unit tests
+npm run lint         # ESLint
+npm run build        # type-check + production build into dist/
+npm run preview      # serve the production build locally
+npm run icons        # regenerate the PNG icons in public/
+```
+
+## Trying it on an iPhone
+
+### 1. Quick test on your local network
+
+```bash
+npm run dev -- --host
+```
+
+Open `http://<your-computer-ip>:5173` in Safari on the iPhone (same Wi-Fi network). Find the IP with
+`hostname -I` (Linux), `ipconfig` (Windows) or `ipconfig getifaddr en0` (macOS).
+
+> This is plain HTTP, so the **service worker, offline mode and persistent storage won't work**
+> (browsers only enable them on HTTPS or `localhost`). It's good enough to try the UI.
+
+### 2. Real install (HTTPS via GitHub Pages)
+
+1. Create a GitHub repository and push this project to the `main` branch.
+2. In the repository go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. The workflow in `.github/workflows/deploy.yml` runs lint, tests and the build, and deploys. When
+   it finishes, the app is live at `https://<user>.github.io/<repo>/`.
+4. On the iPhone, open that URL in **Safari** → **Share** → **Add to Home Screen**.
+5. Open it from the Home Screen icon. It runs full-screen and works offline.
+
+## Deployment details
+
+- The site is served from a sub-path, so `vite.config.ts` reads the base path from the `BASE_PATH`
+  environment variable. The workflow sets it to `/<repo-name>/`; locally it defaults to `/`.
+  The PWA manifest's `start_url` and `scope` use the same value.
+- If you deploy to a user site (`<user>.github.io` repository), set `BASE_PATH: /` in the workflow.
+- `HashRouter` keeps every route under `index.html` (`/#/historial`), so reloads never hit a 404.
+- New versions are picked up automatically: the service worker updates in the background and the
+  next launch uses the new build.
+
+## Data & backups
+
+All data lives in IndexedDB **on the device only**. iOS may evict website data from Safari tabs that
+aren't used for a while; installing the app to the Home Screen and granting persistent storage
+greatly reduces that risk, but **exporting a JSON backup regularly** (Settings → Export) is still
+the safest option. On iPhone the export opens the share sheet, so you can save it to Files or
+iCloud Drive.
+
+The Dexie schema is versioned (`src/db/db.ts`) so future versions can migrate existing data.
+
+## Roadmap
+
+Not in v1, planned for later:
+
+- [ ] Saved routines / workout templates
+- [ ] Rest timer between sets
+- [ ] Notifications
+- [ ] Optional cloud sync
+- [ ] HealthKit / Apple Watch integration
