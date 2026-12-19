@@ -16,7 +16,7 @@ export interface ChartPoint {
 
 const ACCENT = '#e5e5e5';
 const AXIS = '#a3a3a3';
-const GRID = '#2a2a2a';
+const GRID = '#232323';
 
 interface TooltipProps {
   active?: boolean;
@@ -28,7 +28,7 @@ function ChartTooltip({ active, payload, format }: TooltipProps) {
   const point = payload?.[0]?.payload as ChartPoint | undefined;
   if (!active || !point) return null;
   return (
-    <div className="rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm shadow-lg">
+    <div className="rounded-sm border border-line-strong bg-ink px-3 py-2 text-sm">
       <p className="text-neutral-400">{formatDate(point.date)}</p>
       <p className="font-semibold text-white tabular-nums">{format(point.value)}</p>
     </div>
@@ -68,14 +68,14 @@ export default function ProgressChart({
             domain={['dataMin', 'dataMax']}
             tickFormatter={(v: number) => formatShortDate(v)}
             stroke={AXIS}
-            tick={{ fontSize: 12 }}
+            tick={{ fontSize: 10, fontFamily: 'Plex Mono, monospace' }}
             tickLine={false}
             axisLine={{ stroke: GRID }}
             minTickGap={24}
           />
           <YAxis
             stroke={AXIS}
-            tick={{ fontSize: 12 }}
+            tick={{ fontSize: 10, fontFamily: 'Plex Mono, monospace' }}
             tickLine={false}
             axisLine={false}
             width={48}
@@ -98,8 +98,8 @@ export default function ProgressChart({
             dataKey="value"
             stroke={ACCENT}
             strokeWidth={2}
-            dot={{ r: 4, fill: ACCENT, stroke: '#171717', strokeWidth: 2 }}
-            activeDot={{ r: 6, fill: ACCENT, stroke: '#171717', strokeWidth: 2 }}
+            dot={{ r: 4, fill: ACCENT, stroke: '#111111', strokeWidth: 2 }}
+            activeDot={{ r: 6, fill: ACCENT, stroke: '#111111', strokeWidth: 2 }}
             isAnimationActive={false}
           />
         </LineChart>

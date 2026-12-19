@@ -181,7 +181,7 @@ export default function AddFoodSheet({ day, meal, onClose }: Props) {
 
       {step.kind === 'search' && (
         <>
-          <div className="sticky -top-0 z-10 -mx-4 bg-neutral-900 px-4 pb-2">
+          <div className="sticky -top-0 z-10 -mx-4 bg-[#131313] px-4 pb-2">
             <label className="relative block">
               <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-neutral-500" />
               <input

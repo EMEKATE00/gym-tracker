@@ -12,7 +12,7 @@ export default function NotesField({
   const [text, setText] = useState(value);
   return (
     <label className="block">
-      <span className="mb-1 block text-sm text-neutral-400">Notas</span>
+      <span className="label mb-1.5 block text-neutral-500">Notas</span>
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}

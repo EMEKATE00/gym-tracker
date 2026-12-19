@@ -3,83 +3,127 @@ import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { repo } from '../db/repo';
-import type { Routine } from '../db/types';
+import type { Exercise, Routine } from '../db/types';
+import { fetchExerciseMap } from '../db/queries';
+import { formatTarget } from '../lib/routineText';
 import { nextRoutineDayIndex } from '../lib/calculations';
-import { Button, Card, SectionTitle } from './ui';
-import { ChevronRightIcon } from './icons';
+import { SectionTitle } from './ui';
+import { ArrowRightIcon, ChevronRightIcon } from './icons';
 
-function RoutineCard({ routine, nextIndex }: { routine: Routine; nextIndex: number }) {
+function RoutineCard({
+  routine,
+  nextIndex,
+  exercises,
+}: {
+  routine: Routine;
+  nextIndex: number;
+  exercises: Map<number, Exercise>;
+}) {
   const [showDays, setShowDays] = useState(false);
   const next = routine.days[nextIndex];
   const start = (i: number) => void repo.startWorkoutFromRoutine(routine.id, i);
+  const totalSets = next?.exercises.reduce((n, e) => n + e.sets, 0) ?? 0;
+  const shown = next?.exercises.slice(0, 5) ?? [];
+  const more = (next?.exercises.length ?? 0) - shown.length;
 
   return (
-    <Card className="bg-gradient-to-br from-white/[0.12] to-white/[0.03]">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate text-xs font-semibold tracking-[0.12em] text-neutral-400 uppercase">
-            {routine.name}
-          </p>
-          {next && (
-            <>
-              <p className="mt-1 text-sm text-neutral-400">Te toca</p>
-              <p className="text-xl leading-tight font-bold">{next.name}</p>
-              <p className="mt-1 text-sm text-neutral-400">
-                {next.exercises.length} ejercicios ·{' '}
-                {next.exercises.reduce((n, e) => n + e.sets, 0)} series
-              </p>
-            </>
-          )}
-        </div>
+    <article className="overflow-hidden rounded-md bg-white text-ink">
+      <div className="flex items-center justify-between gap-2 border-b border-black/10 px-4 py-2.5">
+        <p className="label min-w-0 truncate text-neutral-600">{routine.name}</p>
         <Link
           to={`/rutinas/${routine.id}`}
-          className="-mt-2 -mr-2 flex min-h-11 items-center px-2 text-sm text-neutral-400"
+          className="label -my-2 -mr-2 flex min-h-11 shrink-0 items-center px-2 text-neutral-600 underline underline-offset-4"
         >
           Editar
         </Link>
       </div>
       {next && (
-        <Button
-          variant="primary"
-          className="mt-4 min-h-12 w-full text-lg"
-          disabled={next.exercises.length === 0}
-          onClick={() => start(nextIndex)}
-        >
-          Empezar {next.name}
-        </Button>
+        <div className="px-4 pt-4 pb-4">
+          <p className="label text-neutral-500">
+            Te toca · Día {nextIndex + 1}/{routine.days.length}
+          </p>
+          <h2 className="font-display mt-1.5 text-[2.75rem]">{next.name}</h2>
+          <p className="label mt-2 text-neutral-600">
+            {next.exercises.length} ejercicios · {totalSets} series
+          </p>
+          <button
+            type="button"
+            aria-label={`Empezar ${next.name}`}
+            disabled={next.exercises.length === 0}
+            onClick={() => start(nextIndex)}
+            className="font-cond mt-4 flex min-h-14 w-full items-center justify-between rounded-sm bg-ink px-4 text-lg font-bold tracking-[0.06em] text-white uppercase active:bg-neutral-800 disabled:opacity-40"
+          >
+            Empezar <ArrowRightIcon className="size-5" />
+          </button>
+          {shown.length > 0 && (
+            <ol className="mt-4 border-t border-black/10">
+              {shown.map((t, i) => {
+                const ex = exercises.get(t.exerciseId);
+                return (
+                  <li
+                    key={t.exerciseId}
+                    className="flex items-baseline gap-3 border-b border-black/10 py-2 text-[0.95rem]"
+                  >
+                    <span className="label w-5 text-neutral-400">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate font-medium">{ex?.name ?? '—'}</span>
+                    <span className="label text-neutral-500">{formatTarget(t, ex?.measure)}</span>
+                  </li>
+                );
+              })}
+              {more > 0 && <li className="label py-2 text-neutral-500">+ {more} más</li>}
+            </ol>
+          )}
+        </div>
       )}
       {routine.days.length > 1 && (
-        <>
-          <Button
-            variant="ghost"
-            className="mt-1 w-full text-sm"
+        <div className="border-t border-black/10 px-4 py-1">
+          <button
+            type="button"
+            className="label flex min-h-11 w-full items-center justify-center text-neutral-600"
             onClick={() => setShowDays((v) => !v)}
+            aria-expanded={showDays}
           >
             {showDays ? 'Ocultar días' : 'Hacer otro día'}
-          </Button>
+          </button>
           {showDays && (
-            <div className="mt-1 flex flex-wrap gap-2">
+            <div className="flex flex-col pb-3">
               {routine.days.map((d, i) => (
-                <Button key={i} disabled={d.exercises.length === 0} onClick={() => start(i)}>
-                  {d.name}
-                </Button>
+                <button
+                  key={i}
+                  type="button"
+                  disabled={d.exercises.length === 0}
+                  onClick={() => start(i)}
+                  className="flex min-h-11 items-center gap-3 border-t border-black/10 text-left font-medium disabled:opacity-40"
+                >
+                  <span aria-hidden="true" className="label w-5 text-neutral-400">
+                    {i + 1}
+                  </span>
+                  <span className="flex-1">{d.name}</span>
+                  <ChevronRightIcon className="size-4 text-neutral-400" />
+                </button>
               ))}
             </div>
           )}
-        </>
+        </div>
       )}
-    </Card>
+    </article>
   );
 }
 
 /** "Rutinas" block of the home screen. */
 export default function RoutineStart() {
   const data = useLiveQuery(async () => {
-    const [routines, workouts] = await Promise.all([
+    const [routines, workouts, exercises] = await Promise.all([
       db.routines.orderBy('name').toArray(),
       db.workouts.toArray(),
+      fetchExerciseMap(),
     ]);
-    return routines.map((r) => ({ routine: r, nextIndex: nextRoutineDayIndex(r, workouts) }));
+    return {
+      exercises,
+      items: routines.map((r) => ({ routine: r, nextIndex: nextRoutineDayIndex(r, workouts) })),
+    };
   }, []);
   if (!data) return null;
 
@@ -87,16 +131,22 @@ export default function RoutineStart() {
     <section className="mb-4">
       <SectionTitle>Rutinas</SectionTitle>
       <div className="flex flex-col gap-2">
-        {data.map(({ routine, nextIndex }) => (
-          <RoutineCard key={routine.id} routine={routine} nextIndex={nextIndex} />
+        {data.items.map(({ routine, nextIndex }) => (
+          <RoutineCard
+            key={routine.id}
+            routine={routine}
+            nextIndex={nextIndex}
+            exercises={data.exercises}
+          />
         ))}
-        <Link to="/rutinas" className="block">
-          <Card className="flex min-h-11 items-center justify-between active:bg-surface-2">
-            <span className={data.length ? 'text-neutral-300' : 'font-medium'}>
-              {data.length ? 'Gestionar rutinas' : 'Elige una rutina prehecha o crea la tuya'}
-            </span>
-            <ChevronRightIcon className="size-5 text-neutral-500" />
-          </Card>
+        <Link
+          to="/rutinas"
+          className="panel flex min-h-12 items-center justify-between px-4 active:bg-surface-2"
+        >
+          <span className={data.items.length ? 'text-neutral-300' : 'font-semibold'}>
+            {data.items.length ? 'Gestionar rutinas' : 'Elige una rutina prehecha o crea la tuya'}
+          </span>
+          <ChevronRightIcon className="size-5 text-neutral-500" />
         </Link>
       </div>
     </section>

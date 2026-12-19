@@ -63,16 +63,17 @@ export default function RecipeDetailPage() {
     <>
       <BackLink to="/dieta/recetas" label="Recetas" />
       <PageHeader title={recipe.name} />
-      <p className="-mt-3 mb-4 text-sm text-neutral-400">
+      <p className="label -mt-3 mb-5 text-neutral-500">
         {recipe.minutes} min · {recipe.tags.join(' · ')}
         {customized && ' · Tu versión'}
       </p>
 
-      <Card className="mb-4">
-        <p className="mb-2 text-sm text-neutral-400">
-          Por persona{cost !== null ? ` · ≈ ${formatEur(cost)}` : ''}
+      <div className="mb-4">
+        <p className="label mb-2 flex justify-between text-neutral-500">
+          <span>Por persona</span>
+          {cost !== null && <span className="text-neutral-300">≈ {formatEur(cost)}</span>}
         </p>
-        <dl className="grid grid-cols-4 gap-2 text-center">
+        <dl className="grid grid-cols-4 gap-px overflow-hidden rounded-md border border-line bg-line">
           {(
             [
               ['kcal', formatInt(m.kcal)],
@@ -81,20 +82,20 @@ export default function RecipeDetailPage() {
               ['Grasa', `${formatInt(m.fat)} g`],
             ] as const
           ).map(([label, v]) => (
-            <div key={label}>
-              <dd className="text-lg font-semibold tabular-nums">{v}</dd>
-              <dt className="text-xs text-neutral-400">{label}</dt>
+            <div key={label} className="flex flex-col-reverse bg-surface p-3">
+              <dd className="font-display mt-2 text-[1.75rem]">{v}</dd>
+              <dt className="label text-neutral-500">{label}</dt>
             </div>
           ))}
         </dl>
-      </Card>
+      </div>
 
       <Button variant="primary" className="mb-6 w-full" onClick={() => setAdding(true)}>
         Añadir a hoy
       </Button>
 
       <Card className="mb-6">
-        <p className="mb-1 text-sm text-neutral-400">Tu valoración</p>
+        <p className="label mb-1 text-neutral-500">Tu valoración</p>
         <StarsInput
           stars={rating?.stars ?? 0}
           onChange={(stars) =>
@@ -126,7 +127,7 @@ export default function RecipeDetailPage() {
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="-mt-2 min-h-11 px-2 text-sm font-medium text-neutral-300"
+            className="label -mt-3 min-h-11 px-2 text-neutral-300 underline underline-offset-4"
           >
             Modificar
           </button>
@@ -156,20 +157,21 @@ export default function RecipeDetailPage() {
               ]}
             />
           </div>
-          <ul className="mb-2 divide-y divide-white/[0.06] rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.07] px-4">
+          <ul className="mb-2 divide-y divide-line panel px-4">
             {ingredients.map(([name, grams]) => {
               const hint = unitsHint(name, grams);
               return (
                 <li key={name} className="flex min-h-11 items-center justify-between gap-3 py-2">
                   <span>{name}</span>
-                  <span className="shrink-0 text-right text-neutral-400 tabular-nums">
-                    {formatNumber(grams)} g{hint && <span className="block text-xs">{hint}</span>}
+                  <span className="shrink-0 text-right font-mono text-sm text-neutral-300">
+                    {formatNumber(grams)} g
+                    {hint && <span className="label block text-neutral-500">{hint}</span>}
                   </span>
                 </li>
               );
             })}
           </ul>
-          <p className="mb-6 text-sm text-neutral-400">
+          <p className="mb-6 text-sm text-neutral-500">
             {cost !== null && `Total ≈ ${formatEur(cost * people)} · `}
             {recipe.servings > people
               ? `La receta original es para ${plural(recipe.servings, 'ración', 'raciones')}: puedes hacerla entera y guardar el resto.`
@@ -188,17 +190,17 @@ export default function RecipeDetailPage() {
       )}
 
       <SectionTitle>Preparación</SectionTitle>
-      <ol className="mb-4 flex flex-col gap-3">
+      <ol className="mb-4 flex flex-col border-t border-line">
         {recipe.steps.map((s, i) => (
-          <li key={i} className="flex gap-3">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-2 text-sm font-semibold">
-              {i + 1}
+          <li key={i} className="flex gap-4 border-b border-line py-3">
+            <span className="font-display w-7 shrink-0 text-2xl text-neutral-600">
+              {String(i + 1).padStart(2, '0')}
             </span>
-            <p className="pt-0.5">{s}</p>
+            <p className="pt-0.5 text-neutral-200">{s}</p>
           </li>
         ))}
       </ol>
-      <p className="text-xs text-neutral-500">
+      <p className="label text-neutral-600">
         Macros calculados a partir de los ingredientes; aproximados.
       </p>
 
@@ -239,7 +241,7 @@ function NoteField({ initial, onSave }: { initial: string; onSave: (note: string
       maxLength={300}
       placeholder="Notas: qué cambiarías, con qué la acompañas…"
       aria-label="Notas de la receta"
-      className="mt-2 w-full resize-none rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-white focus:outline-none"
+      className="mt-2 w-full resize-none rounded-sm border border-line-strong bg-black/40 p-3 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-white focus:outline-none"
     />
   );
 }

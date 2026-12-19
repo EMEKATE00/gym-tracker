@@ -51,7 +51,7 @@ export default function BodyWeight() {
             invalid={weight !== '' && !valid}
           />
           <label className="block">
-            <span className="mb-1 block text-sm text-neutral-400">Fecha</span>
+            <span className="label mb-1.5 block text-neutral-500">Fecha</span>
             <input
               type="date"
               value={date}
@@ -86,7 +86,7 @@ export default function BodyWeight() {
 
           <div>
             <SectionTitle>Registros</SectionTitle>
-            <ul className="divide-y divide-white/[0.06] rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.07]">
+            <ul className="divide-y divide-line panel">
               {[...logs].reverse().map((l) => (
                 <li
                   key={l.id}

@@ -88,10 +88,10 @@ export default function RecipesPage() {
             type="button"
             aria-pressed={on.has(t.key)}
             onClick={() => toggle(t.key)}
-            className={`min-h-11 shrink-0 rounded-full px-4 text-sm ${
+            className={`label min-h-10 shrink-0 rounded-sm border px-3 ${
               on.has(t.key)
-                ? 'bg-accent font-semibold text-neutral-950'
-                : 'bg-surface-2 text-neutral-300'
+                ? 'border-white bg-white text-ink'
+                : 'border-line-strong text-neutral-400'
             }`}
           >
             {t.label}
@@ -99,15 +99,15 @@ export default function RecipesPage() {
         ))}
       </div>
       <div className="mb-3 flex items-center justify-between gap-2">
-        <p className="text-sm text-neutral-400" aria-live="polite">
+        <p className="label text-neutral-500" aria-live="polite">
           {plural(recipes.length, 'receta')}
         </p>
-        <label className="flex items-center gap-2 text-sm text-neutral-400">
+        <label className="label flex items-center gap-2 text-neutral-500">
           Ordenar
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as Sort)}
-            className="min-h-11 rounded-xl border border-white/10 bg-white/[0.04] px-2 text-neutral-100"
+            className="min-h-10 rounded-sm border border-line-strong bg-black/40 px-2 font-mono text-xs text-neutral-100 uppercase"
           >
             {SORTS.map((s) => (
               <option key={s.value} value={s.value}>
@@ -117,30 +117,29 @@ export default function RecipesPage() {
           </select>
         </label>
       </div>
-      <ul className="flex flex-col gap-2">
+      <ul className="panel flex flex-col divide-y divide-line">
         {recipes.map((r) => (
           <li key={r.key}>
             <Link
               to={`/dieta/recetas/${r.key}`}
-              className="flex min-h-16 items-center gap-3 rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.07] px-4 py-3 active:bg-surface-2"
+              className="flex min-h-16 items-center gap-3 px-4 py-3 active:bg-surface-2"
             >
               <span className="min-w-0 flex-1">
-                <span className="block font-medium">{r.name}</span>
+                <span className="font-cond block text-lg leading-tight font-bold">{r.name}</span>
                 {(stars(r) > 0 || r.customized) && (
-                  <span className="mt-0.5 flex items-center gap-2 text-xs text-neutral-400">
+                  <span className="label mt-1 flex items-center gap-2 text-neutral-400">
                     {stars(r) > 0 && <StarsDisplay stars={stars(r)} />}
                     {r.customized && <span>Tu versión</span>}
                   </span>
                 )}
-                <span className="block text-sm text-neutral-400 tabular-nums">
-                  {formatInt(r.perServing.kcal)} kcal · {formatInt(r.perServing.protein)} g proteína
-                  · {r.minutes} min
+                <span className="label mt-1.5 flex flex-wrap gap-x-3 text-neutral-500">
+                  <span>{formatInt(r.perServing.kcal)} kcal</span>
+                  <span>{formatInt(r.perServing.protein)} g prot.</span>
+                  <span>{r.minutes} min</span>
+                  {r.cost !== null && (
+                    <span className="text-neutral-300">≈ {formatEur(r.cost)}/pers.</span>
+                  )}
                 </span>
-                {r.cost !== null && (
-                  <span className="mt-0.5 block text-sm text-neutral-300 tabular-nums">
-                    ≈ {formatEur(r.cost)} por persona
-                  </span>
-                )}
               </span>
               <ChevronRightIcon className="size-5 shrink-0 text-neutral-500" />
             </Link>
@@ -152,7 +151,7 @@ export default function RecipesPage() {
           Ninguna receta cumple todos los filtros.
         </p>
       )}
-      <p className="mt-6 text-xs text-neutral-500">
+      <p className="label mt-8 text-neutral-600">
         Precios estimados con supermercados en España (marca blanca); cambian según tienda y
         temporada.
       </p>

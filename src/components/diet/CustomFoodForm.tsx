@@ -58,11 +58,11 @@ export default function CustomFoodForm({
       }}
     >
       <label className="block">
-        <span className="mb-1 block text-sm text-neutral-400">Nombre</span>
+        <span className="label mb-1.5 block text-neutral-500">Nombre</span>
         <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
       </label>
       <label className="block">
-        <span className="mb-1 block text-sm text-neutral-400">Marca (opcional)</span>
+        <span className="label mb-1.5 block text-neutral-500">Marca (opcional)</span>
         <input className={inputClass} value={brand} onChange={(e) => setBrand(e.target.value)} />
       </label>
       <p className="text-sm text-neutral-400">

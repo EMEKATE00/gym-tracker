@@ -5,18 +5,25 @@ import { db } from '../db/db';
 import { repo } from '../db/repo';
 import type { Workout } from '../db/types';
 import { workoutExercises, workoutSummary } from '../lib/calculations';
-import { plural, formatDate, formatDuration, formatTime, formatVolume } from '../lib/format';
+import {
+  formatDate,
+  formatDuration,
+  formatLongDate,
+  formatWeekday,
+  formatTime,
+  formatVolume,
+} from '../lib/format';
 import { useNow } from '../hooks/useNow';
 import BackupReminder from '../components/BackupReminder';
 import BodyMap from '../components/BodyMap';
 import RoutineStart from '../components/RoutineStart';
 import { useMuscleCounts } from '../hooks/useMuscleCounts';
 import { restTimer, useRestTimer } from '../hooks/useRestTimer';
-import { TimerIcon } from '../components/icons';
+import { PlusIcon, TimerIcon } from '../components/icons';
 import ConfirmDialog from '../components/ConfirmDialog';
 import NotesField from '../components/NotesField';
 import WorkoutEditor from '../components/WorkoutEditor';
-import { Button, Card, PageHeader } from '../components/ui';
+import { Button, Card, PageHeader, SectionTitle } from '../components/ui';
 
 function ActiveWorkout({ workout }: { workout: Workout }) {
   const now = useNow();
@@ -26,15 +33,17 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
   return (
     <>
       <PageHeader title={workout.title ?? 'Entreno en curso'} />
-      <div className="-mt-3 mb-4 flex items-center justify-between gap-2">
-        <p className="text-neutral-400">
-          Empezado a las {formatTime(workout.date)} · {formatDuration(now - workout.date)}
+      <div className="-mt-3 mb-5 flex items-center justify-between gap-2 border-y border-line py-1">
+        <p className="label text-neutral-400">
+          Inicio {formatTime(workout.date)}
+          <span className="mx-2 text-neutral-700">/</span>
+          <span className="text-white">{formatDuration(now - workout.date)}</span>
         </p>
         {!timer && (
           <button
             type="button"
             onClick={() => restTimer.start()}
-            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.07] px-3 text-sm font-medium ring-1 ring-white/10 active:bg-white/15"
+            className="label -mr-1 flex min-h-11 shrink-0 items-center gap-1.5 px-1 text-neutral-300 active:text-white"
           >
             <TimerIcon className="size-4" /> Descanso
           </button>
@@ -55,8 +64,8 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
         />
       </div>
 
-      <div className="mt-6 flex flex-col gap-2">
-        <Button variant="primary" className="min-h-14 text-lg" onClick={() => setConfirm('finish')}>
+      <div className="mt-8 flex flex-col gap-2">
+        <Button variant="primary" className="min-h-14 text-xl" onClick={() => setConfirm('finish')}>
           Finalizar entreno
         </Button>
         <Button variant="ghost" onClick={() => setConfirm('discard')}>
@@ -100,15 +109,18 @@ function WeekBodyMap() {
   const counts = useMuscleCounts(7);
   if (!counts) return null;
   return (
-    <Card className="mb-4">
-      <div className="mb-2 flex items-center justify-between">
-        <p className="font-semibold">Esta semana</p>
-        <Link to="/progreso" className="flex min-h-11 items-center px-2 text-sm text-neutral-400">
+    <section className="mb-6">
+      <SectionTitle>Esta semana</SectionTitle>
+      <Card>
+        <BodyMap counts={counts} />
+        <Link
+          to="/progreso"
+          className="label mt-2 flex min-h-11 items-center justify-center border-t border-line text-neutral-400 active:text-white"
+        >
           Ver detalle
         </Link>
-      </div>
-      <BodyMap counts={counts} />
-    </Card>
+      </Card>
+    </section>
   );
 }
 
@@ -130,20 +142,34 @@ function LastWorkoutCard() {
   if (!data) return null;
   const { workout, summary, names } = data;
   return (
-    <Card className="mb-4">
-      <Link to={`/historial/${workout.id}`} className="block">
-        <p className="text-sm text-neutral-400">Último entreno</p>
-        <p className="font-semibold">{formatDate(workout.date)}</p>
-        <p className="text-sm text-neutral-400">
-          {plural(summary.exerciseCount, 'ejercicio')} · {plural(summary.setCount, 'serie')} ·{' '}
-          {formatVolume(summary.volume)}
-        </p>
-        <p className="mt-1 line-clamp-2 text-sm text-neutral-300">{names.join(' · ')}</p>
-      </Link>
-      <Button className="mt-3 w-full" onClick={() => void repo.repeatWorkout(workout.id)}>
-        Repetir este entreno
-      </Button>
-    </Card>
+    <section className="mb-6">
+      <SectionTitle>Último entreno</SectionTitle>
+      <Card className="p-0">
+        <Link to={`/historial/${workout.id}`} className="block p-4 active:bg-surface-2">
+          <p className="font-cond text-xl font-bold">{formatDate(workout.date)}</p>
+          <p className="mt-1 line-clamp-2 text-sm text-neutral-400">{names.join(' · ')}</p>
+          <dl className="mt-3 grid grid-cols-3 border-t border-line pt-3">
+            {[
+              ['Ejercicios', summary.exerciseCount],
+              ['Series', summary.setCount],
+              ['Volumen', formatVolume(summary.volume)],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <dt className="label text-neutral-500">{k}</dt>
+                <dd className="font-cond text-xl font-bold">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </Link>
+        <button
+          type="button"
+          className="label flex min-h-12 w-full items-center justify-center border-t border-line text-neutral-300 active:bg-surface-2"
+          onClick={() => void repo.repeatWorkout(workout.id)}
+        >
+          Repetir este entreno
+        </button>
+      </Card>
+    </section>
   );
 }
 
@@ -156,15 +182,15 @@ export default function WorkoutPage() {
 
   return (
     <>
-      <PageHeader title="Entreno" subtitle={formatDate(now)} />
+      <PageHeader title={formatWeekday(now)} subtitle={formatLongDate(now)} />
       <BackupReminder />
       <RoutineStart />
       <Button
         variant="secondary"
-        className="mb-6 min-h-14 w-full text-lg"
+        className="mb-8 min-h-14 w-full"
         onClick={() => void repo.startWorkout()}
       >
-        Empezar entreno libre
+        <PlusIcon className="size-5" /> Empezar entreno libre
       </Button>
       <LastWorkoutCard />
       <WeekBodyMap />

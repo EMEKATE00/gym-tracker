@@ -14,7 +14,7 @@ import { formatShortDate } from '../lib/format';
 const BAR = '#d4d4d4';
 const BAR_CURRENT = '#8a8a8a';
 const AXIS = '#a3a3a3';
-const GRID = '#2a2a2a';
+const GRID = '#232323';
 
 interface Props {
   data: WeekValue[];
@@ -41,7 +41,7 @@ function TooltipBox({
   const p = payload?.[0]?.payload as WeekValue | undefined;
   if (!active || !p) return null;
   return (
-    <div className="rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm shadow-lg">
+    <div className="rounded-sm border border-line-strong bg-ink px-3 py-2 text-sm">
       <p className="text-neutral-400">Semana del {formatShortDate(p.weekStart)}</p>
       <p className="font-semibold text-white tabular-nums">{format(p.value)}</p>
     </div>
@@ -108,7 +108,7 @@ export default function WeeklyBarChart({
           />
           <Bar
             dataKey="value"
-            radius={[4, 4, 0, 0]}
+            radius={[1, 1, 0, 0]}
             isAnimationActive={false}
             shape={(props: {
               x?: number;

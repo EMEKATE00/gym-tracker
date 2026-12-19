@@ -6,7 +6,7 @@ import { BACK, BACK_BASE, FRONT, FRONT_BASE, SIDE_BASE, type Shape } from './bod
 /** Greyscale sequential ramp: untrained = dark, most trained = near white. */
 const HEAT_COLORS = ['#2a2a2a', '#4a4a4a', '#6b6b6b', '#939393', '#bdbdbd', '#f0f0f0'];
 const BASE_COLOR = '#1e1e1e';
-const SURFACE = '#171717';
+const SURFACE = '#111111';
 const MIRROR = 'matrix(-1 0 0 1 200 0)';
 
 interface Props {
@@ -79,7 +79,7 @@ function Figure({
           .sort((a, b) => Number(a.muscle === selected) - Number(b.muscle === selected))
           .flatMap((s) => [muscle(s, false), muscle(s, true)])}
       </svg>
-      <figcaption className="mt-1 text-center text-xs text-neutral-500">{title}</figcaption>
+      <figcaption className="label mt-1 text-center text-neutral-500">{title}</figcaption>
     </figure>
   );
 }
@@ -95,12 +95,12 @@ export function HeatLegend({ weeks = 1 }: { weeks?: number }) {
   ];
   return (
     <div
-      className="flex items-center justify-center gap-1 text-[11px] text-neutral-400"
+      className="flex items-center justify-center gap-px font-mono text-[10px] text-neutral-500"
       aria-hidden="true"
     >
       {HEAT_COLORS.map((c, i) => (
         <span key={c} className="flex flex-col items-center gap-0.5">
-          <span className="h-2.5 w-9 rounded-sm" style={{ background: c }} />
+          <span className="h-1.5 w-9" style={{ background: c }} />
           {labels[i]}
         </span>
       ))}
@@ -141,10 +141,10 @@ export default function BodyMap({ counts, weeks = 1, selected: controlled, onSel
           onSelect={toggle}
         />
       </div>
-      <p className="my-2 min-h-6 text-center text-sm" aria-live="polite">
+      <p className="label my-3 min-h-6 text-center" aria-live="polite">
         {selected ? (
           <>
-            <span className="font-semibold">{MUSCLE_LABELS[selected]}</span>
+            <span className="text-white">{MUSCLE_LABELS[selected]}</span>
             <span className="text-neutral-400"> · {formatNumber(counts[selected])} series</span>
           </>
         ) : (

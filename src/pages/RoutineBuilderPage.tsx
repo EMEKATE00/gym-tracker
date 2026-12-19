@@ -114,18 +114,26 @@ export default function RoutineBuilderPage() {
   return (
     <div className="pb-24">
       <BackLink to="/rutinas" label="Rutinas" />
+      <p className="label mb-2 flex justify-between text-neutral-500">
+        <span>Rutina a medida</span>
+        <span>
+          {String(stepIndex + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}
+        </span>
+      </p>
       <div
-        className="mb-6 h-1.5 overflow-hidden rounded-full bg-surface-2"
+        className="mb-7 flex gap-1"
         role="progressbar"
         aria-valuemin={1}
         aria-valuemax={steps.length}
         aria-valuenow={stepIndex + 1}
         aria-label="Progreso del cuestionario"
       >
-        <div
-          className="h-full rounded-full bg-accent transition-all"
-          style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }}
-        />
+        {steps.map((st, i) => (
+          <span
+            key={st}
+            className={`h-1 flex-1 transition-colors ${i <= stepIndex ? 'bg-white' : 'bg-line-strong'}`}
+          />
+        ))}
       </div>
 
       {step === 'goals' && (
@@ -140,14 +148,14 @@ export default function RoutineBuilderPage() {
               hint={TRAINING_GOALS[g].hint}
             />
           ))}
-          <p className="mt-3 text-sm text-neutral-400">Combinaciones populares</p>
+          <p className="label mt-4 text-neutral-500">Combinaciones populares</p>
           <div className="flex flex-wrap gap-2">
             {COMBOS.map((c) => (
               <button
                 key={c.label}
                 type="button"
                 onClick={() => set({ goals: c.goals, primary: c.goals[0] })}
-                className="min-h-11 rounded-full border border-white/10 bg-surface px-4 text-sm text-neutral-200 active:bg-surface-2"
+                className="label min-h-10 rounded-sm border border-line-strong px-3 text-neutral-300 active:bg-white active:text-ink"
               >
                 {c.label}
               </button>
@@ -275,24 +283,25 @@ export default function RoutineBuilderPage() {
 
       {step === 'review' && draft && (
         <section>
-          <p className="text-sm font-medium tracking-wide text-neutral-400 uppercase">Tu rutina</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight">{draft.name}</h1>
+          <p className="label text-neutral-500">Tu rutina</p>
+          <h1 className="font-display mt-2 text-[2.5rem]">{draft.name}</h1>
           <p className="mt-2 text-neutral-300">{draft.description}</p>
           <ol className="mt-5 flex flex-col gap-3">
             {draft.days.map((d, i) => (
               <li key={d.name}>
-                <Card className="ring-1 ring-white/5">
+                <Card>
                   <div className="mb-2 flex items-baseline justify-between gap-2">
-                    <h2 className="font-semibold">{d.name}</h2>
-                    <span className="shrink-0 text-sm text-neutral-400">
-                      ~{draft.minutes[i]} min
-                    </span>
+                    <h2 className="font-cond text-lg font-bold">{d.name}</h2>
+                    <span className="label shrink-0 text-neutral-500">~{draft.minutes[i]} min</span>
                   </div>
-                  <ul className="flex flex-col gap-1 text-sm">
+                  <ul className="flex flex-col border-t border-line text-sm">
                     {d.exercises.map((e) => (
-                      <li key={e.name} className="flex justify-between gap-3">
+                      <li
+                        key={e.name}
+                        className="flex justify-between gap-3 border-b border-line py-1.5"
+                      >
                         <span className="text-neutral-200">{e.name}</span>
-                        <span className="shrink-0 text-neutral-400 tabular-nums">
+                        <span className="label shrink-0 text-neutral-500">
                           {formatTarget(e, SEED_MEASURE.get(e.name))}
                         </span>
                       </li>
@@ -308,7 +317,7 @@ export default function RoutineBuilderPage() {
         </section>
       )}
 
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-neutral-950/90 backdrop-blur">
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-xl gap-2 px-4 py-3">
           <Button onClick={back} className="px-5">
             Atrás
@@ -348,8 +357,8 @@ function Question({
 }) {
   return (
     <section>
-      <h1 className="text-3xl leading-tight font-bold tracking-tight">{title}</h1>
-      {hint && <p className="mt-2 text-neutral-400">{hint}</p>}
+      <h1 className="font-display text-[2.75rem]">{title}</h1>
+      {hint && <p className="mt-3 text-neutral-400">{hint}</p>}
       <div className="mt-5 flex flex-col gap-2" role="group" aria-label={title}>
         {children}
       </div>
@@ -374,14 +383,16 @@ function BigOption({
       role="radio"
       aria-checked={selected}
       onClick={onClick}
-      className={`flex aspect-square flex-col items-center justify-center rounded-2xl border transition-colors ${
+      className={`flex aspect-square flex-col items-center justify-center rounded-sm border transition-colors ${
         selected
-          ? 'border-white bg-neutral-100 text-neutral-950'
-          : 'border-white/10 bg-surface text-neutral-100 active:bg-surface-2'
+          ? 'border-white bg-white text-ink'
+          : 'border-line bg-surface text-neutral-100 active:bg-surface-2'
       }`}
     >
-      <span className="text-2xl font-bold tabular-nums">{label}</span>
-      <span className={`text-xs ${selected ? 'text-neutral-600' : 'text-neutral-400'}`}>{sub}</span>
+      <span className="font-display text-[2.6rem]">{label}</span>
+      <span className={`label mt-1 ${selected ? 'text-neutral-600' : 'text-neutral-500'}`}>
+        {sub}
+      </span>
     </button>
   );
 }

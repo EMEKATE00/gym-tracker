@@ -74,7 +74,7 @@ export default function QuantityForm({
                 key={p.label}
                 type="button"
                 onClick={() => setText(formatNumber(p.grams))}
-                className="min-h-11 rounded-full bg-surface-2 px-3 text-sm text-neutral-200 active:bg-neutral-700"
+                className="label min-h-10 rounded-sm border border-line-strong px-3 text-neutral-300 active:bg-white active:text-ink"
               >
                 {p.label}
               </button>
@@ -110,10 +110,10 @@ export default function QuantityForm({
               type="button"
               aria-pressed={meal === key}
               onClick={() => setMeal(key)}
-              className={`min-h-11 rounded-full px-3 text-sm ${
+              className={`label min-h-10 rounded-sm border px-3 ${
                 meal === key
-                  ? 'bg-accent font-semibold text-neutral-950'
-                  : 'bg-surface-2 text-neutral-300'
+                  ? 'border-white bg-white text-ink'
+                  : 'border-line-strong text-neutral-400'
               }`}
             >
               {MEAL_LABELS[key]}

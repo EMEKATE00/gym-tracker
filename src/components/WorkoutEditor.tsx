@@ -63,6 +63,7 @@ export default function WorkoutEditor({
         <ExerciseBlock
           key={exerciseId}
           workout={workout}
+          index={i}
           exerciseId={exerciseId}
           exercise={exercises.get(exerciseId)}
           sets={sets.filter((s) => s.exerciseId === exerciseId)}
@@ -83,7 +84,7 @@ export default function WorkoutEditor({
       <Button
         variant="secondary"
         onClick={() => setPicking(true)}
-        className="min-h-14 border border-dashed border-neutral-600"
+        className="min-h-14 border-dashed"
       >
         <PlusIcon className="size-5" /> Añadir ejercicios
       </Button>

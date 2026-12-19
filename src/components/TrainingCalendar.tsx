@@ -31,7 +31,7 @@ export default function TrainingCalendar({ weeks }: { weeks: CalendarDay[][] }) 
             return (
               <div key={week[0]!.date} className="flex flex-col gap-1" role="row">
                 <span
-                  className="h-4 text-[10px] whitespace-nowrap text-neutral-500"
+                  className="h-4 font-mono text-[10px] whitespace-nowrap text-neutral-500 uppercase"
                   aria-hidden="true"
                 >
                   {showMonth ? monthFmt.format(first) : ''}
@@ -44,7 +44,7 @@ export default function TrainingCalendar({ weeks }: { weeks: CalendarDay[][] }) 
                     disabled={!day.inRange}
                     onClick={() => setSelected(day)}
                     aria-label={`${formatDate(day.date)}: ${day.sets ? plural(day.sets, 'serie') : 'descanso'}`}
-                    className={`size-4 rounded-[3px] ${day.inRange ? '' : 'opacity-0'} ${
+                    className={`size-4 rounded-xs ${day.inRange ? '' : 'opacity-0'} ${
                       selected?.date === day.date ? 'ring-2 ring-white' : ''
                     }`}
                     style={{ background: LEVELS[calendarLevel(day.sets)] }}
@@ -55,7 +55,7 @@ export default function TrainingCalendar({ weeks }: { weeks: CalendarDay[][] }) 
           })}
         </div>
       </div>
-      <div className="mt-2 flex min-h-6 items-center justify-between text-xs text-neutral-400">
+      <div className="label mt-3 flex min-h-6 items-center justify-between text-neutral-500">
         <span aria-live="polite">
           {selected
             ? `${formatDate(selected.date)} · ${selected.sets ? plural(selected.sets, 'serie') : 'descanso'}`
@@ -64,7 +64,7 @@ export default function TrainingCalendar({ weeks }: { weeks: CalendarDay[][] }) 
         <span className="flex items-center gap-1" aria-hidden="true">
           Menos
           {LEVELS.map((c) => (
-            <span key={c} className="size-3 rounded-[2px]" style={{ background: c }} />
+            <span key={c} className="size-3 rounded-xs" style={{ background: c }} />
           ))}
           Más
         </span>

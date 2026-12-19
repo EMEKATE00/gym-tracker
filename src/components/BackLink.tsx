@@ -5,9 +5,9 @@ export default function BackLink({ to, label }: { to: string; label: string }) {
   return (
     <Link
       to={to}
-      className="-ml-2 mb-2 inline-flex min-h-11 items-center gap-1 px-2 text-neutral-400"
+      className="label -ml-2 mt-1 inline-flex min-h-11 items-center gap-1.5 px-2 text-neutral-400 active:text-white"
     >
-      <ChevronLeftIcon className="size-5" /> {label}
+      <ChevronLeftIcon className="size-4" /> {label}
     </Link>
   );
 }

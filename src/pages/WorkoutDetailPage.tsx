@@ -59,7 +59,7 @@ export default function WorkoutDetailPage() {
           )}
 
           <label className="mb-4 block">
-            <span className="mb-1 block text-sm text-neutral-400">Fecha</span>
+            <span className="label mb-1.5 block text-neutral-500">Fecha</span>
             <input
               type="date"
               value={toDateInputValue(workout.date)}

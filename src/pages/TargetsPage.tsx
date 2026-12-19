@@ -45,12 +45,18 @@ function OptionList<T extends string>({
           role="radio"
           aria-checked={value === key}
           onClick={() => onChange(key)}
-          className={`min-h-12 rounded-xl border px-3 py-2 text-left ${
-            value === key ? 'border-accent bg-surface-2' : 'border-neutral-800 bg-surface'
+          className={`min-h-12 rounded-sm border px-4 py-2.5 text-left ${
+            value === key ? 'border-white bg-white text-ink' : 'border-line bg-surface'
           }`}
         >
-          <span className="block font-medium">{options[key].label}</span>
-          <span className="block text-sm text-neutral-400">{options[key].hint}</span>
+          <span className="font-cond block text-lg leading-tight font-bold">
+            {options[key].label}
+          </span>
+          <span
+            className={`block text-sm ${value === key ? 'text-neutral-600' : 'text-neutral-400'}`}
+          >
+            {options[key].hint}
+          </span>
         </button>
       ))}
     </div>

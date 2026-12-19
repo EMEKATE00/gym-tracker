@@ -72,23 +72,23 @@ export default function DietPage() {
     <>
       <PageHeader title="Diario" />
 
-      <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mb-4 flex items-center justify-between gap-2 border-y border-line">
         <button
           type="button"
           onClick={() => goTo(shiftDay(day, -1))}
-          className="flex size-11 items-center justify-center rounded-full active:bg-surface-2"
+          className="-ml-2 flex size-11 items-center justify-center text-neutral-400 active:text-white"
           aria-label="Día anterior"
         >
           <ChevronLeftIcon className="size-6" />
         </button>
-        <p className="font-semibold" aria-live="polite">
+        <p className="label text-white" aria-live="polite">
           {dayLabel(day, today)}
         </p>
         <button
           type="button"
           onClick={() => goTo(shiftDay(day, 1))}
           disabled={isToday}
-          className="flex size-11 items-center justify-center rounded-full active:bg-surface-2 disabled:opacity-30"
+          className="-mr-2 flex size-11 items-center justify-center text-neutral-400 active:text-white disabled:opacity-25"
           aria-label="Día siguiente"
         >
           <ChevronRightIcon className="size-6" />
@@ -98,10 +98,7 @@ export default function DietPage() {
       {loaded && entries ? (
         <MacroSummary eaten={eaten} target={targets} />
       ) : (
-        <div
-          className="mb-5 h-56 rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.07]"
-          aria-hidden="true"
-        />
+        <div className="panel mb-5 h-64" aria-hidden="true" />
       )}
 
       {entries?.length === 0 && (previousCount ?? 0) > 0 && (
@@ -116,30 +113,30 @@ export default function DietPage() {
           const kcal = totalOf(items).kcal;
           return (
             <Card key={meal} className="!p-0">
-              <div className="flex items-center justify-between gap-3 py-2 pr-2 pl-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-white/[0.07] text-neutral-200">
+              <div className="flex items-center justify-between gap-3 py-2 pr-2 pl-4">
+                <span className="flex size-9 shrink-0 items-center justify-center text-neutral-400">
                   {(() => {
                     const Icon = MEAL_ICONS[meal];
                     return <Icon className="size-5" />;
                   })()}
                 </span>
-                <h2 className="flex-1 font-semibold">
+                <h2 className="font-cond flex-1 text-lg leading-tight font-bold uppercase">
                   {MEAL_LABELS[meal]}
-                  <span className="block text-sm font-normal text-neutral-400 tabular-nums">
+                  <span className="label block font-normal text-neutral-500 normal-case">
                     {items.length > 0 ? `${formatInt(kcal)} kcal` : 'Sin registrar'}
                   </span>
                 </h2>
                 <button
                   type="button"
                   onClick={() => setAdding(meal)}
-                  className="flex size-11 items-center justify-center rounded-full bg-white text-neutral-950 active:bg-neutral-300"
+                  className="flex size-11 items-center justify-center rounded-sm border border-line-strong text-white active:bg-white active:text-ink"
                   aria-label={`Añadir a ${MEAL_LABELS[meal].toLowerCase()}`}
                 >
                   <PlusIcon className="size-6" />
                 </button>
               </div>
               {items.length > 0 && (
-                <ul className="border-t border-white/[0.06] pb-1">
+                <ul className="border-t border-line">
                   {items.map((e) => {
                     const m = entryMacros(e);
                     return (
@@ -147,17 +144,18 @@ export default function DietPage() {
                         <button
                           type="button"
                           onClick={() => setEditing(e)}
-                          className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left active:bg-surface-2"
+                          className="flex min-h-12 w-full items-center gap-3 border-b border-line px-4 py-2 text-left last:border-b-0 active:bg-surface-2"
                         >
                           <span className="min-w-0 flex-1">
                             <span className="block truncate">{e.name}</span>
-                            <span className="block text-sm text-neutral-400 tabular-nums">
+                            <span className="label block text-neutral-500">
                               {formatNumber(e.grams)} g · P {formatInt(m.protein)} · C{' '}
                               {formatInt(m.carbs)} · G {formatInt(m.fat)}
                             </span>
                           </span>
-                          <span className="shrink-0 text-sm tabular-nums">
-                            {formatInt(m.kcal)} kcal
+                          <span className="font-cond shrink-0 text-lg font-bold">
+                            {formatInt(m.kcal)}
+                            <span className="label ml-1 font-normal text-neutral-500">kcal</span>
                           </span>
                         </button>
                       </li>
@@ -181,11 +179,13 @@ export default function DietPage() {
                 <li key={r.key}>
                   <Link
                     to={`/dieta/recetas/${r.key}`}
-                    className="flex min-h-14 items-center gap-3 rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.07] px-4 py-3 active:bg-surface-2"
+                    className="panel flex min-h-14 items-center gap-3 px-4 py-3 active:bg-surface-2"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block">{r.name}</span>
-                      <span className="block text-sm text-neutral-400 tabular-nums">
+                      <span className="font-cond block text-lg leading-tight font-bold">
+                        {r.name}
+                      </span>
+                      <span className="label mt-1 block text-neutral-500">
                         {formatInt(r.perServing.kcal)} kcal · {formatInt(r.perServing.protein)} g
                         proteína · {r.minutes} min{r.cost !== null && ` · ≈ ${formatEur(r.cost)}`}
                       </span>
@@ -199,7 +199,7 @@ export default function DietPage() {
         </section>
       )}
 
-      <p className="mt-6 text-xs text-neutral-500">
+      <p className="label mt-8 text-neutral-600">
         Valores aproximados: sirven para orientarte, no son un consejo médico.
       </p>
 

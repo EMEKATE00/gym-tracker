@@ -15,6 +15,16 @@ const capitalizeFirst = (s: string) => s.charAt(0).toLocaleUpperCase('es') + s.s
 
 /** "Lun, 3 nov 2026" */
 export const formatDate = (ts: number) => capitalizeFirst(dateFmt.format(ts));
+const weekdayFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'long' });
+/** "Sábado" */
+export const formatWeekday = (ts: number) => capitalizeFirst(weekdayFmt.format(ts));
+const dayMonthYearFmt = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+/** "19 de diciembre de 2026" */
+export const formatLongDate = (ts: number) => dayMonthYearFmt.format(ts);
 /** "3 nov" */
 export const formatShortDate = (ts: number) => shortDateFmt.format(ts);
 /** "18:05" */

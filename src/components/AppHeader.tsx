@@ -1,44 +1,46 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { lastPathOf, type Section } from '../hooks/useSection';
-import { DietIcon, DumbbellIcon, SettingsIcon } from './icons';
+import { SettingsIcon } from './icons';
 
-/** Top bar: switch between training and diet, and settings. */
+const TABS = [
+  { key: 'entreno', label: 'Entreno' },
+  { key: 'dieta', label: 'Dieta' },
+] as const;
+
+/** Top bar: training / diet as big condensed words, and settings. */
 export default function AppHeader({ section }: { section: Section }) {
   const navigate = useNavigate();
-  const tabs = [
-    { key: 'entreno' as const, label: 'Entreno', Icon: DumbbellIcon },
-    { key: 'dieta' as const, label: 'Dieta', Icon: DietIcon },
-  ];
   return (
-    <header className="pt-safe sticky top-0 z-30 -mx-4 mb-3 bg-neutral-950/75 px-4 pb-2 backdrop-blur-xl">
-      <div className="flex items-center justify-between gap-3">
-        <div
-          className="flex rounded-full bg-white/[0.06] p-1 ring-1 ring-white/10"
-          role="tablist"
-          aria-label="Sección"
-        >
-          {tabs.map(({ key, label, Icon }) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={section === key}
-              onClick={() => section !== key && navigate(lastPathOf(key))}
-              className={`flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors ${
-                section === key ? 'bg-white text-neutral-950 shadow' : 'text-neutral-400'
-              }`}
-            >
-              <Icon className="size-4" />
-              {label}
-            </button>
+    <header className="pt-safe sticky top-0 z-30 -mx-4 mb-2 border-b border-line bg-ink/85 px-4 backdrop-blur-xl">
+      <div className="flex h-12 items-center justify-between gap-3">
+        <div className="flex items-center gap-1" role="tablist" aria-label="Sección">
+          {TABS.map(({ key, label }, i) => (
+            <span key={key} className="flex items-center gap-1">
+              {i > 0 && (
+                <span aria-hidden="true" className="font-display text-2xl text-neutral-700">
+                  /
+                </span>
+              )}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={section === key}
+                onClick={() => section !== key && navigate(lastPathOf(key))}
+                className={`font-display flex min-h-11 items-center px-1 text-[1.6rem] transition-colors ${
+                  section === key ? 'text-white' : 'text-neutral-600 active:text-neutral-400'
+                }`}
+              >
+                {label}
+              </button>
+            </span>
           ))}
         </div>
         <Link
           to="/ajustes"
           aria-label="Ajustes"
-          className="flex size-11 items-center justify-center rounded-full text-neutral-300 ring-1 ring-white/10 active:bg-white/10"
+          className="-mr-2 flex size-11 items-center justify-center text-neutral-400 active:text-white"
         >
-          <SettingsIcon className="size-5" />
+          <SettingsIcon className="size-[22px]" />
         </Link>
       </div>
     </header>

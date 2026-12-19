@@ -30,8 +30,12 @@ function Delta({
 }) {
   const diff = now - before;
   if (before === 0 && now === 0) return null;
-  const text = diff === 0 ? 'igual' : `${diff > 0 ? '+' : '−'}${format(Math.abs(diff))}`;
-  return <p className="text-xs text-neutral-500">{text} vs mes anterior</p>;
+  const text = diff === 0 ? '= igual' : `${diff > 0 ? '▲' : '▼'} ${format(Math.abs(diff))}`;
+  return (
+    <p className={`label mt-1 ${diff > 0 ? 'text-neutral-300' : 'text-neutral-600'}`}>
+      {text} <span className="text-neutral-600">vs mes ant.</span>
+    </p>
+  );
 }
 
 function Tile({
@@ -44,11 +48,11 @@ function Tile({
   children?: React.ReactNode;
 }) {
   return (
-    <Card className="p-3">
-      <p className="text-xs text-neutral-400">{label}</p>
-      <p className="text-xl font-bold tabular-nums">{value}</p>
+    <div className="bg-surface p-3">
+      <p className="label text-neutral-500">{label}</p>
+      <p className="font-display mt-2 text-[2.1rem]">{value}</p>
       {children}
-    </Card>
+    </div>
   );
 }
 
@@ -64,7 +68,7 @@ function MonthTiles({
   return (
     <div>
       <SectionTitle>Este mes ({month})</SectionTitle>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line">
         <Tile label="Entrenos" value={String(current.workouts)}>
           <Delta now={current.workouts} before={previous.workouts} format={String} />
         </Tile>
@@ -112,13 +116,13 @@ export default function SummaryProgress() {
         previous={periodSummary(workouts, sets, previous[0], previous[1])}
       />
 
-      <Card className="flex items-center gap-4">
-        <p className="text-4xl font-bold tabular-nums">{streak}</p>
+      <Card className="flex items-center gap-4 border-white bg-white text-ink">
+        <p className="font-display text-[4.5rem]">{streak}</p>
         <div>
-          <p className="font-semibold">
+          <p className="font-cond text-lg leading-tight font-bold uppercase">
             {streak === 1 ? 'semana seguida' : 'semanas seguidas'} entrenando
           </p>
-          <p className="text-sm text-neutral-400">
+          <p className="mt-1 text-sm text-neutral-600">
             Media de {formatNumber(avgPerWeek)} entrenos por semana (últimas 11 semanas)
           </p>
         </div>

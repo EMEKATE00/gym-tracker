@@ -26,7 +26,7 @@ export default function DecimalInput({
 }: Props) {
   return (
     <label htmlFor={id} className="block">
-      <span className="mb-1 block text-sm text-neutral-400">{label}</span>
+      <span className="label mb-1.5 block text-neutral-500">{label}</span>
       <input
         id={id}
         type="text"
@@ -38,7 +38,7 @@ export default function DecimalInput({
         onChange={(e) => onChange(e.target.value)}
         onFocus={(e) => e.target.select()}
         aria-invalid={invalid || undefined}
-        className={`${inputClass} text-center text-xl font-semibold tabular-nums ${invalid ? 'border-red-500' : ''}`}
+        className={`${inputClass} font-cond text-center text-2xl font-bold ${invalid ? 'border-red-500' : ''}`}
       />
     </label>
   );

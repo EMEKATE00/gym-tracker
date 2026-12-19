@@ -14,10 +14,12 @@ import { formatTarget } from '../lib/routineText';
 import Modal from './Modal';
 import SetChips from './SetChips';
 import { Button, Card } from './ui';
-import { PlusIcon } from './icons';
+import { MoreIcon, PencilIcon, PlusIcon } from './icons';
 
 interface Props {
   workout: Workout;
+  /** Position in the workout, shown as 01, 02… */
+  index?: number;
   exercise: Exercise | undefined;
   exerciseId: number;
   sets: WorkoutSet[];
@@ -36,6 +38,7 @@ interface Props {
 
 export default function ExerciseBlock({
   workout,
+  index,
   exercise,
   exerciseId,
   sets,
@@ -64,51 +67,70 @@ export default function ExerciseBlock({
     return { reps: target.repsMin };
   };
 
+  const unit = (u: string) => <span className="label ml-1 text-neutral-500">{u}</span>;
+
   return (
-    <Card>
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h3 className="text-lg font-semibold">{name}</h3>
+    <Card className="p-0">
+      <div className="flex items-start gap-3 px-4 pt-4">
+        {index !== undefined && (
+          <span className="label pt-1.5 text-neutral-600">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <h3 className="font-cond text-[1.4rem] leading-tight font-bold">{name}</h3>
           {target ? (
-            <p className="text-sm text-neutral-400">
-              Objetivo {formatTarget(target, measure)} ·{' '}
-              <span className={done ? 'font-semibold text-white' : ''}>
-                {done ? '✓ hecho' : `${sets.length}/${target.sets}`}
-              </span>
-              {target.note && <span className="block text-neutral-300">{target.note}</span>}
-            </p>
+            <>
+              <p className="label mt-1 text-neutral-500">
+                Objetivo {formatTarget(target, measure)}
+                <span className="mx-1.5 text-neutral-700">/</span>
+                <span className={done ? 'text-white' : ''}>
+                  {done ? 'Hecho' : `${sets.length} de ${target.sets}`}
+                </span>
+              </p>
+              <div className="mt-2 flex gap-1" aria-hidden="true">
+                {Array.from({ length: Math.max(target.sets, sets.length) }, (_, i) => (
+                  <span
+                    key={i}
+                    className={`h-1 flex-1 ${i < sets.length ? 'bg-white' : 'bg-line-strong'}`}
+                  />
+                ))}
+              </div>
+              {target.note && <p className="mt-2 text-sm text-neutral-300">{target.note}</p>}
+            </>
           ) : (
-            exercise && <p className="text-sm text-neutral-400">{exercise.muscleGroup}</p>
+            exercise && <p className="label mt-1 text-neutral-500">{exercise.muscleGroup}</p>
           )}
         </div>
         <button
           type="button"
           onClick={() => setMenuOpen(true)}
-          className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-xl text-neutral-400 active:bg-surface-2"
+          className="-mt-2 -mr-2 flex size-11 shrink-0 items-center justify-center text-neutral-500 active:text-white"
           aria-label={`Opciones de ${name}`}
         >
-          ⋯
+          <MoreIcon className="size-5" />
         </button>
       </div>
 
       {sets.length > 0 && (
-        <ol className="mt-3 flex flex-col gap-1.5">
+        <ol className="mt-3 border-t border-line">
           {sets.map((s, i) => (
-            <li key={s.id}>
+            <li key={s.id} className="border-b border-line">
               <button
                 type="button"
                 onClick={() => onEditSet(s)}
-                className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-surface-2 px-3 text-left tabular-nums active:bg-neutral-700"
+                className="flex min-h-12 w-full items-center gap-3 px-4 text-left active:bg-surface-2"
                 aria-label={`Editar serie ${i + 1}`}
               >
-                <span className="w-6 text-sm text-neutral-400">{i + 1}</span>
-                <span className="flex-1 text-lg font-semibold">
+                <span className="label w-6 text-neutral-600">{String(i + 1).padStart(2, '0')}</span>
+                <span className="font-cond flex flex-1 items-baseline text-[1.4rem] font-bold">
                   {measure === 'reps' ? (
                     <>
-                      {formatNumber(s.weightKg)}{' '}
-                      <span className="text-sm font-normal text-neutral-400">kg</span>
-                      {'  ×  '}
-                      {s.reps} <span className="text-sm font-normal text-neutral-400">reps</span>
+                      {formatNumber(s.weightKg)}
+                      {unit('kg')}
+                      <span className="mx-2.5 text-base font-normal text-neutral-600">×</span>
+                      {s.reps}
+                      {unit('reps')}
                     </>
                   ) : (
                     <>
@@ -116,14 +138,12 @@ export default function ExerciseBlock({
                         ? formatDistance(s.meters ?? 0)
                         : formatClock(s.seconds ?? 0)}
                       {measure === 'distance' && s.seconds ? (
-                        <span className="text-sm font-normal text-neutral-400">
-                          {' '}
+                        <span className="label ml-2 text-neutral-500">
                           en {formatClock(s.seconds)}
                         </span>
                       ) : null}
                       {s.weightKg > 0 && (
-                        <span className="text-sm font-normal text-neutral-400">
-                          {' '}
+                        <span className="label ml-2 text-neutral-500">
                           · {formatNumber(s.weightKg)} kg
                         </span>
                       )}
@@ -131,7 +151,7 @@ export default function ExerciseBlock({
                   )}
                 </span>
                 {s.rpe !== undefined && (
-                  <span className="text-sm text-neutral-400">RPE {formatNumber(s.rpe)}</span>
+                  <span className="label text-neutral-500">RPE {formatNumber(s.rpe)}</span>
                 )}
               </button>
             </li>
@@ -139,62 +159,65 @@ export default function ExerciseBlock({
         </ol>
       )}
 
-      {suggestion?.increased && sets.length === 0 && (
-        <p className="mt-3 rounded-lg border border-neutral-500 px-3 py-2 text-sm text-neutral-200">
-          <span className="font-semibold">↑ Toca subir peso.</span> La última vez llegaste a{' '}
-          {target?.repsMax} reps en todas las series.
-        </p>
-      )}
-
-      <div className="mt-2 flex gap-2">
-        <Button
-          variant={sets.length === 0 || (target && !done) ? 'primary' : 'secondary'}
-          className="flex-1"
-          // Wait for "last time" to load, so the first tap uses the suggestion.
-          disabled={last === undefined}
-          onClick={() => {
-            if (suggestion) {
-              onQuickAdd(setValues(suggestion));
-            } else {
-              onCustomAdd(firstSetFromTarget());
-            }
-          }}
-          aria-label={`Añadir serie a ${name}`}
-        >
-          <PlusIcon className="size-5" />
-          {suggestion ? (
-            <span className="tabular-nums">
-              Serie {sets.length + 1} · {formatSet(suggestion, measure)}
-            </span>
-          ) : (
-            'Añadir serie'
-          )}
-        </Button>
-        {suggestion && (
-          <Button
-            onClick={() => onCustomAdd(suggestion)}
-            aria-label={`Añadir serie con otros valores a ${name}`}
-            className="px-3"
-          >
-            ✎
-          </Button>
+      <div className="px-4 pt-3 pb-4">
+        {suggestion?.increased && sets.length === 0 && (
+          <p className="mb-3 border-l-2 border-white py-1 pl-3 text-sm text-neutral-200">
+            <span className="font-semibold">Toca subir peso.</span> La última vez llegaste a{' '}
+            {target?.repsMax} reps en todas las series.
+          </p>
         )}
-      </div>
 
-      {last !== undefined && (
-        <div className="mt-3 rounded-xl border border-dashed border-neutral-700 p-3">
-          {last ? (
-            <>
-              <p className="mb-1.5 text-xs font-semibold tracking-wide text-neutral-400 uppercase">
-                Última vez · {formatShortDate(last.workout.date)}
-              </p>
-              <SetChips sets={last.sets} measure={measure} />
-            </>
-          ) : (
-            <p className="text-sm text-neutral-500">Primera vez que haces este ejercicio</p>
+        <div className="flex gap-2">
+          <Button
+            variant={sets.length === 0 || (target && !done) ? 'primary' : 'secondary'}
+            className="flex-1 justify-start"
+            // Wait for "last time" to load, so the first tap uses the suggestion.
+            disabled={last === undefined}
+            onClick={() => {
+              if (suggestion) {
+                onQuickAdd(setValues(suggestion));
+              } else {
+                onCustomAdd(firstSetFromTarget());
+              }
+            }}
+            aria-label={`Añadir serie a ${name}`}
+          >
+            <PlusIcon className="size-5" />
+            {suggestion ? (
+              <span className="flex flex-1 justify-between tabular-nums">
+                <span>Serie {sets.length + 1}</span>
+                <span>{formatSet(suggestion, measure)}</span>
+              </span>
+            ) : (
+              'Añadir serie'
+            )}
+          </Button>
+          {suggestion && (
+            <Button
+              onClick={() => onCustomAdd(suggestion)}
+              aria-label={`Añadir serie con otros valores a ${name}`}
+              className="w-12 px-0"
+            >
+              <PencilIcon className="size-[18px]" />
+            </Button>
           )}
         </div>
-      )}
+
+        {last !== undefined && (
+          <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
+            {last ? (
+              <>
+                <p className="label text-neutral-500">
+                  Última vez · {formatShortDate(last.workout.date)}
+                </p>
+                <SetChips sets={last.sets} measure={measure} />
+              </>
+            ) : (
+              <p className="label text-neutral-600">Primera vez que haces este ejercicio</p>
+            )}
+          </div>
+        )}
+      </div>
 
       {menuOpen && (
         <Modal title={name} onClose={() => setMenuOpen(false)}>

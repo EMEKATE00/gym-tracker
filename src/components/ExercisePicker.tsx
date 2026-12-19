@@ -26,8 +26,8 @@ function CheckMark({ checked }: { checked: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`flex size-7 shrink-0 items-center justify-center rounded-full border text-sm ${
-        checked ? 'border-white bg-white text-neutral-950' : 'border-neutral-600'
+      className={`flex size-6 shrink-0 items-center justify-center rounded-xs border text-sm ${
+        checked ? 'border-white bg-white text-ink' : 'border-neutral-600'
       }`}
     >
       {checked ? '✓' : ''}
@@ -111,8 +111,8 @@ export default function ExercisePicker({ onConfirm, onClose, usedIds = [] }: Pro
             key={g ?? 'all'}
             type="button"
             onClick={() => setGroup(g)}
-            className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-medium ${
-              group === g ? 'bg-white text-neutral-950' : 'bg-surface-2 text-neutral-300'
+            className={`label min-h-10 shrink-0 rounded-sm border px-3 ${
+              group === g ? 'border-white bg-white text-ink' : 'border-line-strong text-neutral-400'
             }`}
           >
             {g ?? 'Todos'}
@@ -141,7 +141,7 @@ export default function ExercisePicker({ onConfirm, onClose, usedIds = [] }: Pro
       )}
 
       {/* Sticky footer: always reachable with the thumb. */}
-      <div className="sticky -bottom-4 -mx-4 -mb-4 mt-auto border-t border-neutral-800 bg-neutral-900 px-4 pt-3 pb-4">
+      <div className="sticky -bottom-4 -mx-4 -mb-4 mt-auto border-t border-line bg-[#131313] px-4 pt-3 pb-4">
         <Button
           variant="primary"
           className="min-h-12 w-full text-lg"

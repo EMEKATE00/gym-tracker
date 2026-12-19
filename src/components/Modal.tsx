@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { CloseIcon } from './icons';
 
 interface Props {
   title: string;
@@ -24,24 +25,28 @@ export default function Modal({ title, onClose, children, fullHeight }: Props) {
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="presentation">
-      <div className="absolute inset-0 bg-black/70" onClick={onClose} aria-hidden="true" />
+      <div
+        className="absolute inset-0 bg-black/75 backdrop-blur-[2px]"
+        onClick={onClose}
+        aria-hidden="true"
+      />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`pb-safe relative flex w-full max-w-xl flex-col rounded-t-3xl bg-neutral-900 shadow-2xl ${
+        className={`pb-safe relative flex w-full max-w-xl flex-col rounded-t-md border-t border-line-strong bg-[#131313] ${
           fullHeight ? 'h-[92dvh]' : 'max-h-[92dvh]'
         }`}
       >
-        <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
-          <h2 className="text-lg font-semibold">{title}</h2>
+        <div className="mb-3 flex items-center justify-between gap-2 border-b border-line py-2 pr-2 pl-4">
+          <h2 className="font-cond truncate text-xl font-bold">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex size-11 items-center justify-center rounded-full text-2xl text-neutral-400 active:bg-surface-2"
+            className="flex size-11 shrink-0 items-center justify-center text-neutral-400 active:text-white"
             aria-label="Cerrar"
           >
-            ×
+            <CloseIcon className="size-5" />
           </button>
         </div>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4 [&>*]:shrink-0">

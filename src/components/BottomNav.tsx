@@ -29,27 +29,35 @@ const ITEMS: Record<
   ],
 };
 
-/** Floating tab bar; its tabs depend on the section (training or diet). */
+/** Docked tab bar; its tabs depend on the section (training or diet). */
 export default function BottomNav({ section }: { section: Section }) {
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
+      className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/90 backdrop-blur-xl"
       aria-label={section === 'dieta' ? 'Navegación de dieta' : 'Navegación de entreno'}
     >
-      <ul className="mx-auto flex h-(--nav-height) max-w-xl items-stretch gap-1 rounded-[1.75rem] bg-neutral-900/80 p-1.5 shadow-2xl shadow-black/60 ring-1 ring-white/10 backdrop-blur-xl">
+      <ul className="mx-auto flex h-(--nav-height) max-w-xl items-stretch">
         {ITEMS[section].map(({ to, label, Icon, end }) => (
           <li key={to} className="flex-1">
             <NavLink
               to={to}
               end={end}
               className={({ isActive }) =>
-                `flex h-full flex-col items-center justify-center gap-0.5 rounded-[1.35rem] text-[11px] font-medium transition-colors ${
-                  isActive ? 'bg-white text-neutral-950' : 'text-neutral-400 active:bg-white/5'
+                `relative flex h-full flex-col items-center justify-center gap-1 transition-colors ${
+                  isActive ? 'text-white' : 'text-neutral-500 active:text-neutral-300'
                 }`
               }
             >
-              <Icon className="size-[22px]" />
-              {label}
+              {({ isActive }) => (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-5 -top-px h-0.5 transition-colors ${isActive ? 'bg-white' : 'bg-transparent'}`}
+                  />
+                  <Icon className="size-[22px]" strokeWidth={isActive ? 2.2 : 1.7} />
+                  <span className="label text-[0.625rem]">{label}</span>
+                </>
+              )}
             </NavLink>
           </li>
         ))}

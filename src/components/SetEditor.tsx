@@ -30,10 +30,10 @@ function Stepper({
 }) {
   return (
     <div className="mt-2 grid grid-cols-2 gap-2">
-      <Button onClick={onMinus} aria-label={`Restar ${label}`}>
+      <Button onClick={onMinus} aria-label={`Restar ${label}`} className="font-mono text-sm">
         −{label}
       </Button>
-      <Button onClick={onPlus} aria-label={`Sumar ${label}`}>
+      <Button onClick={onPlus} aria-label={`Sumar ${label}`} className="font-mono text-sm">
         +{label}
       </Button>
     </div>
@@ -56,7 +56,7 @@ function ClockInput({
 }) {
   return (
     <label htmlFor={id} className="block">
-      <span className="mb-1 block text-sm text-neutral-400">{label}</span>
+      <span className="label mb-1.5 block text-neutral-500">{label}</span>
       <input
         id={id}
         type="text"
@@ -68,7 +68,7 @@ function ClockInput({
         onChange={(e) => onChange(e.target.value.replace(/[.,]/g, ':'))}
         onFocus={(e) => e.target.select()}
         aria-invalid={invalid || undefined}
-        className={`${inputClass} text-center text-xl font-semibold tabular-nums ${invalid ? 'border-red-500' : ''}`}
+        className={`${inputClass} font-cond text-center text-2xl font-bold ${invalid ? 'border-red-500' : ''}`}
       />
     </label>
   );

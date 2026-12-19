@@ -41,12 +41,12 @@ export default function MuscleSelector({
               type="button"
               onClick={() => cycle(m)}
               aria-pressed={role !== null}
-              className={`min-h-11 rounded-full px-3 text-sm ${
+              className={`label min-h-10 rounded-sm border px-3 ${
                 role === 'primary'
-                  ? 'bg-white font-semibold text-neutral-950'
+                  ? 'border-white bg-white text-ink'
                   : role === 'secondary'
-                    ? 'border border-dashed border-neutral-300 text-neutral-200'
-                    : 'bg-surface-2 text-neutral-500'
+                    ? 'border-dashed border-neutral-300 text-neutral-200'
+                    : 'border-line-strong text-neutral-600'
               }`}
             >
               {MUSCLE_LABELS[m]}

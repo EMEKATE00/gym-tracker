@@ -37,21 +37,32 @@ function Running({ timer, sound }: { timer: RestTimer; sound: boolean }) {
 
   const progress = done ? 1 : 1 - (timer.endsAt - now) / (timer.duration * 1000);
 
+  const btn =
+    'label flex min-h-11 min-w-12 items-center justify-center rounded-sm border border-line-strong text-neutral-200 active:bg-white/10';
+
   return (
     <div
       role="timer"
       aria-label="Descanso"
-      className={`relative overflow-hidden rounded-3xl shadow-2xl shadow-black/60 ring-1 backdrop-blur-xl transition-colors ${
-        done ? 'bg-neutral-100 text-neutral-950 ring-white' : 'bg-neutral-900/90 ring-white/10'
+      className={`relative border-t transition-colors ${
+        done ? 'border-white bg-white text-ink' : 'border-line bg-ink/95 backdrop-blur-xl'
       }`}
     >
-      <div className="flex items-center gap-2 py-2 pr-2 pl-4">
+      {!done && (
+        <div className="absolute inset-x-0 -top-px h-0.5">
+          <div
+            className="h-full bg-white transition-[width] duration-200 ease-linear"
+            style={{ width: `${Math.min(100, progress * 100)}%` }}
+          />
+        </div>
+      )}
+      <div className="mx-auto flex max-w-xl items-center gap-2 px-4 py-2">
         <div className="min-w-0 flex-1">
-          <p className={`truncate text-xs ${done ? 'text-neutral-600' : 'text-neutral-400'}`}>
-            {done ? '¡Descanso terminado!' : `Descanso${timer.label ? ` · ${timer.label}` : ''}`}
+          <p className={`label truncate ${done ? 'text-neutral-600' : 'text-neutral-500'}`}>
+            {done ? 'Descanso terminado' : `Descanso${timer.label ? ` — ${timer.label}` : ''}`}
           </p>
-          <p className="text-2xl leading-tight font-bold tabular-nums" aria-live="off">
-            {done ? 'A por la siguiente serie' : clock(left)}
+          <p className="font-display text-[2.1rem] tabular-nums" aria-live="off">
+            {done ? 'Siguiente serie' : clock(left)}
           </p>
         </div>
         {!done && (
@@ -59,7 +70,7 @@ function Running({ timer, sound }: { timer: RestTimer; sound: boolean }) {
             <button
               type="button"
               onClick={() => restTimer.adjust(-STEP)}
-              className="min-h-11 min-w-12 rounded-2xl bg-white/[0.08] text-sm font-semibold active:bg-white/15"
+              className={btn}
               aria-label="Quitar 15 segundos"
             >
               −15
@@ -67,7 +78,7 @@ function Running({ timer, sound }: { timer: RestTimer; sound: boolean }) {
             <button
               type="button"
               onClick={() => restTimer.adjust(STEP)}
-              className="min-h-11 min-w-12 rounded-2xl bg-white/[0.08] text-sm font-semibold active:bg-white/15"
+              className={btn}
               aria-label="Añadir 15 segundos"
             >
               +15
@@ -77,22 +88,14 @@ function Running({ timer, sound }: { timer: RestTimer; sound: boolean }) {
         <button
           type="button"
           onClick={() => restTimer.stop()}
-          className={`flex min-h-11 items-center justify-center rounded-2xl px-3 text-sm font-semibold ${
-            done ? 'bg-neutral-950 text-white' : 'bg-white text-neutral-950'
+          className={`label flex min-h-11 items-center justify-center rounded-sm px-3 ${
+            done ? 'bg-ink text-white' : 'bg-white text-ink'
           }`}
           aria-label={done ? 'Cerrar' : 'Saltar descanso'}
         >
           {done ? <CloseIcon className="size-5" /> : 'Saltar'}
         </button>
       </div>
-      {!done && (
-        <div className="absolute inset-x-0 bottom-0 h-1 bg-white/[0.06]">
-          <div
-            className="h-full bg-white transition-[width] duration-200 ease-linear"
-            style={{ width: `${Math.min(100, progress * 100)}%` }}
-          />
-        </div>
-      )}
     </div>
   );
 }
@@ -105,10 +108,8 @@ export default function RestTimerBar() {
     <>
       {/* Room at the end of the page so the bar never covers the last controls. */}
       <div className="h-20" aria-hidden="true" />
-      <div className="fixed inset-x-0 bottom-[calc(var(--nav-height)+max(env(safe-area-inset-bottom),0.75rem)+0.5rem)] z-40 px-3">
-        <div className="mx-auto max-w-xl">
-          <Running key={timer.endsAt - timer.duration * 1000} timer={timer} sound={prefs.sound} />
-        </div>
+      <div className="fixed inset-x-0 bottom-[calc(var(--nav-height)+env(safe-area-inset-bottom))] z-40">
+        <Running key={timer.endsAt - timer.duration * 1000} timer={timer} sound={prefs.sound} />
       </div>
     </>
   );

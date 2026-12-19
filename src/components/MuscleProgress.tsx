@@ -74,25 +74,25 @@ export default function MuscleProgress() {
 
       <div>
         <SectionTitle>Series por músculo</SectionTitle>
-        <ul className="flex flex-col rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.07] p-2">
+        <ul className="panel flex flex-col divide-y divide-line">
           {sorted.map((m) => (
             <li key={m}>
               <button
                 type="button"
                 onClick={() => setSelected(m)}
                 aria-pressed={charted === m}
-                className={`grid min-h-11 w-full grid-cols-[7.5rem_1fr_3rem] items-center gap-2 rounded-lg px-2 text-left text-sm ${
+                className={`grid min-h-11 w-full grid-cols-[7.5rem_1fr_3rem] items-center gap-3 px-3 text-left text-sm ${
                   charted === m ? 'bg-surface-2' : ''
                 }`}
               >
                 <span className={counts[m] > 0 ? '' : 'text-neutral-500'}>{MUSCLE_LABELS[m]}</span>
-                <span className="h-2 overflow-hidden rounded-full bg-neutral-800">
+                <span className="h-1.5 overflow-hidden bg-line-strong">
                   <span
-                    className="block h-full rounded-full bg-neutral-300"
+                    className="block h-full bg-white"
                     style={{ width: `${(counts[m] / max) * 100}%` }}
                   />
                 </span>
-                <span className="text-right tabular-nums text-neutral-300">
+                <span className="font-cond text-right text-base font-bold">
                   {formatNumber(counts[m])}
                 </span>
               </button>

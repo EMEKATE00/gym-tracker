@@ -55,7 +55,7 @@ export default function IngredientEditor({ servings, initial, onSave, onCancel }
                 type="button"
                 aria-label={`Quitar ${r.name}`}
                 onClick={() => setRows((prev) => prev.filter((_, j) => j !== i))}
-                className="flex size-11 items-center justify-center rounded-full text-xl text-neutral-400 active:bg-white/10"
+                className="flex size-11 items-center justify-center text-xl text-neutral-400 active:text-white"
               >
                 ×
               </button>

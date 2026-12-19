@@ -75,7 +75,7 @@ export default function FoodsPage() {
             : 'Aquí aparecen los alimentos que creas y los productos que escaneas.'}
         </p>
       ) : (
-        <ul className="mb-6 divide-y divide-white/[0.06] rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.07]">
+        <ul className="mb-6 divide-y divide-line panel">
           {mine.map((f) => (
             <li key={f.id} className="flex items-center gap-2 py-1 pr-1 pl-4">
               <button
@@ -93,7 +93,7 @@ export default function FoodsPage() {
                 type="button"
                 onClick={() => setDeleting(f)}
                 aria-label={`Borrar ${f.name}`}
-                className="flex size-11 shrink-0 items-center justify-center rounded-full text-xl text-neutral-500 active:bg-white/10"
+                className="flex size-11 shrink-0 items-center justify-center text-xl text-neutral-500 active:text-white"
               >
                 ×
               </button>
@@ -110,10 +110,10 @@ export default function FoodsPage() {
             type="button"
             aria-pressed={category === c}
             onClick={() => setCategory(c)}
-            className={`min-h-10 shrink-0 rounded-full px-4 text-sm ${
+            className={`label min-h-10 shrink-0 rounded-sm border px-3 ${
               category === c
-                ? 'bg-white font-semibold text-neutral-950'
-                : 'bg-white/[0.07] text-neutral-300'
+                ? 'border-white bg-white text-ink'
+                : 'border-line-strong text-neutral-400'
             }`}
           >
             {c ?? 'Todos'}
@@ -121,7 +121,7 @@ export default function FoodsPage() {
         ))}
       </div>
       <Card className="!p-0">
-        <ul className="divide-y divide-white/[0.06]">
+        <ul className="divide-y divide-line">
           {base.slice(0, 80).map((f) => (
             <li key={f.key} className="px-4 py-2.5">
               <span className="block">{f.name}</span>

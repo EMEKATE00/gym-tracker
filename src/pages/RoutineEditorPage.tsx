@@ -15,7 +15,7 @@ import ExercisePicker from '../components/ExercisePicker';
 import IntInput from '../components/IntInput';
 import Modal from '../components/Modal';
 import { Button, Card, EmptyState, SectionTitle, inputClass } from '../components/ui';
-import { PlusIcon } from '../components/icons';
+import { PlusIcon, MoreIcon } from '../components/icons';
 
 function TargetRow({
   target,
@@ -41,19 +41,19 @@ function TargetRow({
   const max = measure === 'time' ? 7200 : measure === 'distance' ? 100_000 : 100;
   const [note, setNote] = useState(target.note ?? '');
   return (
-    <li className="rounded-xl bg-surface-2 p-3">
+    <li className="border-t border-line py-3 first:border-t-0">
       <div className="flex items-start justify-between gap-2">
-        <p className="pt-1 font-medium">{name}</p>
+        <p className="font-cond pt-1 text-lg leading-tight font-bold">{name}</p>
         <button
           type="button"
           onClick={() => setMenu(true)}
-          className="-mt-1 -mr-1 flex size-11 shrink-0 items-center justify-center rounded-full text-xl text-neutral-400 active:bg-neutral-700"
+          className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center text-neutral-500 active:text-white"
           aria-label={`Opciones de ${name}`}
         >
-          ⋯
+          <MoreIcon className="size-5" />
         </button>
       </div>
-      <div className="mt-1 flex items-center gap-2 text-sm text-neutral-400">
+      <div className="label mt-1 flex items-center gap-2 text-neutral-500">
         <span>Series</span>
         <IntInput
           label={`Series de ${name}`}
@@ -95,7 +95,7 @@ function TargetRow({
           else delete next.note;
           onChange(next);
         }}
-        className="mt-2 min-h-11 w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 text-sm text-neutral-200 placeholder:text-neutral-600 focus:border-neutral-500 focus:outline-none"
+        className="mt-2 min-h-11 w-full rounded-sm border border-line bg-black/40 px-3 text-sm text-neutral-200 placeholder:text-neutral-600 focus:border-white focus:outline-none"
       />
       {menu && (
         <Modal title={name} onClose={() => setMenu(false)}>
@@ -162,7 +162,7 @@ function RoutineEditor({ initial }: { initial: Routine }) {
   return (
     <>
       <label className="mb-4 block">
-        <span className="mb-1 block text-sm text-neutral-400">Nombre de la rutina</span>
+        <span className="label mb-1.5 block text-neutral-500">Nombre de la rutina</span>
         <input
           defaultValue={routine.name}
           onBlur={(e) =>
@@ -180,8 +180,10 @@ function RoutineEditor({ initial }: { initial: Routine }) {
             role="tab"
             aria-selected={i === dayIndex}
             onClick={() => setDayIndex(i)}
-            className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-medium ${
-              i === dayIndex ? 'bg-white text-neutral-950' : 'bg-surface-2 text-neutral-300'
+            className={`label min-h-10 shrink-0 rounded-sm border px-3 ${
+              i === dayIndex
+                ? 'border-white bg-white text-ink'
+                : 'border-line-strong text-neutral-400'
             }`}
           >
             {d.name || `Día ${i + 1}`}
@@ -190,7 +192,7 @@ function RoutineEditor({ initial }: { initial: Routine }) {
         <button
           type="button"
           onClick={addDay}
-          className="flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-dashed border-neutral-600 px-4 text-sm text-neutral-300"
+          className="label flex min-h-10 shrink-0 items-center gap-1 rounded-sm border border-dashed border-line-strong px-3 text-neutral-300"
         >
           <PlusIcon className="size-4" /> Día
         </button>
@@ -199,7 +201,7 @@ function RoutineEditor({ initial }: { initial: Routine }) {
       {day ? (
         <Card>
           <label className="mb-3 block">
-            <span className="mb-1 block text-sm text-neutral-400">Nombre del día</span>
+            <span className="label mb-1.5 block text-neutral-500">Nombre del día</span>
             <input
               key={dayIndex}
               defaultValue={day.name}
@@ -208,7 +210,7 @@ function RoutineEditor({ initial }: { initial: Routine }) {
             />
           </label>
 
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col border-y border-line">
             {day.exercises.map((t, i) => (
               <TargetRow
                 key={t.exerciseId}
@@ -228,10 +230,7 @@ function RoutineEditor({ initial }: { initial: Routine }) {
             <p className="py-2 text-sm text-neutral-400">Este día aún no tiene ejercicios.</p>
           )}
 
-          <Button
-            className="mt-3 w-full border border-dashed border-neutral-600"
-            onClick={() => setPicking(true)}
-          >
+          <Button className="mt-3 w-full border-dashed" onClick={() => setPicking(true)}>
             <PlusIcon className="size-5" /> Añadir ejercicios
           </Button>
 

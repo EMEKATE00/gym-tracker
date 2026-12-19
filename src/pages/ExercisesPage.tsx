@@ -38,7 +38,7 @@ function ExerciseForm({
       }}
     >
       <label className="block">
-        <span className="mb-1 block text-sm text-neutral-400">Nombre</span>
+        <span className="label mb-1.5 block text-neutral-500">Nombre</span>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -47,7 +47,7 @@ function ExerciseForm({
         />
       </label>
       <label className="block">
-        <span className="mb-1 block text-sm text-neutral-400">Grupo muscular</span>
+        <span className="label mb-1.5 block text-neutral-500">Grupo muscular</span>
         <select
           value={group}
           onChange={(e) => {
@@ -116,7 +116,7 @@ export default function ExercisesPage() {
         return (
           <section key={group} className="mb-4">
             <SectionTitle>{group}</SectionTitle>
-            <ul className="divide-y divide-white/[0.06] rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.07]">
+            <ul className="divide-y divide-line panel">
               {items.map((e) => (
                 <li key={e.id}>
                   <button

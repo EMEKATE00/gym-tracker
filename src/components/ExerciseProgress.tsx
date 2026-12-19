@@ -28,11 +28,11 @@ function RecordTile({
   format: (n: number) => string;
 }) {
   return (
-    <Card className="p-3">
-      <p className="text-xs text-neutral-400">{label}</p>
-      <p className="text-lg font-bold tabular-nums">{record ? format(record.value) : '—'}</p>
-      {record && <p className="text-xs text-neutral-500">{formatShortDate(record.date)}</p>}
-    </Card>
+    <div className="bg-surface p-3">
+      <p className="label text-neutral-500">{label}</p>
+      <p className="font-display mt-2 text-[1.75rem]">{record ? format(record.value) : '—'}</p>
+      {record && <p className="label mt-1 text-neutral-600">{formatShortDate(record.date)}</p>}
+    </div>
   );
 }
 
@@ -93,7 +93,7 @@ export default function ExerciseProgress() {
   return (
     <div className="flex flex-col gap-4">
       <label className="block">
-        <span className="mb-1 block text-sm text-neutral-400">Ejercicio</span>
+        <span className="label mb-1.5 block text-neutral-500">Ejercicio</span>
         <select
           value={exerciseId}
           onChange={(e) => setSelected(Number(e.target.value))}
@@ -109,7 +109,9 @@ export default function ExerciseProgress() {
 
       <div>
         <SectionTitle>Récords personales</SectionTitle>
-        <div className={`grid gap-2 ${records.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+        <div
+          className={`grid gap-px overflow-hidden rounded-md border border-line bg-line ${records.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}
+        >
           {records.map(({ def: m, record }) => (
             <RecordTile
               key={m.key}
@@ -128,7 +130,7 @@ export default function ExerciseProgress() {
       />
 
       <Card className="px-1 pb-2">
-        <p className="mb-2 px-3 text-sm font-medium text-neutral-300">{def.title}</p>
+        <p className="label mb-3 px-3 pt-1 text-neutral-400">{def.title}</p>
         {shown.length >= 2 ? (
           <ProgressChart
             label={def.title}
@@ -151,7 +153,7 @@ export default function ExerciseProgress() {
 
       <div>
         <SectionTitle>Sesiones</SectionTitle>
-        <ul className="divide-y divide-white/[0.06] rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.07]">
+        <ul className="divide-y divide-line panel">
           {[...shown].reverse().map((p) => (
             <li key={p.workoutId}>
               <Link

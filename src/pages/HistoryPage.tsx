@@ -4,8 +4,11 @@ import { db } from '../db/db';
 import type { Workout, WorkoutSet } from '../db/types';
 import { workoutSummary } from '../lib/calculations';
 import { plural, formatDate, formatDuration, formatVolume } from '../lib/format';
-import { Card, EmptyState, PageHeader } from '../components/ui';
+import { EmptyState, PageHeader } from '../components/ui';
 import { ChevronRightIcon } from '../components/icons';
+
+const weekdayShort = new Intl.DateTimeFormat('es-ES', { weekday: 'short' });
+const monthShort = new Intl.DateTimeFormat('es-ES', { month: 'short' });
 
 export default function HistoryPage() {
   const data = useLiveQuery(async () => {
@@ -23,32 +26,39 @@ export default function HistoryPage() {
     <>
       <PageHeader title="Historial" />
       {data && data.length === 0 && <EmptyState>Aún no has registrado ningún entreno.</EmptyState>}
-      <ul className="flex flex-col gap-2">
+      <ul className="panel flex flex-col divide-y divide-line">
         {data?.map(({ workout, summary }) => {
           const inProgress = workout.finishedAt === undefined;
           return (
             <li key={workout.id}>
-              <Link to={inProgress ? '/' : `/historial/${workout.id}`} className="block">
-                <Card className="flex items-center gap-3 active:bg-surface-2">
-                  <div className="flex-1">
-                    <p className="font-semibold">
-                      {workout.title ? `${workout.title} · ` : ''}
-                      {formatDate(workout.date)}
-                      {inProgress && (
-                        <span className="ml-2 rounded-full bg-white/15 px-2 py-0.5 text-xs text-white">
-                          En curso
-                        </span>
-                      )}
-                    </p>
-                    <p className="text-sm text-neutral-400">
-                      {plural(summary.exerciseCount, 'ejercicio')} ·{' '}
-                      {plural(summary.setCount, 'serie')} · {formatVolume(summary.volume)}
-                      {workout.finishedAt !== undefined &&
-                        ` · ${formatDuration(workout.finishedAt - workout.date)}`}
-                    </p>
-                  </div>
-                  <ChevronRightIcon className="size-5 text-neutral-500" />
-                </Card>
+              <Link
+                to={inProgress ? '/' : `/historial/${workout.id}`}
+                className="flex items-center gap-4 px-4 py-3 active:bg-surface-2"
+              >
+                <div className="w-11 shrink-0 text-center">
+                  <p className="label text-neutral-500">{weekdayShort.format(workout.date)}</p>
+                  <p className="font-display text-[2.1rem]">{new Date(workout.date).getDate()}</p>
+                  <p className="label text-neutral-500">{monthShort.format(workout.date)}</p>
+                </div>
+                <div className="min-w-0 flex-1 border-l border-line pl-4">
+                  <p className="font-cond truncate text-lg leading-tight font-bold">
+                    {workout.title ?? 'Entreno libre'}
+                  </p>
+                  {inProgress && (
+                    <span className="label mt-1 inline-block bg-white px-1.5 py-px text-ink">
+                      En curso
+                    </span>
+                  )}
+                  <p className="label mt-1.5 flex flex-wrap gap-x-3 text-neutral-500">
+                    <span>{plural(summary.setCount, 'serie')}</span>
+                    <span>{formatVolume(summary.volume)}</span>
+                    {workout.finishedAt !== undefined && (
+                      <span>{formatDuration(workout.finishedAt - workout.date)}</span>
+                    )}
+                  </p>
+                  <span className="sr-only">{formatDate(workout.date)}</span>
+                </div>
+                <ChevronRightIcon className="size-5 shrink-0 text-neutral-600" />
               </Link>
             </li>
           );

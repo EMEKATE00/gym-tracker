@@ -8,6 +8,11 @@ for free on GitHub Pages.
 
 > The UI is in Spanish (units in kg, Spanish date format).
 
+**Design**: a monochrome "training log" look: condensed uppercase Archivo for titles and
+numbers, IBM Plex Mono for labels and data, square corners, hairline rules and inverted
+white blocks for the key action. Fonts are self-hosted (latin subset) so the app stays
+fully offline.
+
 ## Screenshots
 
 _Coming soon._
@@ -90,6 +95,7 @@ _Coming soon._
 | Charts      | [Recharts](https://recharts.org) (lazy-loaded)                   |
 | Barcodes    | `barcode-detector` ponyfill + `zxing-wasm` (lazy-loaded)         |
 | Styling     | Tailwind CSS v4                                                  |
+| Typography  | Archivo (variable width) + IBM Plex Mono, self-hosted (OFL)      |
 | Routing     | React Router (`HashRouter`, so GitHub Pages never 404s)          |
 | Tests       | Vitest (+ `fake-indexeddb` for the data layer)                   |
 | Quality     | ESLint + Prettier, GitHub Actions CI                             |

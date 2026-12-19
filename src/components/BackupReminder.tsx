@@ -14,10 +14,12 @@ export default function BackupReminder() {
   return (
     <Link
       to="/ajustes"
-      className="mb-4 block rounded-xl border border-neutral-600 bg-neutral-800/60 px-4 py-3 text-sm text-neutral-200"
+      className="mb-6 block border-l-2 border-white bg-surface py-3 pr-4 pl-4 text-sm text-neutral-300"
     >
       Hace más de {BACKUP_REMINDER_DAYS} días que no exportas una copia de seguridad.{' '}
-      <span className="font-semibold underline">Exportar ahora</span>
+      <span className="label mt-1.5 block text-white underline underline-offset-4">
+        Exportar ahora
+      </span>
     </Link>
   );
 }

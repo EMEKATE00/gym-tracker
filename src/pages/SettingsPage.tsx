@@ -41,9 +41,7 @@ function StorageStatus() {
       <SectionTitle>Almacenamiento</SectionTitle>
       <p className="flex items-center justify-between gap-2">
         <span>Estado</span>
-        <span className={persisted ? 'font-semibold text-accent' : 'text-neutral-400'}>
-          {label}
-        </span>
+        <span className={persisted ? 'font-semibold text-white' : 'text-neutral-400'}>{label}</span>
       </p>
       {persisted === false && (
         <>
@@ -87,13 +85,13 @@ function Switch({
         {hint && <span className="block text-sm text-neutral-400">{hint}</span>}
       </span>
       <span
-        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
-          checked ? 'bg-white' : 'bg-white/15'
+        className={`relative h-7 w-12 shrink-0 rounded-sm border transition-colors ${
+          checked ? 'border-white bg-white' : 'border-line-strong bg-transparent'
         }`}
       >
         <span
-          className={`absolute top-1 size-5 rounded-full transition-all ${
-            checked ? 'left-6 bg-neutral-950' : 'left-1 bg-neutral-300'
+          className={`absolute top-[3px] size-5 rounded-xs transition-all ${
+            checked ? 'left-[23px] bg-ink' : 'left-[3px] bg-neutral-500'
           }`}
         />
       </span>
