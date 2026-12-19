@@ -5,7 +5,7 @@ import { db } from '../db/db';
 import { repo } from '../db/repo';
 import { parseBackup, type BackupData } from '../lib/backup';
 import { setsToCsv } from '../lib/csv';
-import { formatDate, toDateInputValue } from '../lib/format';
+import { formatClock, formatDate, plural, toDateInputValue } from '../lib/format';
 import {
   isStoragePersisted,
   requestPersistentStorage,
@@ -17,6 +17,8 @@ import BackupReminder from '../components/BackupReminder';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { Button, Card, PageHeader, SectionTitle } from '../components/ui';
 import { ChevronRightIcon } from '../components/icons';
+import { restTimer, useRestTimer } from '../hooks/useRestTimer';
+import { REST_OPTIONS } from '../lib/restTimer';
 
 function StorageStatus() {
   // undefined = checking, null = unsupported
@@ -56,6 +58,92 @@ function StorageStatus() {
             Solicitar almacenamiento persistente
           </Button>
         </>
+      )}
+    </Card>
+  );
+}
+
+function Switch({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="flex min-h-11 w-full items-center justify-between gap-3 py-2 text-left"
+    >
+      <span>
+        <span className="block">{label}</span>
+        {hint && <span className="block text-sm text-neutral-400">{hint}</span>}
+      </span>
+      <span
+        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+          checked ? 'bg-white' : 'bg-white/15'
+        }`}
+      >
+        <span
+          className={`absolute top-1 size-5 rounded-full transition-all ${
+            checked ? 'left-6 bg-neutral-950' : 'left-1 bg-neutral-300'
+          }`}
+        />
+      </span>
+    </button>
+  );
+}
+
+function RestSettings() {
+  const { prefs } = useRestTimer();
+  const custom = Object.keys(prefs.perExercise).length;
+  return (
+    <Card>
+      <SectionTitle>Descanso entre series</SectionTitle>
+      <label className="flex min-h-11 items-center justify-between gap-3">
+        <span>Descanso por defecto</span>
+        <select
+          value={prefs.defaultSeconds}
+          onChange={(e) => restTimer.setPrefs({ defaultSeconds: Number(e.target.value) })}
+          className="min-h-11 rounded-2xl bg-white/[0.05] px-3 ring-1 ring-white/[0.07]"
+          aria-label="Descanso por defecto"
+        >
+          {REST_OPTIONS.map((s) => (
+            <option key={s} value={s}>
+              {formatClock(s)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Switch
+        label="Empezar al apuntar una serie"
+        checked={prefs.auto}
+        onChange={(auto) => restTimer.setPrefs({ auto })}
+      />
+      <Switch
+        label="Sonido al terminar"
+        hint="Con el modo silencio del iPhone no suena."
+        checked={prefs.sound}
+        onChange={(sound) => restTimer.setPrefs({ sound })}
+      />
+      <p className="mt-2 text-sm text-neutral-400">
+        Si ajustas el tiempo con −15 / +15, ese ejercicio recuerda su descanso.
+      </p>
+      {custom > 0 && (
+        <Button
+          variant="ghost"
+          className="mt-1 w-full"
+          onClick={() => restTimer.setPrefs({ perExercise: {} })}
+        >
+          Olvidar descansos de {plural(custom, 'ejercicio')}
+        </Button>
       )}
     </Card>
   );
@@ -136,6 +224,8 @@ export default function SettingsPage() {
             </span>
           </Card>
         </Link>
+
+        <RestSettings />
 
         <Card>
           <SectionTitle>Copia de seguridad</SectionTitle>

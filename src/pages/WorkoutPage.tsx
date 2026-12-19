@@ -11,6 +11,8 @@ import BackupReminder from '../components/BackupReminder';
 import BodyMap from '../components/BodyMap';
 import RoutineStart from '../components/RoutineStart';
 import { useMuscleCounts } from '../hooks/useMuscleCounts';
+import { restTimer, useRestTimer } from '../hooks/useRestTimer';
+import { TimerIcon } from '../components/icons';
 import ConfirmDialog from '../components/ConfirmDialog';
 import NotesField from '../components/NotesField';
 import WorkoutEditor from '../components/WorkoutEditor';
@@ -19,15 +21,32 @@ import { Button, Card, PageHeader } from '../components/ui';
 function ActiveWorkout({ workout }: { workout: Workout }) {
   const now = useNow();
   const [confirm, setConfirm] = useState<'finish' | 'discard' | null>(null);
+  const { timer, prefs } = useRestTimer();
 
   return (
     <>
       <PageHeader title={workout.title ?? 'Entreno en curso'} />
-      <p className="-mt-3 mb-4 text-neutral-400">
-        Empezado a las {formatTime(workout.date)} · {formatDuration(now - workout.date)}
-      </p>
+      <div className="-mt-3 mb-4 flex items-center justify-between gap-2">
+        <p className="text-neutral-400">
+          Empezado a las {formatTime(workout.date)} · {formatDuration(now - workout.date)}
+        </p>
+        {!timer && (
+          <button
+            type="button"
+            onClick={() => restTimer.start()}
+            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.07] px-3 text-sm font-medium ring-1 ring-white/10 active:bg-white/15"
+          >
+            <TimerIcon className="size-4" /> Descanso
+          </button>
+        )}
+      </div>
+      {!prefs.auto && (
+        <p className="-mt-2 mb-4 text-xs text-neutral-500">
+          El descanso automático está desactivado en Ajustes.
+        </p>
+      )}
 
-      <WorkoutEditor workout={workout} />
+      <WorkoutEditor workout={workout} onSetLogged={(id, name) => restTimer.afterSet(id, name)} />
 
       <div className="mt-4">
         <NotesField

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import BottomNav from './components/BottomNav';
 import AppHeader from './components/AppHeader';
+import RestTimerBar from './components/RestTimerBar';
 import { useSection } from './hooks/useSection';
 import WorkoutPage from './pages/WorkoutPage';
 import HistoryPage from './pages/HistoryPage';
@@ -54,6 +55,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
+        {showNav && <RestTimerBar />}
       </main>
       {showNav && <BottomNav section={section} />}
     </div>

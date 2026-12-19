@@ -16,8 +16,18 @@ type Editing =
   | { mode: 'new'; exerciseId: number; initial: Partial<SetValues> | null }
   | { mode: 'edit'; set: WorkoutSet };
 
-/** Exercises and sets of one workout. Shared by the active workout and the history detail. */
-export default function WorkoutEditor({ workout }: { workout: Workout }) {
+/**
+ * Exercises and sets of one workout. Shared by the active workout and the history detail.
+ * `onSetLogged` runs, inside the tap, when a new set is added (the active workout starts the
+ * rest timer with it).
+ */
+export default function WorkoutEditor({
+  workout,
+  onSetLogged,
+}: {
+  workout: Workout;
+  onSetLogged?: (exerciseId: number, name: string | undefined) => void;
+}) {
   const sets = useLiveQuery(() => fetchWorkoutSets(workout.id), [workout.id]);
   const exercises = useLiveQuery(fetchExerciseMap, []);
   const [picking, setPicking] = useState(false);
@@ -30,6 +40,7 @@ export default function WorkoutEditor({ workout }: { workout: Workout }) {
   const save = async (values: SetValues) => {
     if (!editing) return;
     if (editing.mode === 'new') {
+      onSetLogged?.(editing.exerciseId, exercises.get(editing.exerciseId)?.name);
       await repo.addSet({ workoutId: workout.id, exerciseId: editing.exerciseId, ...values });
     } else {
       await repo.updateSet(editing.set.id, values);
@@ -58,9 +69,10 @@ export default function WorkoutEditor({ workout }: { workout: Workout }) {
           target={workout.targets?.find((t) => t.exerciseId === exerciseId)}
           isFirst={i === 0}
           isLast={i === order.length - 1}
-          onQuickAdd={(values) =>
-            void repo.addSet({ workoutId: workout.id, exerciseId, ...values })
-          }
+          onQuickAdd={(values) => {
+            onSetLogged?.(exerciseId, exercises.get(exerciseId)?.name);
+            void repo.addSet({ workoutId: workout.id, exerciseId, ...values });
+          }}
           onCustomAdd={(initial) => setEditing({ mode: 'new', exerciseId, initial })}
           onEditSet={(set) => setEditing({ mode: 'edit', set })}
           onMove={(delta) => void repo.moveExerciseInWorkout(workout.id, exerciseId, delta)}

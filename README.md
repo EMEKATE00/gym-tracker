@@ -43,6 +43,10 @@ _Coming soon._
   secondary ½), for your training and for each routine's planned volume.
 - **Fast logging**: one-tap "add set" that repeats the previous set (or last time's), multi-select
   exercise picker with recent exercises, repeat any past workout.
+- **Rest timer**: starts when you log a set and floats above the navigation on every screen,
+  with −15 / +15 s (remembered per exercise), skip, 3-2-1 beeps and a final beep (Web Audio,
+  unlocked by the tap that logs the set). It stores its end time, so it stays right after the
+  app is backgrounded or reloaded. Default rest, auto-start and sound are set in Settings.
 - **History**: workouts by date with a summary (exercises, sets, total volume). Edit or delete any
   workout.
 - **Summary dashboard**: this month vs last month (workouts, sets, volume, average duration),
@@ -171,7 +175,6 @@ The Dexie schema is versioned (`src/db/db.ts`) so future versions can migrate ex
 Planned:
 
 - [ ] Weekly nutrition charts
-- [ ] Rest timer between sets
 - [ ] Notifications
 - [ ] Optional cloud sync
 - [ ] HealthKit / Apple Watch integration

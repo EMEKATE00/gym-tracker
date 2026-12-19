@@ -84,16 +84,14 @@ describe('repo', () => {
       });
       if (plankReps !== null) {
         await v5.table('workouts').add({ date: 10, finishedAt: 20 });
-        await v5
-          .table('sets')
-          .add({
-            workoutId: 1,
-            exerciseId: 1,
-            order: 0,
-            reps: plankReps,
-            weightKg: 0,
-            seconds: 60,
-          });
+        await v5.table('sets').add({
+          workoutId: 1,
+          exerciseId: 1,
+          order: 0,
+          reps: plankReps,
+          weightKg: 0,
+          seconds: 60,
+        });
       }
       v5.close();
       const migrated = new GymDB(name);
