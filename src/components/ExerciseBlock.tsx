@@ -2,8 +2,14 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Exercise, ExerciseTarget, Workout, WorkoutSet } from '../db/types';
 import { fetchLastSession } from '../db/queries';
-import { suggestNextSet, type SetValues } from '../lib/calculations';
-import { formatNumber, formatSet, formatShortDate } from '../lib/format';
+import { setValues, suggestNextSet, type SetValues } from '../lib/calculations';
+import {
+  formatClock,
+  formatDistance,
+  formatNumber,
+  formatSet,
+  formatShortDate,
+} from '../lib/format';
 import { formatTarget } from '../lib/routineText';
 import Modal from './Modal';
 import SetChips from './SetChips';
@@ -50,6 +56,13 @@ export default function ExerciseBlock({
   const suggestion = last === undefined ? null : suggestNextSet(sets, last?.sets, target);
   const done = target !== undefined && sets.length >= target.sets;
   const name = exercise?.name ?? 'Ejercicio borrado';
+  const measure = exercise?.measure ?? 'reps';
+  const firstSetFromTarget = (): Partial<SetValues> | null => {
+    if (!target) return null;
+    if (measure === 'time') return { seconds: target.repsMin };
+    if (measure === 'distance') return { meters: target.repsMin };
+    return { reps: target.repsMin };
+  };
 
   return (
     <Card>
@@ -58,10 +71,11 @@ export default function ExerciseBlock({
           <h3 className="text-lg font-semibold">{name}</h3>
           {target ? (
             <p className="text-sm text-neutral-400">
-              Objetivo {formatTarget(target)} ·{' '}
+              Objetivo {formatTarget(target, measure)} ·{' '}
               <span className={done ? 'font-semibold text-white' : ''}>
                 {done ? '✓ hecho' : `${sets.length}/${target.sets}`}
               </span>
+              {target.note && <span className="block text-neutral-300">{target.note}</span>}
             </p>
           ) : (
             exercise && <p className="text-sm text-neutral-400">{exercise.muscleGroup}</p>
@@ -89,10 +103,32 @@ export default function ExerciseBlock({
               >
                 <span className="w-6 text-sm text-neutral-400">{i + 1}</span>
                 <span className="flex-1 text-lg font-semibold">
-                  {formatNumber(s.weightKg)}{' '}
-                  <span className="text-sm font-normal text-neutral-400">kg</span>
-                  {'  ×  '}
-                  {s.reps} <span className="text-sm font-normal text-neutral-400">reps</span>
+                  {measure === 'reps' ? (
+                    <>
+                      {formatNumber(s.weightKg)}{' '}
+                      <span className="text-sm font-normal text-neutral-400">kg</span>
+                      {'  ×  '}
+                      {s.reps} <span className="text-sm font-normal text-neutral-400">reps</span>
+                    </>
+                  ) : (
+                    <>
+                      {measure === 'distance'
+                        ? formatDistance(s.meters ?? 0)
+                        : formatClock(s.seconds ?? 0)}
+                      {measure === 'distance' && s.seconds ? (
+                        <span className="text-sm font-normal text-neutral-400">
+                          {' '}
+                          en {formatClock(s.seconds)}
+                        </span>
+                      ) : null}
+                      {s.weightKg > 0 && (
+                        <span className="text-sm font-normal text-neutral-400">
+                          {' '}
+                          · {formatNumber(s.weightKg)} kg
+                        </span>
+                      )}
+                    </>
+                  )}
                 </span>
                 {s.rpe !== undefined && (
                   <span className="text-sm text-neutral-400">RPE {formatNumber(s.rpe)}</span>
@@ -118,13 +154,9 @@ export default function ExerciseBlock({
           disabled={last === undefined}
           onClick={() => {
             if (suggestion) {
-              onQuickAdd({
-                reps: suggestion.reps,
-                weightKg: suggestion.weightKg,
-                rpe: suggestion.rpe,
-              });
+              onQuickAdd(setValues(suggestion));
             } else {
-              onCustomAdd(target ? { reps: target.repsMin } : null);
+              onCustomAdd(firstSetFromTarget());
             }
           }}
           aria-label={`Añadir serie a ${name}`}
@@ -132,7 +164,7 @@ export default function ExerciseBlock({
           <PlusIcon className="size-5" />
           {suggestion ? (
             <span className="tabular-nums">
-              Serie {sets.length + 1} · {formatSet(suggestion)}
+              Serie {sets.length + 1} · {formatSet(suggestion, measure)}
             </span>
           ) : (
             'Añadir serie'
@@ -156,7 +188,7 @@ export default function ExerciseBlock({
               <p className="mb-1.5 text-xs font-semibold tracking-wide text-neutral-400 uppercase">
                 Última vez · {formatShortDate(last.workout.date)}
               </p>
-              <SetChips sets={last.sets} />
+              <SetChips sets={last.sets} measure={measure} />
             </>
           ) : (
             <p className="text-sm text-neutral-500">Primera vez que haces este ejercicio</p>

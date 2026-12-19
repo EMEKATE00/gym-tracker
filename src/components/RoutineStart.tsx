@@ -14,11 +14,22 @@ function RoutineCard({ routine, nextIndex }: { routine: Routine; nextIndex: numb
   const start = (i: number) => void repo.startWorkoutFromRoutine(routine.id, i);
 
   return (
-    <Card>
+    <Card className="bg-gradient-to-br from-white/[0.12] to-white/[0.03]">
       <div className="flex items-start justify-between gap-2">
-        <div>
-          <p className="font-semibold">{routine.name}</p>
-          {next && <p className="text-sm text-neutral-400">Te toca: {next.name}</p>}
+        <div className="min-w-0">
+          <p className="truncate text-xs font-semibold tracking-[0.12em] text-neutral-400 uppercase">
+            {routine.name}
+          </p>
+          {next && (
+            <>
+              <p className="mt-1 text-sm text-neutral-400">Te toca</p>
+              <p className="text-xl leading-tight font-bold">{next.name}</p>
+              <p className="mt-1 text-sm text-neutral-400">
+                {next.exercises.length} ejercicios ·{' '}
+                {next.exercises.reduce((n, e) => n + e.sets, 0)} series
+              </p>
+            </>
+          )}
         </div>
         <Link
           to={`/rutinas/${routine.id}`}
@@ -30,7 +41,7 @@ function RoutineCard({ routine, nextIndex }: { routine: Routine; nextIndex: numb
       {next && (
         <Button
           variant="primary"
-          className="mt-3 w-full"
+          className="mt-4 min-h-12 w-full text-lg"
           disabled={next.exercises.length === 0}
           onClick={() => start(nextIndex)}
         >

@@ -83,7 +83,7 @@ export default function QuantityForm({
         )}
       </div>
 
-      <dl className="grid grid-cols-4 gap-2 rounded-xl bg-surface p-3 text-center">
+      <dl className="grid grid-cols-4 gap-2 rounded-2xl bg-white/[0.05] p-3 text-center">
         {(
           [
             ['kcal', m.kcal],

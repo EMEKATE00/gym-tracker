@@ -1,6 +1,8 @@
-import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import BottomNav from './components/BottomNav';
+import AppHeader from './components/AppHeader';
+import { useSection } from './hooks/useSection';
 import WorkoutPage from './pages/WorkoutPage';
 import HistoryPage from './pages/HistoryPage';
 import WorkoutDetailPage from './pages/WorkoutDetailPage';
@@ -9,27 +11,40 @@ import ExercisesPage from './pages/ExercisesPage';
 import RoutinesPage from './pages/RoutinesPage';
 import RoutineEditorPage from './pages/RoutineEditorPage';
 import TemplatePage from './pages/TemplatePage';
+import RoutineBuilderPage from './pages/RoutineBuilderPage';
 import DietPage from './pages/DietPage';
 import TargetsPage from './pages/TargetsPage';
 import RecipesPage from './pages/RecipesPage';
 import RecipeDetailPage from './pages/RecipeDetailPage';
+import FoodsPage from './pages/FoodsPage';
 
 // Recharts is the heaviest dependency: load it only when opening Progreso.
 const ProgressPage = lazy(() => import('./pages/ProgressPage'));
 
 export default function App() {
+  const section = useSection();
+  const { pathname } = useLocation();
+  // The questionnaire has its own bottom bar.
+  const showNav = pathname !== '/rutinas/crear';
+  // A new screen starts at the top.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return (
     <div className="mx-auto min-h-dvh max-w-xl">
-      <main className="pt-safe pb-nav px-4">
+      <main className="pb-nav px-4">
+        <AppHeader section={section} />
         <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<WorkoutPage />} />
             <Route path="/rutinas" element={<RoutinesPage />} />
             <Route path="/rutinas/plantilla/:key" element={<TemplatePage />} />
+            <Route path="/rutinas/crear" element={<RoutineBuilderPage />} />
             <Route path="/rutinas/:id" element={<RoutineEditorPage />} />
             <Route path="/dieta" element={<DietPage />} />
             <Route path="/dieta/objetivos" element={<TargetsPage />} />
             <Route path="/dieta/recetas" element={<RecipesPage />} />
+            <Route path="/dieta/alimentos" element={<FoodsPage />} />
             <Route path="/dieta/recetas/:key" element={<RecipeDetailPage />} />
             <Route path="/historial" element={<HistoryPage />} />
             <Route path="/historial/:id" element={<WorkoutDetailPage />} />
@@ -40,7 +55,7 @@ export default function App() {
           </Routes>
         </Suspense>
       </main>
-      <BottomNav />
+      {showNav && <BottomNav section={section} />}
     </div>
   );
 }

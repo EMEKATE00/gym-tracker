@@ -4,6 +4,7 @@ import {
   type Food,
   type Macros,
   type MealEntry,
+  type Measure,
   type Setting,
   MEALS,
   type ExerciseTarget,
@@ -17,7 +18,7 @@ import { musclesForExercise } from '../db/exerciseMuscles';
 import { isMuscle, type Muscle } from './muscles';
 
 export const BACKUP_APP_ID = 'gym-tracker';
-export const BACKUP_FORMAT_VERSION = 4;
+export const BACKUP_FORMAT_VERSION = 5;
 
 export interface BackupData {
   app: typeof BACKUP_APP_ID;
@@ -59,18 +60,26 @@ function list<T>(root: Obj, key: string, label: string, parse: (o: Obj) => T | n
   });
 }
 
+const MEASURES: readonly Measure[] = ['reps', 'time', 'distance'];
+
 const isPosInt = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0;
 
 function parseTarget(v: unknown): ExerciseTarget | null {
   if (!isObj(v)) return null;
-  const { exerciseId, sets, repsMin, repsMax } = v;
-  return isId(exerciseId) &&
-    isPosInt(sets) &&
-    isPosInt(repsMin) &&
-    isPosInt(repsMax) &&
-    repsMin <= repsMax
-    ? { exerciseId, sets, repsMin, repsMax }
-    : null;
+  const { exerciseId, sets, repsMin, repsMax, note } = v;
+  if (
+    !isId(exerciseId) ||
+    !isPosInt(sets) ||
+    !isPosInt(repsMin) ||
+    !isPosInt(repsMax) ||
+    repsMin > repsMax ||
+    !isOptStr(note)
+  ) {
+    return null;
+  }
+  const target: ExerciseTarget = { exerciseId, sets, repsMin, repsMax };
+  if (typeof note === 'string' && note.trim()) target.note = note;
+  return target;
 }
 
 /** Parses a list of targets; null if any item is invalid. */
@@ -106,7 +115,8 @@ export function validateBackup(input: unknown): ValidationResult {
       typeof o.isCustom === 'boolean' &&
       isNum(o.createdAt) &&
       isOptMuscleList(o.primaryMuscles) &&
-      isOptMuscleList(o.secondaryMuscles)
+      isOptMuscleList(o.secondaryMuscles) &&
+      (o.measure === undefined || MEASURES.includes(o.measure as Measure))
         ? {
             id: o.id,
             name: o.name,
@@ -114,6 +124,9 @@ export function validateBackup(input: unknown): ValidationResult {
             ...(isMuscleList(o.primaryMuscles) && isMuscleList(o.secondaryMuscles)
               ? { primaryMuscles: o.primaryMuscles, secondaryMuscles: o.secondaryMuscles }
               : musclesForExercise({ name: o.name, muscleGroup: o.muscleGroup as MuscleGroup })),
+            ...(o.measure === 'time' || o.measure === 'distance'
+              ? { measure: o.measure as Measure }
+              : {}),
             isCustom: o.isCustom,
             createdAt: o.createdAt,
           }
@@ -152,7 +165,9 @@ export function validateBackup(input: unknown): ValidationResult {
       o.reps >= 0 &&
       isNum(o.weightKg) &&
       o.weightKg >= 0 &&
-      isOptNum(o.rpe)
+      isOptNum(o.rpe) &&
+      (o.seconds === undefined || (isNum(o.seconds) && o.seconds >= 0)) &&
+      (o.meters === undefined || (isNum(o.meters) && o.meters >= 0))
         ? {
             id: o.id,
             workoutId: o.workoutId,
@@ -161,6 +176,8 @@ export function validateBackup(input: unknown): ValidationResult {
             reps: o.reps,
             weightKg: o.weightKg,
             rpe: (o.rpe as number | null) ?? undefined,
+            ...(isNum(o.seconds) ? { seconds: o.seconds } : {}),
+            ...(isNum(o.meters) ? { meters: o.meters } : {}),
           }
         : null,
     );
@@ -260,8 +277,10 @@ export function validateBackup(input: unknown): ValidationResult {
             return entry;
           });
     // Only known settings are restored.
+    const SETTING_KEYS = ['nutrition', 'recipeRatings', 'recipeCustom'];
     const settings = (Array.isArray(input.settings) ? input.settings : []).filter(
-      (s): s is Setting => isObj(s) && s.key === 'nutrition' && isObj(s.value),
+      (s): s is Setting =>
+        isObj(s) && typeof s.key === 'string' && SETTING_KEYS.includes(s.key) && isObj(s.value),
     );
     assertUniqueIds(foods, 'alimentos');
     assertUniqueIds(mealEntries, 'comidas');

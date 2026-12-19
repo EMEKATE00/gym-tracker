@@ -32,7 +32,7 @@ describe('setsToCsv', () => {
     );
     const lines = csv.trim().split('\n');
     expect(lines).toHaveLength(3);
-    expect(lines[1]).toBe('2026-01-02 10:00,7,Press banca,Pecho,1,10,60,,80,600');
-    expect(lines[2]).toBe('2026-01-02 10:00,7,Press banca,Pecho,2,5,90,9,105,450');
+    expect(lines[1]).toBe('2026-01-02 10:00,7,Press banca,Pecho,1,10,60,,80,600,,');
+    expect(lines[2]).toBe('2026-01-02 10:00,7,Press banca,Pecho,2,5,90,9,105,450,,');
   });
 });

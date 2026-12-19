@@ -12,6 +12,8 @@ const HEADER = [
   'rpe',
   'rm1_estimado_kg',
   'volumen_kg',
+  'segundos',
+  'metros',
 ];
 
 export function csvCell(value: string | number | undefined): string {
@@ -60,6 +62,8 @@ export function setsToCsv(
       s.rpe,
       round(epley1RM(s.weightKg, s.reps)),
       round(setVolume(s)),
+      s.seconds,
+      s.meters,
     ]
       .map(csvCell)
       .join(',');

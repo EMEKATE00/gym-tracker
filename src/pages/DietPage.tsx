@@ -11,12 +11,30 @@ import { choiceFromEntry } from '../lib/foodSearch';
 import { entryMacros, mealForHour, remaining, suggestRecipes, totalOf } from '../lib/nutrition';
 import { useNow } from '../hooks/useNow';
 import { useNutrition } from '../hooks/useNutrition';
+import { useRecipePrefs } from '../hooks/useRecipePrefs';
 import MacroSummary from '../components/diet/MacroSummary';
 import AddFoodSheet from '../components/diet/AddFoodSheet';
 import QuantityForm from '../components/diet/QuantityForm';
 import Modal from '../components/Modal';
 import { Button, Card, PageHeader, SectionTitle } from '../components/ui';
-import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from '../components/icons';
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CookieIcon,
+  CupIcon,
+  MoonIcon,
+  PlusIcon,
+  SunIcon,
+  SunriseIcon,
+} from '../components/icons';
+
+const MEAL_ICONS: Record<Meal, typeof SunIcon> = {
+  desayuno: SunriseIcon,
+  comida: SunIcon,
+  merienda: CupIcon,
+  cena: MoonIcon,
+  snacks: CookieIcon,
+};
 
 export default function DietPage() {
   const now = useNow(60_000);
@@ -26,6 +44,7 @@ export default function DietPage() {
   const [adding, setAdding] = useState<Meal | null>(null);
   const [editing, setEditing] = useState<MealEntry | null>(null);
   const { targets, loaded } = useNutrition();
+  const { ratings, custom } = useRecipePrefs();
 
   const entries = useLiveQuery(
     () => db.mealEntries.where('day').equals(day).sortBy('createdAt'),
@@ -43,20 +62,15 @@ export default function DietPage() {
 
   const suggestions = useMemo(() => {
     if (!targets || !isToday) return [];
-    return suggestRecipes(recipesWithMacros(), remaining(targets, eaten), currentMeal, 3);
-  }, [targets, isToday, eaten, currentMeal]);
+    // Recipes you rated 1–2 stars are not suggested.
+    const pool = recipesWithMacros(custom).filter((r) => (ratings[r.key]?.stars ?? 3) >= 3);
+    return suggestRecipes(pool, remaining(targets, eaten), currentMeal, 3);
+  }, [targets, isToday, eaten, currentMeal, custom, ratings]);
   const kcalLeft = targets ? targets.kcal - eaten.kcal : 0;
 
   return (
     <>
-      <PageHeader
-        title="Dieta"
-        action={
-          <Link to="/dieta/recetas" className="flex min-h-11 items-center px-2 text-neutral-300">
-            Recetas
-          </Link>
-        }
-      />
+      <PageHeader title="Diario" />
 
       <div className="mb-3 flex items-center justify-between gap-2">
         <button
@@ -84,7 +98,10 @@ export default function DietPage() {
       {loaded && entries ? (
         <MacroSummary eaten={eaten} target={targets} />
       ) : (
-        <div className="mb-4 h-36 rounded-2xl bg-surface" aria-hidden="true" />
+        <div
+          className="mb-5 h-56 rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.07]"
+          aria-hidden="true"
+        />
       )}
 
       {entries?.length === 0 && (previousCount ?? 0) > 0 && (
@@ -99,26 +116,30 @@ export default function DietPage() {
           const kcal = totalOf(items).kcal;
           return (
             <Card key={meal} className="!p-0">
-              <div className="flex items-center justify-between gap-2 py-1 pr-1 pl-4">
-                <h2 className="font-semibold">
+              <div className="flex items-center justify-between gap-3 py-2 pr-2 pl-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-white/[0.07] text-neutral-200">
+                  {(() => {
+                    const Icon = MEAL_ICONS[meal];
+                    return <Icon className="size-5" />;
+                  })()}
+                </span>
+                <h2 className="flex-1 font-semibold">
                   {MEAL_LABELS[meal]}
-                  {items.length > 0 && (
-                    <span className="ml-2 text-sm font-normal text-neutral-400 tabular-nums">
-                      {formatInt(kcal)} kcal
-                    </span>
-                  )}
+                  <span className="block text-sm font-normal text-neutral-400 tabular-nums">
+                    {items.length > 0 ? `${formatInt(kcal)} kcal` : 'Sin registrar'}
+                  </span>
                 </h2>
                 <button
                   type="button"
                   onClick={() => setAdding(meal)}
-                  className="flex size-11 items-center justify-center rounded-full text-neutral-200 active:bg-surface-2"
+                  className="flex size-11 items-center justify-center rounded-full bg-white text-neutral-950 active:bg-neutral-300"
                   aria-label={`Añadir a ${MEAL_LABELS[meal].toLowerCase()}`}
                 >
                   <PlusIcon className="size-6" />
                 </button>
               </div>
               {items.length > 0 && (
-                <ul className="border-t border-neutral-800 pb-1">
+                <ul className="border-t border-white/[0.06] pb-1">
                   {items.map((e) => {
                     const m = entryMacros(e);
                     return (
@@ -160,7 +181,7 @@ export default function DietPage() {
                 <li key={r.key}>
                   <Link
                     to={`/dieta/recetas/${r.key}`}
-                    className="flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-3 active:bg-surface-2"
+                    className="flex min-h-14 items-center gap-3 rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.07] px-4 py-3 active:bg-surface-2"
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block">{r.name}</span>

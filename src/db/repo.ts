@@ -1,5 +1,15 @@
 import { db as defaultDb, type GymDB } from './db';
-import type { BodyLog, Exercise, Food, MealEntry, MuscleGroup, Routine, WorkoutSet } from './types';
+import type {
+  BodyLog,
+  Exercise,
+  ExerciseTarget,
+  Food,
+  MealEntry,
+  MuscleGroup,
+  Routine,
+  WorkoutSet,
+} from './types';
+import type { RoutineDraft } from '../lib/routineGenerator';
 import type { OffProduct } from '../lib/openFoodFacts';
 import { findTemplate } from '../data/routineTemplates';
 import { SEED, toExercise } from './seed';
@@ -102,16 +112,21 @@ export function createRepo(db: GymDB) {
       });
     },
 
-    async updateSet(id: number, changes: Pick<WorkoutSet, 'reps' | 'weightKg' | 'rpe'>) {
-      // Dexie ignores `undefined` in update(), so clear the RPE explicitly.
+    async updateSet(
+      id: number,
+      changes: Pick<WorkoutSet, 'reps' | 'weightKg' | 'rpe' | 'seconds' | 'meters'>,
+    ) {
+      // Dexie ignores `undefined` in update(), so clear optional fields explicitly.
       await db.sets
         .where('id')
         .equals(id)
         .modify((s) => {
           s.reps = changes.reps;
           s.weightKg = changes.weightKg;
-          if (changes.rpe === undefined) delete s.rpe;
-          else s.rpe = changes.rpe;
+          for (const key of ['rpe', 'seconds', 'meters'] as const) {
+            if (changes[key] === undefined) delete s[key];
+            else s[key] = changes[key];
+          }
         });
     },
 
@@ -167,6 +182,31 @@ export function createRepo(db: GymDB) {
     async createRoutineFromTemplate(key: string, now = Date.now()): Promise<number> {
       const template = findTemplate(key);
       if (!template) throw new Error(`Unknown template ${key}`);
+      return this.createRoutineFromDraft(
+        {
+          name: template.name,
+          description: template.description,
+          days: template.days.map((d) => ({
+            name: d.name,
+            exercises: d.exercises.map(([name, sets, repsMin, repsMax]) => ({
+              name,
+              sets,
+              repsMin,
+              repsMax,
+            })),
+          })),
+        },
+        now,
+        template.key,
+      );
+    },
+
+    /** Saves a routine whose exercises are given by name (templates, the generator). */
+    async createRoutineFromDraft(
+      draft: Pick<RoutineDraft, 'name' | 'description' | 'days'>,
+      now = Date.now(),
+      templateKey?: string,
+    ): Promise<number> {
       return db.transaction('rw', db.exercises, db.routines, async () => {
         const idByName = new Map((await db.exercises.toArray()).map((e) => [e.name, e.id]));
         const resolve = async (name: string) => {
@@ -179,21 +219,25 @@ export function createRepo(db: GymDB) {
           return id;
         };
         const days: Routine['days'] = [];
-        for (const day of template.days) {
-          const exercises = [];
-          for (const [name, sets, repsMin, repsMax] of day.exercises) {
+        for (const day of draft.days) {
+          const exercises: ExerciseTarget[] = [];
+          for (const { name, sets, repsMin, repsMax, note } of day.exercises) {
             const exerciseId = await resolve(name);
-            if (exerciseId !== null) exercises.push({ exerciseId, sets, repsMin, repsMax });
+            if (exerciseId === null) continue;
+            const target: ExerciseTarget = { exerciseId, sets, repsMin, repsMax };
+            if (note) target.note = note;
+            exercises.push(target);
           }
           days.push({ name: day.name, exercises });
         }
-        return db.routines.add({
-          name: template.name,
-          description: template.description,
-          templateKey: template.key,
+        const routine: Omit<Routine, 'id'> = {
+          name: draft.name,
+          description: draft.description,
           days,
           createdAt: now,
-        });
+        };
+        if (templateKey) routine.templateKey = templateKey;
+        return db.routines.add(routine);
       });
     },
 
@@ -286,6 +330,20 @@ export function createRepo(db: GymDB) {
 
     async deleteFood(id: number) {
       await db.foods.delete(id);
+    },
+
+    /** Changes one entry of a settings object stored under `key` (null removes it). */
+    async updateSettingEntry(key: string, entry: string, value: unknown) {
+      await db.transaction('rw', db.settings, async () => {
+        const current = (await db.settings.get(key))?.value;
+        const map =
+          current && typeof current === 'object' && !Array.isArray(current)
+            ? { ...(current as Record<string, unknown>) }
+            : {};
+        if (value === null || value === undefined) delete map[entry];
+        else map[entry] = value;
+        await db.settings.put({ key, value: map });
+      });
     },
 
     async getSetting<T>(key: string): Promise<T | undefined> {

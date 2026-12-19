@@ -67,3 +67,66 @@ export const SearchIcon = (p: P) => (
     <path d="m20 20-3.5-3.5" />
   </svg>
 );
+export const ListIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <rect x="4" y="3" width="16" height="18" rx="3" />
+    <path d="M8 8h8M8 12h8M8 16h5" />
+  </svg>
+);
+export const BookIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" />
+    <path d="M4 19V5M8 7h7M8 11h5" />
+  </svg>
+);
+export const TargetIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="12" r="5" />
+    <circle cx="12" cy="12" r="1" />
+  </svg>
+);
+export const BasketIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M3 9h18l-2 10a2 2 0 0 1-2 1.6H7A2 2 0 0 1 5 19z" />
+    <path d="m8 9 3-6M16 9l-3-6M9 13v4M15 13v4" />
+  </svg>
+);
+export const StarIcon = ({ filled, ...p }: P & { filled?: boolean }) => (
+  <svg {...base} {...p} fill={filled ? 'currentColor' : 'none'}>
+    <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
+  </svg>
+);
+export const SunriseIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 4v4M4.9 9.9l1.4 1.4M19.1 9.9l-1.4 1.4" />
+  </svg>
+);
+export const SunIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </svg>
+);
+export const CupIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" />
+    <path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2v3M12 2v3" />
+  </svg>
+);
+export const MoonIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+  </svg>
+);
+export const CookieIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3-3 3 3 0 0 1-3-3 3 3 0 0 1-3-3z" />
+    <path d="M8.5 11.5h.01M12 15h.01M15.5 14.5h.01M8 16h.01" />
+  </svg>
+);
+export const BoltIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+  </svg>
+);

@@ -91,6 +91,7 @@ export default function WorkoutEditor({ workout }: { workout: Workout }) {
         <SetEditor
           key={editing.mode === 'edit' ? editing.set.id : `new-${editing.exerciseId}`}
           title={editing.mode === 'edit' ? `Editar · ${editingName}` : editingName}
+          measure={editingExerciseId ? exercises.get(editingExerciseId)?.measure : undefined}
           initial={editing.mode === 'edit' ? editing.set : (editing.initial ?? undefined)}
           onSave={save}
           onDelete={

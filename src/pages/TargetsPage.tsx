@@ -19,7 +19,6 @@ import {
   type NutritionSettings,
 } from '../lib/nutrition';
 import { useNutrition } from '../hooks/useNutrition';
-import BackLink from '../components/BackLink';
 import DecimalInput from '../components/DecimalInput';
 import { Button, Card, PageHeader, SectionTitle, Segmented } from '../components/ui';
 
@@ -253,7 +252,6 @@ export default function TargetsPage() {
 
   return (
     <>
-      <BackLink to="/dieta" label="Dieta" />
       <PageHeader title="Objetivos" />
       {loaded && lastLog && (
         <TargetsForm settings={settings} lastWeight={lastLog.log?.bodyWeightKg} />

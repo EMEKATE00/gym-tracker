@@ -57,6 +57,11 @@ export class GymDB extends Dexie {
       settings: 'key',
     });
 
+    // v5: exercises measured by time or distance, for power, CrossFit and athletics.
+    this.version(5)
+      .stores({})
+      .upgrade((tx) => addSeedExercises(tx.table('exercises'), 5));
+
     this.on('populate', (tx) => {
       void tx.table('exercises').bulkAdd(seedExercises());
     });

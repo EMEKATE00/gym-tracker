@@ -90,7 +90,7 @@ export default function BarcodeScanner({ onCode }: Props) {
           </p>
         </div>
       ) : (
-        <p role="alert" className="rounded-xl bg-surface p-3 text-sm text-neutral-300">
+        <p role="alert" className="rounded-2xl bg-white/[0.05] p-3 text-sm text-neutral-300">
           {error}
         </p>
       )}

@@ -1,4 +1,4 @@
-import type { WorkoutSet } from '../db/types';
+import type { Measure, WorkoutSet } from '../db/types';
 
 const dateFmt = new Intl.DateTimeFormat('es-ES', {
   weekday: 'short',
@@ -62,8 +62,58 @@ export function fromDateInputValue(value: string, keepTimeFrom?: number): number
 }
 
 /** "80 × 8" (or "8 reps" for bodyweight) with optional "@8" RPE. */
-export function formatSet(s: Pick<WorkoutSet, 'reps' | 'weightKg' | 'rpe'>): string {
-  const main = s.weightKg > 0 ? `${numberFmt.format(s.weightKg)} × ${s.reps}` : `${s.reps} reps`;
+/** "45 s", "1:30", "20 min", "1:05:00" */
+export function formatClock(seconds: number): string {
+  const t = Math.round(seconds);
+  if (t < 60) return `${t} s`;
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const sec = t % 60;
+  if (h === 0 && sec === 0) return `${m} min`;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`;
+}
+
+/** "400 m", "5 km", "1,5 km" */
+export function formatDistance(meters: number): string {
+  return meters >= 1000 ? `${numberFmt.format(meters / 1000)} km` : `${intFmt.format(meters)} m`;
+}
+
+/**
+ * Parses a time typed as seconds ("45"), "m:ss" ("1:30") or "h:mm:ss".
+ * Returns whole seconds, or null.
+ */
+export function parseClock(input: string): number | null {
+  const parts = input.trim().split(':');
+  if (parts.length > 3 || parts.some((p) => !/^\d+$/.test(p))) return null;
+  const nums = parts.map(Number);
+  if (nums.slice(1).some((n) => n >= 60)) return null;
+  return nums.reduce((acc, n) => acc * 60 + n, 0);
+}
+
+/** "m:ss" for an input field (or plain seconds under a minute). */
+export const clockInputValue = (seconds: number | undefined) =>
+  seconds === undefined
+    ? ''
+    : seconds < 60
+      ? String(seconds)
+      : formatClock(seconds).replace(' min', ':00');
+
+type SetText = Pick<WorkoutSet, 'reps' | 'weightKg' | 'rpe' | 'seconds' | 'meters'>;
+
+/** One set as text, e.g. "80 × 5 @8", "12 reps", "45 s", "400 m · 1:32", "40 m · 32 kg". */
+export function formatSet(s: SetText, measure: Measure = 'reps'): string {
+  let main: string;
+  if (measure === 'time') {
+    main = formatClock(s.seconds ?? 0);
+    if (s.weightKg > 0) main += ` · ${numberFmt.format(s.weightKg)} kg`;
+  } else if (measure === 'distance') {
+    main = formatDistance(s.meters ?? 0);
+    if (s.seconds) main += ` · ${formatClock(s.seconds)}`;
+    if (s.weightKg > 0) main += ` · ${numberFmt.format(s.weightKg)} kg`;
+  } else {
+    main = s.weightKg > 0 ? `${numberFmt.format(s.weightKg)} × ${s.reps}` : `${s.reps} reps`;
+  }
   return s.rpe !== undefined ? `${main} @${numberFmt.format(s.rpe)}` : main;
 }
 

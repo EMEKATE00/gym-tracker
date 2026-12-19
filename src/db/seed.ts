@@ -1,4 +1,4 @@
-import type { Exercise, MuscleGroup } from './types';
+import type { Exercise, Measure, MuscleGroup } from './types';
 import type { Muscle } from '../lib/muscles';
 
 interface SeedExercise {
@@ -6,6 +6,189 @@ interface SeedExercise {
   group: Exclude<MuscleGroup, 'Otros'>;
   primary: Muscle[];
   secondary?: Muscle[];
+  measure?: Measure;
+}
+
+// v5: strength, power, CrossFit and athletics (time and distance exercises).
+function SEED_V5_LIST(): SeedExercise[] {
+  return [
+    {
+      name: 'Sentadilla frontal',
+      group: 'Piernas',
+      primary: ['cuadriceps', 'gluteos'],
+      secondary: ['abdominales', 'lumbares'],
+    },
+    {
+      name: 'Peso muerto sumo',
+      group: 'Glúteos',
+      primary: ['gluteos', 'isquiotibiales', 'aductores'],
+      secondary: ['lumbares', 'trapecio', 'antebrazos', 'cuadriceps'],
+    },
+    {
+      name: 'Press banca con pausa',
+      group: 'Pecho',
+      primary: ['pecho'],
+      secondary: ['triceps', 'hombros'],
+    },
+    {
+      name: 'Press banca agarre cerrado',
+      group: 'Tríceps',
+      primary: ['triceps', 'pecho'],
+      secondary: ['hombros'],
+    },
+    {
+      name: 'Press banca con mancuernas',
+      group: 'Pecho',
+      primary: ['pecho'],
+      secondary: ['triceps', 'hombros'],
+    },
+    {
+      name: 'Press de hombros con mancuernas',
+      group: 'Hombros',
+      primary: ['hombros'],
+      secondary: ['triceps'],
+    },
+    {
+      name: 'Remo con mancuerna',
+      group: 'Espalda',
+      primary: ['dorsales'],
+      secondary: ['biceps', 'trapecio'],
+    },
+    {
+      name: 'Sentadilla goblet',
+      group: 'Piernas',
+      primary: ['cuadriceps', 'gluteos'],
+      secondary: ['abdominales'],
+    },
+    {
+      name: 'Zancadas búlgaras',
+      group: 'Piernas',
+      primary: ['cuadriceps', 'gluteos'],
+      secondary: ['isquiotibiales', 'aductores'],
+    },
+    { name: 'Curl nórdico', group: 'Piernas', primary: ['isquiotibiales'], secondary: ['gemelos'] },
+    {
+      name: 'Flexiones',
+      group: 'Pecho',
+      primary: ['pecho'],
+      secondary: ['triceps', 'hombros', 'abdominales'],
+    },
+    {
+      name: 'Toes to bar',
+      group: 'Core',
+      primary: ['abdominales'],
+      secondary: ['oblicuos', 'dorsales', 'antebrazos'],
+    },
+    { name: 'Pallof press', group: 'Core', primary: ['oblicuos'], secondary: ['abdominales'] },
+    {
+      name: 'Cargada de potencia',
+      group: 'Piernas',
+      primary: ['gluteos', 'isquiotibiales', 'cuadriceps', 'trapecio'],
+      secondary: ['lumbares', 'hombros', 'gemelos', 'antebrazos'],
+    },
+    {
+      name: 'Push press',
+      group: 'Hombros',
+      primary: ['hombros', 'triceps'],
+      secondary: ['cuadriceps', 'gluteos'],
+    },
+    {
+      name: 'Arranque con mancuerna',
+      group: 'Hombros',
+      primary: ['gluteos', 'hombros'],
+      secondary: ['isquiotibiales', 'trapecio', 'cuadriceps'],
+    },
+    {
+      name: 'Saltos al cajón',
+      group: 'Piernas',
+      primary: ['cuadriceps', 'gluteos'],
+      secondary: ['gemelos'],
+    },
+    {
+      name: 'Salto horizontal',
+      group: 'Piernas',
+      primary: ['gluteos', 'cuadriceps'],
+      secondary: ['gemelos', 'isquiotibiales'],
+    },
+    {
+      name: 'Lanzamiento de balón medicinal',
+      group: 'Core',
+      primary: ['abdominales', 'oblicuos'],
+      secondary: ['hombros', 'pecho', 'dorsales'],
+    },
+    {
+      name: 'Kettlebell swing',
+      group: 'Glúteos',
+      primary: ['gluteos', 'isquiotibiales'],
+      secondary: ['lumbares', 'hombros', 'antebrazos'],
+    },
+    {
+      name: 'Thruster',
+      group: 'Piernas',
+      primary: ['cuadriceps', 'hombros'],
+      secondary: ['gluteos', 'triceps', 'abdominales'],
+    },
+    {
+      name: 'Wall ball',
+      group: 'Piernas',
+      primary: ['cuadriceps', 'gluteos'],
+      secondary: ['hombros', 'triceps'],
+    },
+    {
+      name: 'Burpees',
+      group: 'Cardio',
+      primary: ['pecho', 'cuadriceps'],
+      secondary: ['hombros', 'triceps', 'abdominales'],
+    },
+    {
+      name: 'Saltos a la comba',
+      group: 'Cardio',
+      primary: ['gemelos'],
+      secondary: ['hombros', 'antebrazos'],
+    },
+    {
+      name: 'Paseo del granjero',
+      group: 'Core',
+      primary: ['antebrazos', 'trapecio'],
+      secondary: ['abdominales', 'oblicuos', 'gluteos'],
+      measure: 'distance',
+    },
+    {
+      name: 'Carrera continua',
+      group: 'Cardio',
+      primary: ['cuadriceps', 'gemelos'],
+      secondary: ['isquiotibiales', 'gluteos'],
+      measure: 'distance',
+    },
+    {
+      name: 'Series en carrera',
+      group: 'Cardio',
+      primary: ['cuadriceps', 'gemelos'],
+      secondary: ['isquiotibiales', 'gluteos'],
+      measure: 'distance',
+    },
+    {
+      name: 'Sprints',
+      group: 'Cardio',
+      primary: ['isquiotibiales', 'gluteos', 'gemelos'],
+      secondary: ['cuadriceps'],
+      measure: 'distance',
+    },
+    {
+      name: 'Remo ergómetro',
+      group: 'Cardio',
+      primary: ['dorsales', 'cuadriceps'],
+      secondary: ['biceps', 'gluteos', 'lumbares'],
+      measure: 'distance',
+    },
+    {
+      name: 'Bici estática',
+      group: 'Cardio',
+      primary: ['cuadriceps'],
+      secondary: ['gemelos', 'gluteos'],
+      measure: 'time',
+    },
+  ];
 }
 
 /** Built-in exercises with the muscles they train. Names are the identity used by migrations. */
@@ -165,12 +348,17 @@ export const SEED: SeedExercise[] = [
     primary: ['abdominales'],
     secondary: ['oblicuos'],
   },
+  ...SEED_V5_LIST(),
 ];
 
 /** Seed exercises added after the first version, by the Dexie version that inserts them on existing installs. */
 export const SEED_ADDED_IN: Record<number, string[]> = {
   2: ['Encogimientos con mancuernas', 'Elevación de gemelos'],
-  3: SEED.slice(SEED.findIndex((s) => s.name === 'Press de pecho en máquina')).map((s) => s.name),
+  3: SEED.slice(
+    SEED.findIndex((s) => s.name === 'Press de pecho en máquina'),
+    SEED.findIndex((s) => s.name === 'Sentadilla frontal'),
+  ).map((s) => s.name),
+  5: SEED_V5_LIST().map((s) => s.name),
 };
 
 const SEED_BY_NAME = new Map(SEED.map((s) => [s.name, s]));
@@ -186,6 +374,7 @@ export function toExercise(s: SeedExercise, now: number): Omit<Exercise, 'id'> {
     muscleGroup: s.group,
     primaryMuscles: [...s.primary],
     secondaryMuscles: [...(s.secondary ?? [])],
+    ...(s.measure && s.measure !== 'reps' ? { measure: s.measure } : {}),
     isCustom: false,
     createdAt: now,
   };

@@ -5,9 +5,9 @@ import { db } from '../db/db';
 import { repo } from '../db/repo';
 import { ROUTINE_TEMPLATES } from '../data/routineTemplates';
 import { plural } from '../lib/format';
-import BackLink from '../components/BackLink';
+import { TRAINING_GOALS, type TrainingGoal } from '../lib/routineGenerator';
 import { Button, Card, PageHeader, SectionTitle } from '../components/ui';
-import { ChevronRightIcon, PlusIcon } from '../components/icons';
+import { BoltIcon, ChevronRightIcon, PlusIcon } from '../components/icons';
 
 export default function RoutinesPage() {
   const navigate = useNavigate();
@@ -22,8 +22,40 @@ export default function RoutinesPage() {
 
   return (
     <>
-      <BackLink to="/" label="Entreno" />
       <PageHeader title="Rutinas" />
+
+      <section className="mb-7">
+        <Card className="bg-gradient-to-br from-white/[0.12] to-white/[0.03]">
+          <p className="text-xs font-semibold tracking-[0.12em] text-neutral-400 uppercase">
+            Rutina a medida
+          </p>
+          <h2 className="mt-1 text-xl font-bold">¿Qué quieres conseguir?</h2>
+          <p className="mt-1 text-sm text-neutral-400">
+            Elige uno o varios objetivos; te preguntamos días, duración, material y molestias y
+            creamos la rutina.
+          </p>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            {(Object.keys(TRAINING_GOALS) as TrainingGoal[]).map((g) => (
+              <Link
+                key={g}
+                to={`/rutinas/crear?objetivo=${g}`}
+                className="flex min-h-16 flex-col justify-center rounded-2xl bg-white/[0.06] px-3 py-2 ring-1 ring-white/10 active:bg-white/15"
+              >
+                <span className="font-semibold">{TRAINING_GOALS[g].label}</span>
+                <span className="line-clamp-1 text-xs text-neutral-400">
+                  {TRAINING_GOALS[g].hint}
+                </span>
+              </Link>
+            ))}
+            <Link
+              to="/rutinas/crear"
+              className="flex min-h-16 items-center justify-center gap-1.5 rounded-2xl bg-white px-3 font-semibold text-neutral-950 active:bg-neutral-300"
+            >
+              <BoltIcon className="size-4" /> Combinar
+            </Link>
+          </div>
+        </Card>
+      </section>
 
       <SectionTitle>Mis rutinas</SectionTitle>
       <ul className="mb-3 flex flex-col gap-2">

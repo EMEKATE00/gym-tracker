@@ -2,7 +2,16 @@ import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { repo } from '../db/repo';
 import { findBaseFood } from '../data/foods';
-import { findRecipe, recipeCost, recipePerServing, scaleIngredients } from '../data/recipes';
+import {
+  applyCustomization,
+  findRecipe,
+  recipeCost,
+  recipePerServing,
+  scaleIngredients,
+} from '../data/recipes';
+import { CUSTOM_KEY, RATINGS_KEY, useRecipePrefs } from '../hooks/useRecipePrefs';
+import IngredientEditor from '../components/diet/IngredientEditor';
+import { StarsInput } from '../components/diet/Stars';
 import { dayKey } from '../lib/days';
 import { formatEur, formatInt, formatNumber, plural } from '../lib/format';
 import { choiceFromRecipe } from '../lib/foodSearch';
@@ -30,14 +39,20 @@ function unitsHint(name: string, grams: number): string | null {
 export default function RecipeDetailPage() {
   const { key = '' } = useParams();
   const navigate = useNavigate();
-  const recipe = findRecipe(key);
+  const original = findRecipe(key);
+  const { ratings, custom, loaded } = useRecipePrefs();
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [people, setPeopleState] = useState(readPeople);
   const setPeople = (n: number) => {
     localStorage.setItem(PEOPLE_KEY, String(n));
     setPeopleState(n);
   };
-  if (!recipe) return <Navigate to="/dieta/recetas" replace />;
+  if (!original) return <Navigate to="/dieta/recetas" replace />;
+  if (!loaded) return null;
+  const recipe = applyCustomization(original, custom);
+  const customized = recipe !== original;
+  const rating = ratings[key];
 
   const m = recipePerServing(recipe);
   const choice = choiceFromRecipe(recipe);
@@ -48,8 +63,9 @@ export default function RecipeDetailPage() {
     <>
       <BackLink to="/dieta/recetas" label="Recetas" />
       <PageHeader title={recipe.name} />
-      <p className="-mt-2 mb-4 text-sm text-neutral-400">
+      <p className="-mt-3 mb-4 text-sm text-neutral-400">
         {recipe.minutes} min · {recipe.tags.join(' · ')}
+        {customized && ' · Tu versión'}
       </p>
 
       <Card className="mb-4">
@@ -77,36 +93,99 @@ export default function RecipeDetailPage() {
         Añadir a hoy
       </Button>
 
-      <SectionTitle>Ingredientes</SectionTitle>
-      <div className="mb-3">
-        <Segmented
-          value={String(people)}
-          onChange={(v) => setPeople(Number(v))}
-          options={[
-            { value: '1', label: '1 persona' },
-            { value: '2', label: '2 personas' },
-          ]}
+      <Card className="mb-6">
+        <p className="mb-1 text-sm text-neutral-400">Tu valoración</p>
+        <StarsInput
+          stars={rating?.stars ?? 0}
+          onChange={(stars) =>
+            void repo.updateSettingEntry(
+              RATINGS_KEY,
+              key,
+              stars === 0 && !rating?.note ? null : { ...rating, stars },
+            )
+          }
         />
+        <NoteField
+          key={rating?.note ?? ''}
+          initial={rating?.note ?? ''}
+          onSave={(note) =>
+            void repo.updateSettingEntry(
+              RATINGS_KEY,
+              key,
+              !note && !rating?.stars
+                ? null
+                : { stars: rating?.stars ?? 0, ...(note ? { note } : {}) },
+            )
+          }
+        />
+      </Card>
+
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <SectionTitle>Ingredientes</SectionTitle>
+        {!editing && (
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="-mt-2 min-h-11 px-2 text-sm font-medium text-neutral-300"
+          >
+            Modificar
+          </button>
+        )}
       </div>
-      <ul className="mb-2 divide-y divide-neutral-800 rounded-2xl bg-surface px-4">
-        {ingredients.map(([name, grams]) => {
-          const hint = unitsHint(name, grams);
-          return (
-            <li key={name} className="flex min-h-11 items-center justify-between gap-3 py-2">
-              <span>{name}</span>
-              <span className="shrink-0 text-right text-neutral-400 tabular-nums">
-                {formatNumber(grams)} g{hint && <span className="block text-xs">{hint}</span>}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="mb-6 text-sm text-neutral-400">
-        {cost !== null && `Total ≈ ${formatEur(cost * people)} · `}
-        {recipe.servings > people
-          ? `La receta original es para ${plural(recipe.servings, 'ración', 'raciones')}: puedes hacerla entera y guardar el resto.`
-          : 'Cantidades redondeadas.'}
-      </p>
+      {editing ? (
+        <Card className="mb-6">
+          <IngredientEditor
+            servings={recipe.servings}
+            initial={recipe.ingredients}
+            onCancel={() => setEditing(false)}
+            onSave={(ingredients) => {
+              void repo.updateSettingEntry(CUSTOM_KEY, key, ingredients);
+              setEditing(false);
+            }}
+          />
+        </Card>
+      ) : (
+        <>
+          <div className="mb-3">
+            <Segmented
+              value={String(people)}
+              onChange={(v) => setPeople(Number(v))}
+              options={[
+                { value: '1', label: '1 persona' },
+                { value: '2', label: '2 personas' },
+              ]}
+            />
+          </div>
+          <ul className="mb-2 divide-y divide-white/[0.06] rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.07] px-4">
+            {ingredients.map(([name, grams]) => {
+              const hint = unitsHint(name, grams);
+              return (
+                <li key={name} className="flex min-h-11 items-center justify-between gap-3 py-2">
+                  <span>{name}</span>
+                  <span className="shrink-0 text-right text-neutral-400 tabular-nums">
+                    {formatNumber(grams)} g{hint && <span className="block text-xs">{hint}</span>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mb-6 text-sm text-neutral-400">
+            {cost !== null && `Total ≈ ${formatEur(cost * people)} · `}
+            {recipe.servings > people
+              ? `La receta original es para ${plural(recipe.servings, 'ración', 'raciones')}: puedes hacerla entera y guardar el resto.`
+              : 'Cantidades redondeadas.'}
+          </p>
+          {customized && (
+            <Button
+              variant="ghost"
+              className="-mt-4 mb-6 w-full text-sm"
+              onClick={() => void repo.updateSettingEntry(CUSTOM_KEY, key, null)}
+            >
+              Volver a la receta original
+            </Button>
+          )}
+        </>
+      )}
 
       <SectionTitle>Preparación</SectionTitle>
       <ol className="mb-4 flex flex-col gap-3">
@@ -145,5 +224,22 @@ export default function RecipeDetailPage() {
         </Modal>
       )}
     </>
+  );
+}
+
+/** Your notes about a recipe; saved when you leave the field. */
+function NoteField({ initial, onSave }: { initial: string; onSave: (note: string) => void }) {
+  const [text, setText] = useState(initial);
+  return (
+    <textarea
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => text.trim() !== initial && onSave(text.trim())}
+      rows={2}
+      maxLength={300}
+      placeholder="Notas: qué cambiarías, con qué la acompañas…"
+      aria-label="Notas de la receta"
+      className="mt-2 w-full resize-none rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-white focus:outline-none"
+    />
   );
 }

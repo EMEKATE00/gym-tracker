@@ -116,7 +116,7 @@ export default function ExercisesPage() {
         return (
           <section key={group} className="mb-4">
             <SectionTitle>{group}</SectionTitle>
-            <ul className="divide-y divide-neutral-800 rounded-2xl bg-surface">
+            <ul className="divide-y divide-white/[0.06] rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.07]">
               {items.map((e) => (
                 <li key={e.id}>
                   <button

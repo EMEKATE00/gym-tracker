@@ -36,6 +36,10 @@ function TargetRow({
 }) {
   const [menu, setMenu] = useState(false);
   const name = exercise?.name ?? 'Ejercicio borrado';
+  const measure = exercise?.measure ?? 'reps';
+  const unit = measure === 'time' ? 'Seg.' : measure === 'distance' ? 'Metros' : 'Reps';
+  const max = measure === 'time' ? 7200 : measure === 'distance' ? 100_000 : 100;
+  const [note, setNote] = useState(target.note ?? '');
   return (
     <li className="rounded-xl bg-surface-2 p-3">
       <div className="flex items-start justify-between gap-2">
@@ -57,23 +61,42 @@ function TargetRow({
           max={20}
           onChange={(sets) => onChange({ ...target, sets })}
         />
-        <span className="ml-2">Reps</span>
+        <span className="ml-2">{unit}</span>
         <IntInput
-          label={`Repeticiones mínimas de ${name}`}
+          label={`${unit} mínimo de ${name}`}
           value={target.repsMin}
+          max={max}
           onChange={(repsMin) =>
             onChange({ ...target, repsMin, repsMax: Math.max(repsMin, target.repsMax) })
           }
         />
         <span>–</span>
         <IntInput
-          label={`Repeticiones máximas de ${name}`}
+          label={`${unit} máximo de ${name}`}
           value={target.repsMax}
+          max={max}
           onChange={(repsMax) =>
             onChange({ ...target, repsMax, repsMin: Math.min(repsMax, target.repsMin) })
           }
         />
       </div>
+      <input
+        type="text"
+        value={note}
+        maxLength={80}
+        placeholder="Nota: RPE, ritmo, descanso…"
+        aria-label={`Nota de ${name}`}
+        onChange={(e) => setNote(e.target.value)}
+        onBlur={() => {
+          const trimmed = note.trim();
+          if (trimmed === (target.note ?? '')) return;
+          const next = { ...target };
+          if (trimmed) next.note = trimmed;
+          else delete next.note;
+          onChange(next);
+        }}
+        className="mt-2 min-h-11 w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 text-sm text-neutral-200 placeholder:text-neutral-600 focus:border-neutral-500 focus:outline-none"
+      />
       {menu && (
         <Modal title={name} onClose={() => setMenu(false)}>
           <div className="flex flex-col gap-2">

@@ -152,7 +152,16 @@ export function workoutExercises(
   return ids;
 }
 
-export type SetValues = Pick<WorkoutSet, 'reps' | 'weightKg' | 'rpe'>;
+export type SetValues = Pick<WorkoutSet, 'reps' | 'weightKg' | 'rpe' | 'seconds' | 'meters'>;
+
+/** The recorded values of a set, without ids or order. */
+export function setValues(s: SetValues): SetValues {
+  const v: SetValues = { reps: s.reps, weightKg: s.weightKg };
+  if (s.rpe !== undefined) v.rpe = s.rpe;
+  if (s.seconds !== undefined) v.seconds = s.seconds;
+  if (s.meters !== undefined) v.meters = s.meters;
+  return v;
+}
 
 /** Weight added when the rep target was reached last time. */
 export const PROGRESSION_INCREMENT_KG = 2.5;
@@ -187,7 +196,7 @@ export function suggestNextSet(
   target?: Pick<ExerciseTarget, 'sets' | 'repsMin' | 'repsMax'>,
 ): SetSuggestion | null {
   const previous = [...todaySets].sort((a, b) => a.order - b.order).at(-1);
-  if (previous) return { reps: previous.reps, weightKg: previous.weightKg, rpe: previous.rpe };
+  if (previous) return setValues(previous);
 
   const last = [...(lastTimeSets ?? [])].sort((a, b) => a.order - b.order);
   const first = last[0];
@@ -196,7 +205,7 @@ export function suggestNextSet(
     const top = Math.max(...last.slice(0, target.sets).map((s) => s.weightKg));
     return { reps: target.repsMin, weightKg: top + PROGRESSION_INCREMENT_KG, increased: true };
   }
-  return { reps: first.reps, weightKg: first.weightKg, rpe: first.rpe };
+  return setValues(first);
 }
 
 /** Index of the routine day that comes after the last finished workout of that routine. */

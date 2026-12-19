@@ -74,7 +74,7 @@ export default function MuscleProgress() {
 
       <div>
         <SectionTitle>Series por músculo</SectionTitle>
-        <ul className="flex flex-col rounded-2xl bg-surface p-2">
+        <ul className="flex flex-col rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.07] p-2">
           {sorted.map((m) => (
             <li key={m}>
               <button

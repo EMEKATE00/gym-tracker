@@ -52,7 +52,7 @@ describe('repo', () => {
     expect(await migrated.exercises.where('name').equals('Elevación de gemelos').count()).toBe(1);
     expect(await migrated.exercises.where('name').equals('Sentadilla hack').count()).toBe(1);
     expect(await migrated.exercises.count()).toBe(
-      2 + SEED_ADDED_IN[2]!.length + SEED_ADDED_IN[3]!.length,
+      2 + SEED_ADDED_IN[2]!.length + SEED_ADDED_IN[3]!.length + SEED_ADDED_IN[5]!.length,
     );
     expect(await migrated.routines.count()).toBe(0);
     expect(await migrated.sets.count()).toBe(1);
@@ -149,6 +149,64 @@ describe('repo', () => {
     // Deleting an exercise removes it from routines too.
     await repo.deleteExercise(routine.days[1]!.exercises[0]!.exerciseId);
     expect((await db.routines.get(id))!.days[1]!.exercises).toHaveLength(5);
+  });
+
+  it('saves a generated routine, with notes and time/distance exercises', async () => {
+    const { generateRoutine } = await import('../lib/routineGenerator');
+    const { ALL_EQUIPMENT } = await import('../data/trainingMeta');
+    const draft = generateRoutine({
+      goals: ['hibrido'],
+      primary: 'hibrido',
+      days: 3,
+      minutes: 60,
+      level: 'intermedio',
+      equipment: ALL_EQUIPMENT,
+      focus: [],
+      avoid: [],
+    });
+    const id = await repo.createRoutineFromDraft(draft);
+    const routine = (await db.routines.get(id))!;
+    expect(routine.days).toHaveLength(3);
+    expect(routine.days.map((d) => d.exercises.length)).toEqual(
+      draft.days.map((d) => d.exercises.length),
+    );
+    const run = await db.exercises.where('name').equals('Series en carrera').first();
+    expect(run?.measure).toBe('distance');
+    expect(routine.days[1]!.exercises[0]).toMatchObject({ exerciseId: run!.id, repsMin: 400 });
+    expect(routine.days[0]!.exercises[0]!.note).toBe('RPE 8');
+
+    // A distance set keeps its metres and time, and adds no reps × kg volume.
+    const w = await repo.startWorkoutFromRoutine(id, 1, 1000);
+    await repo.addSet({
+      workoutId: w,
+      exerciseId: run!.id,
+      reps: 0,
+      weightKg: 0,
+      meters: 400,
+      seconds: 95,
+    });
+    const [set] = await db.sets.where('workoutId').equals(w).toArray();
+    expect(set).toMatchObject({ meters: 400, seconds: 95, reps: 0 });
+    await repo.updateSet(set!.id, { reps: 0, weightKg: 0, meters: 400 });
+    expect((await db.sets.get(set!.id))!.seconds).toBeUndefined();
+  });
+
+  it('stores recipe ratings and changes, and backs them up', async () => {
+    await repo.updateSettingEntry('recipeRatings', 'tacos-pavo', { stars: 5, note: 'Top' });
+    await repo.updateSettingEntry('recipeRatings', 'pizza-wrap', { stars: 2 });
+    await repo.updateSettingEntry('recipeRatings', 'pizza-wrap', null);
+    await repo.updateSettingEntry('recipeCustom', 'tacos-pavo', [['Pechuga de pavo (cruda)', 200]]);
+    expect(await repo.getSetting('recipeRatings')).toEqual({
+      'tacos-pavo': { stars: 5, note: 'Top' },
+    });
+
+    const parsed = validateBackup(JSON.parse(JSON.stringify(await repo.exportAll(1))));
+    expect(parsed.ok).toBe(true);
+    await db.settings.clear();
+    if (parsed.ok) await repo.importAll(parsed.data);
+    expect(await repo.getSetting('recipeCustom')).toEqual({
+      'tacos-pavo': [['Pechuga de pavo (cruda)', 200]],
+    });
   });
 
   it('round-trips export and import', async () => {

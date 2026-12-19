@@ -163,7 +163,7 @@ export default function AddFoodSheet({ day, meal, onClose }: Props) {
       {step.kind === 'create' && (
         <>
           {step.barcode && (
-            <p className="mb-3 rounded-xl bg-surface p-3 text-sm text-neutral-300">
+            <p className="mb-3 rounded-2xl bg-white/[0.05] p-3 text-sm text-neutral-300">
               Este código no está en Open Food Facts. Créalo con los datos de la etiqueta y la
               próxima vez lo encontrarás al escanearlo.
             </p>
@@ -209,7 +209,10 @@ export default function AddFoodSheet({ day, meal, onClose }: Props) {
           </div>
 
           {scanMessage && (
-            <p role="status" className="my-2 rounded-xl bg-surface p-3 text-sm text-neutral-300">
+            <p
+              role="status"
+              className="my-2 rounded-2xl bg-white/[0.05] p-3 text-sm text-neutral-300"
+            >
               {scanMessage}
             </p>
           )}

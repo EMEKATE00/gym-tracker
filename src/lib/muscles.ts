@@ -56,6 +56,7 @@ export function defaultMusclesForGroup(group: MuscleGroup): MuscleTargets {
     Piernas: ['cuadriceps'],
     Glúteos: ['gluteos'],
     Core: ['abdominales'],
+    Cardio: ['cuadriceps', 'gemelos'],
     Otros: [],
   };
   return { primaryMuscles: [...primary[group]], secondaryMuscles: [] };

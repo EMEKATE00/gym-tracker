@@ -11,10 +11,17 @@ export const MUSCLE_GROUPS = [
   'Piernas',
   'Glúteos',
   'Core',
+  'Cardio',
   'Otros',
 ] as const;
 
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
+
+/**
+ * What a set of the exercise records: repetitions (with optional weight), a
+ * time (plank, bike) or a distance with an optional time (run, row, farmer walk).
+ */
+export type Measure = 'reps' | 'time' | 'distance';
 
 export interface Exercise {
   id: number;
@@ -25,6 +32,8 @@ export interface Exercise {
   primaryMuscles: Muscle[];
   /** Helper muscles: a set counts ½ for each of them. */
   secondaryMuscles: Muscle[];
+  /** Default 'reps'. */
+  measure?: Measure;
   isCustom: boolean;
   createdAt: number;
 }
@@ -50,12 +59,17 @@ export interface Workout {
   targets?: ExerciseTarget[];
 }
 
-/** Planned sets and rep range for an exercise. */
+/**
+ * Planned sets and range for an exercise. For time exercises the range is in
+ * seconds, for distance exercises in metres.
+ */
 export interface ExerciseTarget {
   exerciseId: number;
   sets: number;
   repsMin: number;
   repsMax: number;
+  /** Intensity or format, e.g. "RPE 8", "AMRAP 12 min". */
+  note?: string;
 }
 
 export interface RoutineDay {
@@ -79,9 +93,14 @@ export interface WorkoutSet {
   exerciseId: number;
   /** Position inside the workout; also defines the order of exercises. */
   order: number;
+  /** 0 for time and distance exercises (so they add no reps × kg volume). */
   reps: number;
   weightKg: number;
   rpe?: number;
+  /** Time exercises; optional for distance ones (e.g. a 5 km run in 25 min). */
+  seconds?: number;
+  /** Distance exercises. */
+  meters?: number;
 }
 
 export interface BodyLog {

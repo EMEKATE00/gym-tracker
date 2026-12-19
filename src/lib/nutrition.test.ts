@@ -12,7 +12,9 @@ import {
 import { parseOffProduct } from './openFoodFacts';
 import { BASE_FOODS, FOOD_CATEGORIES } from '../data/foods';
 import {
+  applyCustomization,
   RECIPES,
+  recipesWithMacros,
   recipeCost,
   recipePer100,
   recipePerServing,
@@ -172,5 +174,29 @@ describe('parseOffProduct', () => {
     expect(parseOffProduct({ code: '1', product_name: 'X', nutriments: {} })).toBeNull();
     expect(parseOffProduct({ code: '1', nutriments: { 'energy-kcal_100g': 10 } })).toBeNull();
     expect(parseOffProduct(null)).toBeNull();
+  });
+});
+
+describe('your version of a recipe', () => {
+  it('applies valid changes and recalculates macros and cost', () => {
+    const r = RECIPES.find((x) => x.key === 'bol-pollo-arroz-brocoli')!;
+    const lessOil = r.ingredients.map(([n, g]): [string, number] =>
+      n === 'Aceite de oliva' ? [n, 2] : [n, g],
+    );
+    const custom = { [r.key]: lessOil };
+    const mine = applyCustomization(r, custom);
+    expect(mine).not.toBe(r);
+    const oil = BASE_FOODS.find((f) => f.name === 'Aceite de oliva')!.kcal;
+    expect(recipePerServing(mine).kcal).toBeCloseTo(recipePerServing(r).kcal - (8 * oil) / 100, 5);
+    const card = recipesWithMacros(custom).find((x) => x.key === r.key)!;
+    expect(card.customized).toBe(true);
+    expect(card.cost!).toBeLessThan(recipeCost(r)!);
+    expect(recipesWithMacros().find((x) => x.key === r.key)!.customized).toBe(false);
+  });
+  it('ignores empty or broken changes', () => {
+    const r = RECIPES[0]!;
+    expect(applyCustomization(r, { [r.key]: [] })).toBe(r);
+    expect(applyCustomization(r, { [r.key]: [['No existe', 10]] })).toBe(r);
+    expect(applyCustomization(r, undefined)).toBe(r);
   });
 });

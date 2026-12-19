@@ -1162,15 +1162,35 @@ export function recipePer100(r: Recipe): Macros {
   };
 }
 
-let withMacros: (Recipe & { perServing: Macros; cost: number | null })[] | undefined;
-/** Recipes with their per-serving macros and cost (computed once). */
-export function recipesWithMacros() {
-  withMacros ??= RECIPES.map((r) => ({
-    ...r,
-    perServing: recipePerServing(r),
-    cost: recipeCost(r),
-  }));
-  return withMacros;
+/** Your version of recipes: ingredients with other amounts, or some removed. */
+export type RecipeCustomizations = Record<string, Ingredient[]>;
+
+/** The recipe with your changes applied (ignored if they are empty or invalid). */
+export function applyCustomization(r: Recipe, custom?: RecipeCustomizations): Recipe {
+  const mine = custom?.[r.key];
+  if (!Array.isArray(mine) || mine.length === 0) return r;
+  const valid = mine.filter(
+    ([name, grams]) => findBaseFood(name) !== undefined && typeof grams === 'number' && grams > 0,
+  );
+  return valid.length > 0 ? { ...r, ingredients: valid } : r;
+}
+
+export type RecipeCard = Recipe & { perServing: Macros; cost: number | null; customized: boolean };
+
+let original: RecipeCard[] | undefined;
+/** Recipes with their per-serving macros and cost, with your changes applied. */
+export function recipesWithMacros(custom?: RecipeCustomizations): RecipeCard[] {
+  const card = (r: Recipe): RecipeCard => {
+    const mine = applyCustomization(r, custom);
+    return {
+      ...mine,
+      perServing: recipePerServing(mine),
+      cost: recipeCost(mine),
+      customized: mine !== r,
+    };
+  };
+  if (!custom || Object.keys(custom).length === 0) return (original ??= RECIPES.map(card));
+  return RECIPES.map(card);
 }
 
 /** Estimated cost of one serving in euros, or null if a price is missing. */

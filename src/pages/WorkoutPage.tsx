@@ -131,12 +131,13 @@ function LastWorkoutCard() {
 export default function WorkoutPage() {
   // undefined = loading, null = no active workout
   const active = useLiveQuery(() => repo.getActiveWorkout(), []);
+  const now = useNow(60_000);
   if (active === undefined) return null;
   if (active) return <ActiveWorkout workout={active} />;
 
   return (
     <>
-      <PageHeader title="Entreno" />
+      <PageHeader title="Entreno" subtitle={formatDate(now)} />
       <BackupReminder />
       <RoutineStart />
       <Button

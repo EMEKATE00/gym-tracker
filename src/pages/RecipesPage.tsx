@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Meal } from '../db/types';
-import { CHEAP_MAX_EUR, recipesWithMacros } from '../data/recipes';
+import { CHEAP_MAX_EUR, recipesWithMacros, type RecipeCard } from '../data/recipes';
+import { useRecipePrefs, type RecipeRatings } from '../hooks/useRecipePrefs';
+import { StarsDisplay } from '../components/diet/Stars';
 import { formatEur, formatInt, plural } from '../lib/format';
-import BackLink from '../components/BackLink';
 import { PageHeader, Segmented } from '../components/ui';
 import { ChevronRightIcon } from '../components/icons';
 
@@ -16,8 +17,13 @@ const MEAL_FILTERS: { value: MealFilter; label: string }[] = [
   { value: 'snacks', label: 'Snacks' },
 ];
 
-type Recipe = ReturnType<typeof recipesWithMacros>[number];
+type Recipe = RecipeCard;
 const TOGGLES = [
+  {
+    key: 'fav',
+    label: 'Favoritas',
+    test: (r: Recipe, ratings: RecipeRatings) => (ratings[r.key]?.stars ?? 0) >= 4,
+  },
   { key: 'barata', label: 'Baratas', test: (r: Recipe) => (r.cost ?? Infinity) <= CHEAP_MAX_EUR },
   { key: 'proteina', label: 'Proteicas', test: (r: Recipe) => r.perServing.protein >= 30 },
   { key: 'rapida', label: 'Rápidas', test: (r: Recipe) => r.minutes <= 15 },
@@ -30,7 +36,17 @@ const TOGGLES = [
 ] as const;
 type Toggle = (typeof TOGGLES)[number]['key'];
 
+type Sort = 'normal' | 'rating' | 'price' | 'protein';
+const SORTS: { value: Sort; label: string }[] = [
+  { value: 'normal', label: 'Todas' },
+  { value: 'rating', label: 'Valoradas' },
+  { value: 'price', label: 'Precio' },
+  { value: 'protein', label: 'Proteína' },
+];
+
 export default function RecipesPage() {
+  const { ratings, custom } = useRecipePrefs();
+  const [sort, setSort] = useState<Sort>('normal');
   const [meal, setMeal] = useState<MealFilter>('todas');
   const [on, setOn] = useState<Set<Toggle>>(new Set());
   const toggle = (k: Toggle) =>
@@ -41,21 +57,26 @@ export default function RecipesPage() {
       return next;
     });
 
-  const recipes = recipesWithMacros()
+  const stars = (r: Recipe) => ratings[r.key]?.stars ?? 0;
+  const recipes = recipesWithMacros(custom)
     .filter(
       (r) =>
         // "Snacks" also includes afternoon snacks.
         (meal === 'todas' ||
           r.meals.includes(meal) ||
           (meal === 'snacks' && r.meals.includes('merienda'))) &&
-        TOGGLES.every((t) => !on.has(t.key) || t.test(r)),
+        TOGGLES.every((t) => !on.has(t.key) || t.test(r, ratings)),
     )
-    // Cheapest first when looking for cheap recipes.
-    .sort((a, b) => (on.has('barata') ? (a.cost ?? 0) - (b.cost ?? 0) : 0));
+    .sort((a, b) => {
+      if (sort === 'rating') return stars(b) - stars(a);
+      if (sort === 'protein') return b.perServing.protein - a.perServing.protein;
+      // Cheapest first when sorting by price or looking for cheap recipes.
+      if (sort === 'price' || on.has('barata')) return (a.cost ?? 0) - (b.cost ?? 0);
+      return 0;
+    });
 
   return (
     <>
-      <BackLink to="/dieta" label="Dieta" />
       <PageHeader title="Recetas fit" />
       <div className="mb-3">
         <Segmented value={meal} onChange={setMeal} options={MEAL_FILTERS} />
@@ -77,18 +98,40 @@ export default function RecipesPage() {
           </button>
         ))}
       </div>
-      <p className="mb-3 text-sm text-neutral-400" aria-live="polite">
-        {plural(recipes.length, 'receta')}
-      </p>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-sm text-neutral-400" aria-live="polite">
+          {plural(recipes.length, 'receta')}
+        </p>
+        <label className="flex items-center gap-2 text-sm text-neutral-400">
+          Ordenar
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as Sort)}
+            className="min-h-11 rounded-xl border border-white/10 bg-white/[0.04] px-2 text-neutral-100"
+          >
+            {SORTS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label === 'Todas' ? 'Por defecto' : s.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       <ul className="flex flex-col gap-2">
         {recipes.map((r) => (
           <li key={r.key}>
             <Link
               to={`/dieta/recetas/${r.key}`}
-              className="flex min-h-16 items-center gap-3 rounded-2xl bg-surface px-4 py-3 active:bg-surface-2"
+              className="flex min-h-16 items-center gap-3 rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.07] px-4 py-3 active:bg-surface-2"
             >
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{r.name}</span>
+                {(stars(r) > 0 || r.customized) && (
+                  <span className="mt-0.5 flex items-center gap-2 text-xs text-neutral-400">
+                    {stars(r) > 0 && <StarsDisplay stars={stars(r)} />}
+                    {r.customized && <span>Tu versión</span>}
+                  </span>
+                )}
                 <span className="block text-sm text-neutral-400 tabular-nums">
                   {formatInt(r.perServing.kcal)} kcal · {formatInt(r.perServing.protein)} g proteína
                   · {r.minutes} min

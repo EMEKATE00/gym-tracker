@@ -11,12 +11,14 @@
 
 :root {
   color-scheme: dark;
-  --nav-height: 4rem;
+  --nav-height: 4.25rem;
 }
 
 html,
 body {
   background: #0a0a0a;
+  background-image: radial-gradient(120% 50% at 50% -10%, #262626 0%, #0a0a0a 60%);
+  background-attachment: fixed;
   color: #f5f5f5;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
@@ -50,5 +52,5 @@ button {
 }
 
 .pb-nav {
-  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 1.5rem);
+  padding-bottom: calc(var(--nav-height) + max(env(safe-area-inset-bottom), 0.75rem) + 1.5rem);
 }

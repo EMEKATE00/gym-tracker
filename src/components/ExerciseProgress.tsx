@@ -138,7 +138,7 @@ export default function ExerciseProgress() {
 
       <div>
         <SectionTitle>Sesiones</SectionTitle>
-        <ul className="divide-y divide-neutral-800 rounded-2xl bg-surface">
+        <ul className="divide-y divide-white/[0.06] rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.07]">
           {[...shown].reverse().map((p) => (
             <li key={p.workoutId}>
               <Link
