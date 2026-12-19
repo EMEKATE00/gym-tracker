@@ -10,6 +10,8 @@ import {
   volumePerWeek,
   weekStreak,
   workoutsPerWeek,
+  isoWeek,
+  weightTrend,
 } from './stats';
 import type { Workout, WorkoutSet } from '../db/types';
 
@@ -113,5 +115,33 @@ describe('trainingCalendar', () => {
   });
   it('shades by sets', () => {
     expect([0, 1, 8, 9, 16, 24, 25].map(calendarLevel)).toEqual([0, 1, 1, 2, 2, 3, 4]);
+  });
+});
+
+describe('isoWeek', () => {
+  it('numbers weeks from the one with the first Thursday', () => {
+    expect(isoWeek(new Date(2026, 11, 19).getTime())).toBe(51);
+    expect(isoWeek(new Date(2026, 0, 1).getTime())).toBe(1); // Thursday
+    expect(isoWeek(new Date(2027, 0, 1).getTime())).toBe(53); // Friday of 2026-W53
+    expect(isoWeek(new Date(2024, 11, 30).getTime())).toBe(1); // Monday of 2025-W01
+  });
+});
+
+describe('weightTrend', () => {
+  const D = 86_400_000;
+  it('returns the latest weight and the change over the period', () => {
+    const t = weightTrend([
+      { date: 40 * D, bodyWeightKg: 79 },
+      { date: 0, bodyWeightKg: 81 },
+      { date: 5 * D, bodyWeightKg: 80.6 },
+      { date: 20 * D, bodyWeightKg: 80 },
+    ]);
+    expect(t?.latest).toEqual({ date: 40 * D, kg: 79 });
+    expect(t?.delta).toBe(-1.6); // vs day 5, the last log ≥ 30 days before
+    expect(t?.points.map((p) => p.kg)).toEqual([80, 79]);
+  });
+  it('has no change without an old enough log, and nothing without logs', () => {
+    expect(weightTrend([{ date: 0, bodyWeightKg: 80 }])?.delta).toBeNull();
+    expect(weightTrend([])).toBeNull();
   });
 });

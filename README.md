@@ -31,6 +31,9 @@ _Coming soon._
   did that exercise.
 - **Crash-proof**: the workout in progress is saved to IndexedDB on every change, so closing the app
   loses nothing.
+- **Home dashboard**: today at a glance: the week (trained days, goal, sets, streak), the
+  routine day that is next, today's calories and macros with the current meal and a recipe idea,
+  the weekly body map with the most trained muscles, the last workout and body-weight trend.
 - **Two spaces**: _Training_ and _Diet_ each have their own bottom navigation; a switch at the
   top moves between them and remembers where you were.
 - **Routine builder**: a short questionnaire (multiple choice) generates a routine for your goals —

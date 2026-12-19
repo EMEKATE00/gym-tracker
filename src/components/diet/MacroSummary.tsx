@@ -3,7 +3,7 @@ import type { Macros } from '../../db/types';
 import { formatInt } from '../../lib/format';
 import { Card } from '../ui';
 
-function Bar({ value, target }: { value: number; target: number }) {
+export function MacroBar({ value, target }: { value: number; target: number }) {
   const pct = target > 0 ? Math.min(100, (value / target) * 100) : 0;
   return (
     <div className="h-1 overflow-hidden bg-line-strong">
@@ -15,11 +15,19 @@ function Bar({ value, target }: { value: number; target: number }) {
 const TICKS = 60;
 
 /** Calories dial: one tick per 1/60 of the target, lit as you eat; the centre shows what is left. */
-function Ring({ value, target }: { value: number; target: number }) {
+export function KcalDial({
+  value,
+  target,
+  small = false,
+}: {
+  value: number;
+  target: number;
+  small?: boolean;
+}) {
   const lit = target > 0 ? Math.round(Math.min(1, value / target) * TICKS) : 0;
   const left = target - value;
   return (
-    <div className="relative size-40 shrink-0">
+    <div className={`relative shrink-0 ${small ? 'size-32' : 'size-40'}`}>
       <svg viewBox="0 0 120 120" className="size-full" aria-hidden="true">
         {Array.from({ length: TICKS }, (_, i) => {
           const major = i % 5 === 0;
@@ -38,9 +46,11 @@ function Ring({ value, target }: { value: number; target: number }) {
         })}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="font-display text-[2.6rem]">{formatInt(Math.abs(left))}</span>
-        <span className="label mt-1 text-neutral-500">
-          {left >= 0 ? 'kcal restantes' : 'kcal de más'}
+        <span className={`font-display ${small ? 'text-[2rem]' : 'text-[2.6rem]'}`}>
+          {formatInt(Math.abs(left))}
+        </span>
+        <span className={`label mt-1 text-neutral-500 ${small ? 'text-[0.6rem]' : ''}`}>
+          {left >= 0 ? (small ? 'restantes' : 'kcal restantes') : 'kcal de más'}
         </span>
       </div>
     </div>
@@ -84,7 +94,7 @@ export default function MacroSummary({ eaten, target }: { eaten: Macros; target:
         className="flex items-center gap-5"
         aria-label="Calorías del día. Editar objetivos"
       >
-        <Ring value={eaten.kcal} target={target.kcal} />
+        <KcalDial value={eaten.kcal} target={target.kcal} />
         <dl className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="border-b border-line pb-3">
             <dt className="label text-neutral-500">Comido</dt>
@@ -112,7 +122,7 @@ export default function MacroSummary({ eaten, target }: { eaten: Macros; target:
                 / {formatInt(target[key])} g
               </span>
             </p>
-            <Bar value={eaten[key]} target={target[key]} />
+            <MacroBar value={eaten[key]} target={target[key]} />
           </div>
         ))}
       </div>

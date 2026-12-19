@@ -201,3 +201,42 @@ export function calendarLevel(setsInDay: number): number {
 }
 
 export { DAY_MS };
+
+/** ISO-8601 week number (weeks start on Monday; week 1 holds the first Thursday). */
+export function isoWeek(ts: number): number {
+  const d = new Date(ts);
+  d.setHours(0, 0, 0, 0);
+  // Thursday of this week decides the year.
+  d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+  const firstThursday = new Date(d.getFullYear(), 0, 4);
+  firstThursday.setDate(firstThursday.getDate() + 3 - ((firstThursday.getDay() + 6) % 7));
+  return 1 + Math.round((d.getTime() - firstThursday.getTime()) / (7 * DAY_MS));
+}
+
+export interface WeightTrend {
+  latest: { date: number; kg: number };
+  /** Change against the last log at least `days` days older than the latest; null if none. */
+  delta: number | null;
+  /** Logs of the last `days` days (oldest first), for a sparkline. */
+  points: { date: number; kg: number }[];
+}
+
+/** Latest body weight and its change over the last `days` days. */
+export function weightTrend(
+  logs: readonly { date: number; bodyWeightKg: number }[],
+  days = 30,
+): WeightTrend | null {
+  if (logs.length === 0) return null;
+  const sorted = [...logs].sort((a, b) => a.date - b.date);
+  const last = sorted.at(-1)!;
+  const since = last.date - days * DAY_MS;
+  const before = sorted.filter((l) => l.date <= since).at(-1);
+  const points = sorted
+    .filter((l) => l.date >= since)
+    .map((l) => ({ date: l.date, kg: l.bodyWeightKg }));
+  return {
+    latest: { date: last.date, kg: last.bodyWeightKg },
+    delta: before ? Math.round((last.bodyWeightKg - before.bodyWeightKg) * 10) / 10 : null,
+    points,
+  };
+}

@@ -16,6 +16,8 @@ interface Props {
   /** Controlled selection (optional). */
   selected?: Muscle | null;
   onSelect?: (m: Muscle | null) => void;
+  /** Figures only: no selection text, captions or legend (for the home dashboard). */
+  compact?: boolean;
 }
 
 function Figure({
@@ -110,7 +112,13 @@ export function HeatLegend({ weeks = 1 }: { weeks?: number }) {
 }
 
 /** Front and back body figures coloured by effective sets per muscle. */
-export default function BodyMap({ counts, weeks = 1, selected: controlled, onSelect }: Props) {
+export default function BodyMap({
+  counts,
+  weeks = 1,
+  selected: controlled,
+  onSelect,
+  compact = false,
+}: Props) {
   const [own, setOwn] = useState<Muscle | null>(null);
   const selected = controlled !== undefined ? controlled : own;
   const toggle = (m: Muscle) => {
@@ -141,17 +149,19 @@ export default function BodyMap({ counts, weeks = 1, selected: controlled, onSel
           onSelect={toggle}
         />
       </div>
-      <p className="label my-3 min-h-6 text-center" aria-live="polite">
-        {selected ? (
-          <>
-            <span className="text-white">{MUSCLE_LABELS[selected]}</span>
-            <span className="text-neutral-400"> · {formatNumber(counts[selected])} series</span>
-          </>
-        ) : (
-          <span className="text-neutral-500">Toca un músculo para ver sus series</span>
-        )}
-      </p>
-      <HeatLegend weeks={weeks} />
+      {!compact && (
+        <p className="label my-3 min-h-6 text-center" aria-live="polite">
+          {selected ? (
+            <>
+              <span className="text-white">{MUSCLE_LABELS[selected]}</span>
+              <span className="text-neutral-400"> · {formatNumber(counts[selected])} series</span>
+            </>
+          ) : (
+            <span className="text-neutral-500">Toca un músculo para ver sus series</span>
+          )}
+        </p>
+      )}
+      {!compact && <HeatLegend weeks={weeks} />}
     </div>
   );
 }

@@ -23,7 +23,7 @@ function RoutineCard({
   const next = routine.days[nextIndex];
   const start = (i: number) => void repo.startWorkoutFromRoutine(routine.id, i);
   const totalSets = next?.exercises.reduce((n, e) => n + e.sets, 0) ?? 0;
-  const shown = next?.exercises.slice(0, 5) ?? [];
+  const shown = next?.exercises.slice(0, 4) ?? [];
   const more = (next?.exercises.length ?? 0) - shown.length;
 
   return (
@@ -128,8 +128,8 @@ export default function RoutineStart() {
   if (!data) return null;
 
   return (
-    <section className="mb-4">
-      <SectionTitle>Rutinas</SectionTitle>
+    <section className="mb-3">
+      <SectionTitle>{data.items.length ? 'Hoy toca' : 'Rutinas'}</SectionTitle>
       <div className="flex flex-col gap-2">
         {data.items.map(({ routine, nextIndex }) => (
           <RoutineCard

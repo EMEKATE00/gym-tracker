@@ -1,29 +1,19 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../db/db';
 import { repo } from '../db/repo';
 import type { Workout } from '../db/types';
-import { workoutExercises, workoutSummary } from '../lib/calculations';
-import {
-  formatDate,
-  formatDuration,
-  formatLongDate,
-  formatWeekday,
-  formatTime,
-  formatVolume,
-} from '../lib/format';
+import { formatDuration, formatLongDate, formatTime, formatWeekday } from '../lib/format';
+import { isoWeek } from '../lib/stats';
 import { useNow } from '../hooks/useNow';
-import BackupReminder from '../components/BackupReminder';
-import BodyMap from '../components/BodyMap';
-import RoutineStart from '../components/RoutineStart';
-import { useMuscleCounts } from '../hooks/useMuscleCounts';
 import { restTimer, useRestTimer } from '../hooks/useRestTimer';
-import { PlusIcon, TimerIcon } from '../components/icons';
+import BackupReminder from '../components/BackupReminder';
 import ConfirmDialog from '../components/ConfirmDialog';
+import { BottomWidgets, TrainingWidgets } from '../components/HomeDashboard';
 import NotesField from '../components/NotesField';
+import RoutineStart from '../components/RoutineStart';
 import WorkoutEditor from '../components/WorkoutEditor';
-import { Button, Card, PageHeader, SectionTitle } from '../components/ui';
+import { PlusIcon, TimerIcon } from '../components/icons';
+import { Button, PageHeader } from '../components/ui';
 
 function ActiveWorkout({ workout }: { workout: Workout }) {
   const now = useNow();
@@ -105,74 +95,6 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
   );
 }
 
-function WeekBodyMap() {
-  const counts = useMuscleCounts(7);
-  if (!counts) return null;
-  return (
-    <section className="mb-6">
-      <SectionTitle>Esta semana</SectionTitle>
-      <Card>
-        <BodyMap counts={counts} />
-        <Link
-          to="/progreso"
-          className="label mt-2 flex min-h-11 items-center justify-center border-t border-line text-neutral-400 active:text-white"
-        >
-          Ver detalle
-        </Link>
-      </Card>
-    </section>
-  );
-}
-
-function LastWorkoutCard() {
-  const data = useLiveQuery(async () => {
-    const all = await db.workouts.orderBy('date').reverse().toArray();
-    const last = all.find((w) => w.finishedAt !== undefined);
-    if (!last) return null;
-    const sets = await db.sets.where('workoutId').equals(last.id).toArray();
-    const names = await Promise.all(
-      workoutExercises(last, sets).map(async (id) => (await db.exercises.get(id))?.name),
-    );
-    return {
-      workout: last,
-      summary: workoutSummary(sets),
-      names: names.filter((n): n is string => n !== undefined),
-    };
-  }, []);
-  if (!data) return null;
-  const { workout, summary, names } = data;
-  return (
-    <section className="mb-6">
-      <SectionTitle>Último entreno</SectionTitle>
-      <Card className="p-0">
-        <Link to={`/historial/${workout.id}`} className="block p-4 active:bg-surface-2">
-          <p className="font-cond text-xl font-bold">{formatDate(workout.date)}</p>
-          <p className="mt-1 line-clamp-2 text-sm text-neutral-400">{names.join(' · ')}</p>
-          <dl className="mt-3 grid grid-cols-3 border-t border-line pt-3">
-            {[
-              ['Ejercicios', summary.exerciseCount],
-              ['Series', summary.setCount],
-              ['Volumen', formatVolume(summary.volume)],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <dt className="label text-neutral-500">{k}</dt>
-                <dd className="font-cond text-xl font-bold">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </Link>
-        <button
-          type="button"
-          className="label flex min-h-12 w-full items-center justify-center border-t border-line text-neutral-300 active:bg-surface-2"
-          onClick={() => void repo.repeatWorkout(workout.id)}
-        >
-          Repetir este entreno
-        </button>
-      </Card>
-    </section>
-  );
-}
-
 export default function WorkoutPage() {
   // undefined = loading, null = no active workout
   const active = useLiveQuery(() => repo.getActiveWorkout(), []);
@@ -182,18 +104,21 @@ export default function WorkoutPage() {
 
   return (
     <>
-      <PageHeader title={formatWeekday(now)} subtitle={formatLongDate(now)} />
+      <PageHeader
+        title={formatWeekday(now)}
+        subtitle={`${formatLongDate(now)} · semana ${isoWeek(now)}`}
+      />
       <BackupReminder />
+      <TrainingWidgets now={now} />
       <RoutineStart />
       <Button
         variant="secondary"
-        className="mb-8 min-h-14 w-full"
+        className="mb-8 min-h-12 w-full"
         onClick={() => void repo.startWorkout()}
       >
         <PlusIcon className="size-5" /> Empezar entreno libre
       </Button>
-      <LastWorkoutCard />
-      <WeekBodyMap />
+      <BottomWidgets now={now} />
     </>
   );
 }
