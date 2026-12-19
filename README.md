@@ -26,6 +26,15 @@ _Coming soon._
   did that exercise.
 - **Crash-proof**: the workout in progress is saved to IndexedDB on every change, so closing the app
   loses nothing.
+- **Two spaces**: _Training_ and _Diet_ each have their own bottom navigation; a switch at the
+  top moves between them and remembers where you were.
+- **Routine builder**: a short questionnaire (multiple choice) generates a routine for your goals —
+  strength, powerlifting, hypertrophy, power, running, hybrid and CrossFit, which can be combined
+  (e.g. powerlifting + strength, hypertrophy + running) with a primary goal — plus days per week,
+  session length, level, available equipment, muscles to prioritise and joints to protect. Sessions
+  are sized to fit the chosen time, and the result is a normal routine you can edit.
+- **Time and distance exercises** (planks, intervals, runs, rowing…) are logged in seconds or
+  metres instead of reps × kg.
 - **Routines**: four built-in templates for a machine gym (Full Body, Upper/Lower, Push/Pull/Legs,
   5-day split) that you copy and edit, or build your own. Each exercise has target sets and a rep
   range, the app suggests the next day, and uses double progression: when you hit the top of the
@@ -53,9 +62,13 @@ _Coming soon._
     supermarket prices), for 1 or 2 people, with macros computed from their ingredients. The app
     suggests the ones that
     fit what is left of the day.
+  - Rate recipes (1–5 stars plus a note), filter favourites and sort by rating, price or protein.
+    You can also save **your own version** of a recipe with different ingredients or amounts.
+  - A foods page to browse the built-in database and edit or delete your own foods and saved
+    products.
   - Recent foods remember the last amount you logged, and you can copy the previous day.
 - **Custom exercises**: add, edit and delete (with a warning if they have recorded sets). Ships with
-  ~50 common free-weight, machine and cable exercises.
+  ~80 common free-weight, machine, cable, conditioning and cardio, machine and cable exercises.
 - **Backups**: export/import all data as JSON (validated, with confirmation before overwriting) and
   export sets as CSV. Reminder if the last export is older than 14 days.
 - **Persistent storage** requested via `navigator.storage.persist()`; its status is shown in Settings.
@@ -155,7 +168,8 @@ The Dexie schema is versioned (`src/db/db.ts`) so future versions can migrate ex
 
 Planned:
 
-- [ ] Edit and delete your own foods; weekly nutrition charts
+- [ ] Weekly nutrition charts
+- [ ] Progress charts adapted to time and distance exercises
 - [ ] Rest timer between sets
 - [ ] Notifications
 - [ ] Optional cloud sync
