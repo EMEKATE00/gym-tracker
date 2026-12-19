@@ -132,7 +132,9 @@ const HINGE = ['Peso muerto rumano', 'Curl femoral sentado', 'Hip thrust'];
 const LATERAL = ['Elevaciones laterales en polea', 'Elevaciones laterales'];
 const CURL = ['Curl bíceps en polea', 'Curl martillo', 'Curl bíceps con barra'];
 const TRICEPS = ['Extensión de tríceps en polea', 'Press francés', 'Fondos'];
-const ABS = ['Crunch en polea', 'Rueda abdominal', 'Plancha'];
+/** Timed: seconds, not reps. */
+const PLANK: Alt = ['Plancha', 3, [30, 45]];
+const ABS = ['Crunch en polea', 'Rueda abdominal', PLANK];
 const HAM = ['Curl femoral sentado', 'Curl femoral', 'Curl nórdico'];
 
 /** Easy pace in min/km by level, for distance targets. */
@@ -315,7 +317,7 @@ const DAYS: Record<string, DayDef> = {
         focus: 'gluteos',
       }),
       S(['Elevación de gemelos sentado', 'Elevación de gemelos'], 3, [12, 15], 'iso'),
-      S(['Elevaciones de piernas colgado', 'Rueda abdominal', 'Plancha'], 3, [10, 15], 'iso', {
+      S(['Elevaciones de piernas colgado', 'Rueda abdominal', PLANK], 3, [10, 15], 'iso', {
         focus: 'core',
       }),
     ],
@@ -384,7 +386,7 @@ const DAYS: Record<string, DayDef> = {
       S(['Zancadas búlgaras', 'Zancadas', 'Prensa de piernas'], 3, [8, 10], 'comp', {
         focus: 'piernas',
       }),
-      S(['Rueda abdominal', 'Plancha', 'Crunch en polea'], 3, [8, 12], 'iso', { focus: 'core' }),
+      S(['Rueda abdominal', PLANK, 'Crunch en polea'], 3, [8, 12], 'iso', { focus: 'core' }),
     ],
   },
   strB: {
@@ -423,7 +425,7 @@ const DAYS: Record<string, DayDef> = {
       }),
       S(['Remo con mancuerna', 'Remo en polea baja'], 3, [6, 10], 'comp', { focus: 'espalda' }),
       S(['Curl nórdico', 'Curl femoral sentado'], 3, [4, 8], 'comp', { focus: 'piernas' }),
-      S(['Pallof press', 'Plancha'], 3, [10, 12], 'iso', { focus: 'core' }),
+      S(['Pallof press', PLANK], 3, [10, 12], 'iso', { focus: 'core' }),
     ],
   },
   strD: {
@@ -454,7 +456,7 @@ const DAYS: Record<string, DayDef> = {
       S(['Remo con barra', 'Remo con mancuerna', 'Remo en máquina'], 3, [6, 8], 'comp', {
         focus: 'espalda',
       }),
-      S(['Rueda abdominal', 'Plancha'], 3, [8, 12], 'iso', { focus: 'core' }),
+      S(['Rueda abdominal', PLANK], 3, [8, 12], 'iso', { focus: 'core' }),
     ],
   },
   plBP: {
@@ -486,7 +488,7 @@ const DAYS: Record<string, DayDef> = {
       }),
       S(['Jalón al pecho', 'Remo con mancuerna'], 3, [8, 12], 'comp', { focus: 'espalda' }),
       S(['Hiperextensiones', 'Hip thrust'], 3, [10, 12], 'iso', { focus: 'gluteos' }),
-      S(['Rueda abdominal', 'Pallof press', 'Plancha'], 3, [8, 12], 'iso', { focus: 'core' }),
+      S(['Rueda abdominal', 'Pallof press', PLANK], 3, [8, 12], 'iso', { focus: 'core' }),
     ],
   },
   plBP2: {
@@ -514,7 +516,7 @@ const DAYS: Record<string, DayDef> = {
         focus: 'pecho',
       }),
       S(['Remo con barra', 'Remo con mancuerna'], 3, [6, 8], 'comp', { focus: 'espalda' }),
-      S(['Rueda abdominal', 'Plancha'], 3, [8, 12], 'iso', { focus: 'core' }),
+      S(['Rueda abdominal', PLANK], 3, [8, 12], 'iso', { focus: 'core' }),
     ],
   },
   plDB: {
@@ -574,7 +576,7 @@ const DAYS: Record<string, DayDef> = {
       S(BENCH, 4, [3, 5], 'main', { note: 'Subida explosiva', focus: 'pecho' }),
       S(['Dominadas', ['Jalón al pecho', 4, [6, 8]]], 4, [4, 6], 'comp', { focus: 'espalda' }),
       S(['Remo con mancuerna', 'Remo en polea baja'], 3, [8, 8], 'comp', { focus: 'espalda' }),
-      S(['Pallof press', 'Plancha'], 3, [10, 10], 'iso', { focus: 'core' }),
+      S(['Pallof press', PLANK], 3, [10, 10], 'iso', { focus: 'core' }),
     ],
   },
   pwFull: {
@@ -614,7 +616,7 @@ const DAYS: Record<string, DayDef> = {
       }),
       S(['Curl nórdico', 'Curl femoral sentado'], 3, [4, 6], 'comp', { focus: 'piernas' }),
       S(['Elevación de gemelos', 'Saltos a la comba'], 3, [12, 15], 'iso'),
-      S(['Pallof press', 'Plancha'], 3, [10, 12], 'iso', { focus: 'core' }),
+      S(['Pallof press', PLANK], 3, [10, 12], 'iso', { focus: 'core' }),
     ],
   },
 
@@ -794,7 +796,7 @@ const FOCUS_EXTRA: Record<Focus, Slot[]> = {
       focus: 'gluteos',
     }),
   ],
-  core: [S(['Rueda abdominal', 'Pallof press', 'Plancha'], 3, [10, 12], 'iso', { focus: 'core' })],
+  core: [S(['Rueda abdominal', 'Pallof press', PLANK], 3, [10, 12], 'iso', { focus: 'core' })],
 };
 
 const APPROACH: Record<TrainingGoal, string> = {

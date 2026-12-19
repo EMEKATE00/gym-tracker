@@ -17,68 +17,10 @@ export function totalVolume(sets: readonly SetLike[]): number {
   return sets.reduce((sum, s) => sum + setVolume(s), 0);
 }
 
-export interface SessionStats {
-  maxWeight: number;
-  best1RM: number;
-  volume: number;
-}
-
-export function sessionStats(sets: readonly SetLike[]): SessionStats {
-  return {
-    maxWeight: sets.reduce((max, s) => Math.max(max, s.weightKg), 0),
-    best1RM: sets.reduce((max, s) => Math.max(max, epley1RM(s.weightKg, s.reps)), 0),
-    volume: totalVolume(sets),
-  };
-}
-
-export interface ProgressPoint extends SessionStats {
-  workoutId: number;
-  date: number;
-}
-
-/** One point per workout in which the exercise was performed, oldest first. */
-export function exerciseProgress(
-  exerciseId: number,
-  workouts: readonly Workout[],
-  sets: readonly WorkoutSet[],
-): ProgressPoint[] {
-  const byWorkout = new Map<number, WorkoutSet[]>();
-  for (const s of sets) {
-    if (s.exerciseId !== exerciseId) continue;
-    const list = byWorkout.get(s.workoutId) ?? [];
-    list.push(s);
-    byWorkout.set(s.workoutId, list);
-  }
-  return workouts
-    .filter((w) => byWorkout.has(w.id))
-    .map((w) => ({ workoutId: w.id, date: w.date, ...sessionStats(byWorkout.get(w.id)!) }))
-    .sort((a, b) => a.date - b.date);
-}
-
 export interface PersonalRecord {
   value: number;
   date: number;
   workoutId: number;
-}
-
-export interface PersonalRecords {
-  maxWeight: PersonalRecord | null;
-  best1RM: PersonalRecord | null;
-  maxVolume: PersonalRecord | null;
-}
-
-/** Best value of each metric; on ties the earliest session keeps the record. */
-export function personalRecords(points: readonly ProgressPoint[]): PersonalRecords {
-  const best = (key: keyof SessionStats): PersonalRecord | null => {
-    let rec: PersonalRecord | null = null;
-    for (const p of points) {
-      if (p[key] > 0 && (rec === null || p[key] > rec.value)) {
-        rec = { value: p[key], date: p.date, workoutId: p.workoutId };
-      }
-    }
-    return rec;
-  };
-  return { maxWeight: best('maxWeight'), best1RM: best('best1RM'), maxVolume: best('volume') };
 }
 
 export interface LastSession {

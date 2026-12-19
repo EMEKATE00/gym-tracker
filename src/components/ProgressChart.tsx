@@ -21,18 +21,16 @@ const GRID = '#2a2a2a';
 interface TooltipProps {
   active?: boolean;
   payload?: readonly { payload?: unknown }[];
-  unit: string;
+  format: (n: number) => string;
 }
 
-function ChartTooltip({ active, payload, unit }: TooltipProps) {
+function ChartTooltip({ active, payload, format }: TooltipProps) {
   const point = payload?.[0]?.payload as ChartPoint | undefined;
   if (!active || !point) return null;
   return (
     <div className="rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm shadow-lg">
       <p className="text-neutral-400">{formatDate(point.date)}</p>
-      <p className="font-semibold text-white tabular-nums">
-        {formatNumber(point.value)} {unit}
-      </p>
+      <p className="font-semibold text-white tabular-nums">{format(point.value)}</p>
     </div>
   );
 }
@@ -42,11 +40,22 @@ export default function ProgressChart({
   data,
   unit,
   label,
+  format,
+  tickFormat,
+  reversed = false,
 }: {
   data: ChartPoint[];
-  unit: string;
+  /** Used by the default formatters: "82,5 kg". */
+  unit?: string;
   label: string;
+  /** Tooltip value; defaults to number + unit. */
+  format?: (n: number) => string;
+  /** Y-axis ticks; defaults to the plain number. */
+  tickFormat?: (n: number) => string;
+  /** Lower values drawn higher (e.g. pace, where lower is better). */
+  reversed?: boolean;
 }) {
+  const fmt = format ?? ((n: number) => `${formatNumber(n)}${unit ? ` ${unit}` : ''}`);
   return (
     <figure aria-label={label} className="h-60 w-full">
       <ResponsiveContainer width="100%" height="100%">
@@ -69,17 +78,18 @@ export default function ProgressChart({
             tick={{ fontSize: 12 }}
             tickLine={false}
             axisLine={false}
-            width={44}
+            width={48}
+            reversed={reversed}
             domain={[
               (min: number) => Math.floor(min * 0.95),
               (max: number) => Math.ceil(max * 1.05),
             ]}
             allowDecimals={false}
-            tickFormatter={(v: number) => formatNumber(v)}
+            tickFormatter={(v: number) => (tickFormat ?? formatNumber)(v)}
           />
           <Tooltip
             content={({ active, payload }) => (
-              <ChartTooltip active={active} payload={payload} unit={unit} />
+              <ChartTooltip active={active} payload={payload} format={fmt} />
             )}
             cursor={{ stroke: AXIS, strokeDasharray: '3 3' }}
           />

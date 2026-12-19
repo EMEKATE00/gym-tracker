@@ -50,6 +50,8 @@ _Coming soon._
 - **Weekly sets per muscle** over the last 12 weeks, against the usual 10–20 sets range.
 - **Progress per exercise** (filterable by 3 months / 6 months / 1 year / all): chart over time for max weight, estimated 1RM (Epley:
   `weight × (1 + reps / 30)`) and session volume (Σ reps × kg), plus personal records.
+  Bodyweight exercises track reps; timed ones the longest set and total time; distance ones
+  total and longest distance plus best pace (min/km).
 - **Body weight** log with a chart.
 - **Nutrition**:
   - A food diary by meal, with calories and macros against daily targets.
@@ -169,7 +171,6 @@ The Dexie schema is versioned (`src/db/db.ts`) so future versions can migrate ex
 Planned:
 
 - [ ] Weekly nutrition charts
-- [ ] Progress charts adapted to time and distance exercises
 - [ ] Rest timer between sets
 - [ ] Notifications
 - [ ] Optional cloud sync

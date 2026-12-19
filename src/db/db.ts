@@ -62,6 +62,39 @@ export class GymDB extends Dexie {
       .stores({})
       .upgrade((tx) => addSeedExercises(tx.table('exercises'), 5));
 
+    // v6: the plank is timed. Switch it to seconds unless it was already logged with reps, and
+    // turn routine targets written as reps (≤ 20) into a 30–45 s hold.
+    this.version(6)
+      .stores({})
+      .upgrade(async (tx) => {
+        const plank = await tx
+          .table<Exercise, number>('exercises')
+          .where('name')
+          .equals('Plancha')
+          .first();
+        if (!plank || plank.measure) return;
+        const sets = await tx
+          .table<WorkoutSet, number>('sets')
+          .where('exerciseId')
+          .equals(plank.id)
+          .toArray();
+        if (sets.some((s) => s.reps > 0)) return;
+        await tx.table('exercises').update(plank.id, { measure: 'time' });
+        await tx
+          .table<Routine, number>('routines')
+          .toCollection()
+          .modify((r) => {
+            for (const d of r.days) {
+              for (const t of d.exercises) {
+                if (t.exerciseId === plank.id && t.repsMax <= 20) {
+                  t.repsMin = 30;
+                  t.repsMax = 45;
+                }
+              }
+            }
+          });
+      });
+
     this.on('populate', (tx) => {
       void tx.table('exercises').bulkAdd(seedExercises());
     });

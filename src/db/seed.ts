@@ -273,7 +273,13 @@ export const SEED: SeedExercise[] = [
     secondary: ['lumbares'],
   },
   { name: 'Hip thrust', group: 'Glúteos', primary: ['gluteos'], secondary: ['isquiotibiales'] },
-  { name: 'Plancha', group: 'Core', primary: ['abdominales'], secondary: ['oblicuos'] },
+  {
+    name: 'Plancha',
+    group: 'Core',
+    primary: ['abdominales'],
+    secondary: ['oblicuos'],
+    measure: 'time',
+  },
   {
     name: 'Rueda abdominal',
     group: 'Core',

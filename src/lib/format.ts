@@ -61,7 +61,6 @@ export function fromDateInputValue(value: string, keepTimeFrom?: number): number
   return d.getTime();
 }
 
-/** "80 × 8" (or "8 reps" for bodyweight) with optional "@8" RPE. */
 /** "45 s", "1:30", "20 min", "1:05:00" */
 export function formatClock(seconds: number): string {
   const t = Math.round(seconds);

@@ -3,25 +3,20 @@ import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import type { Exercise, Workout } from '../db/types';
+import type { PersonalRecord } from '../lib/calculations';
 import {
-  exerciseProgress,
-  personalRecords,
-  type PersonalRecord,
-  type SessionStats,
-} from '../lib/calculations';
-import { formatDate, formatKg, formatShortDate, formatVolume } from '../lib/format';
+  bestPoint,
+  formatMetric,
+  formatMetricTick,
+  metricSeries,
+  metricsFor,
+  type MetricKey,
+} from '../lib/exerciseMetrics';
+import { formatDate, formatShortDate } from '../lib/format';
 import ProgressChart from './ProgressChart';
 import { useNow } from '../hooks/useNow';
 import { DAY_MS } from '../lib/stats';
 import { Card, EmptyState, Segmented, SectionTitle, inputClass } from './ui';
-
-type Metric = keyof SessionStats;
-
-const METRICS: { value: Metric; label: string; title: string }[] = [
-  { value: 'maxWeight', label: 'Peso máx.', title: 'Peso máximo por sesión' },
-  { value: 'best1RM', label: '1RM est.', title: '1RM estimado (Epley) por sesión' },
-  { value: 'volume', label: 'Volumen', title: 'Volumen por sesión (reps × kg)' },
-];
 
 function RecordTile({
   label,
@@ -51,7 +46,7 @@ type Range = (typeof RANGES)[number]['value'];
 
 export default function ExerciseProgress() {
   const [selected, setSelected] = useState<number | null>(null);
-  const [metric, setMetric] = useState<Metric>('best1RM');
+  const [metric, setMetric] = useState<MetricKey | null>(null);
   const [range, setRange] = useState<Range>('all');
   const now = useNow(60 * 60_000);
 
@@ -79,14 +74,21 @@ export default function ExerciseProgress() {
     return <EmptyState>Registra algún entreno para ver tu progreso aquí.</EmptyState>;
   }
 
-  const exerciseId = selected ?? data.trained[0]!.id;
-  const points = exerciseProgress(exerciseId, data.workouts, data.sets);
+  const exercise = data.trained.find((e) => e.id === selected) ?? data.trained[0]!;
+  const exerciseId = exercise.id;
+  const exerciseSets = data.sets.filter((s) => s.exerciseId === exerciseId);
+  const metrics = metricsFor(exercise.measure ?? 'reps', exerciseSets);
+  // Keep the chosen metric when the new exercise has it; otherwise its first one.
+  const def = metrics.find((m) => m.key === metric) ?? metrics[0]!;
+  const fmt = (n: number) => formatMetric(def.kind, n);
   // Records are all-time; the range only filters the chart and the session list.
+  const records = metrics.map((m) => ({
+    def: m,
+    record: bestPoint(m, metricSeries(m.key, exerciseId, data.workouts, exerciseSets)),
+  }));
+  const points = metricSeries(def.key, exerciseId, data.workouts, exerciseSets);
   const since = range === 'all' ? -Infinity : now - Number(range) * DAY_MS;
   const shown = points.filter((p) => p.date >= since);
-  const records = personalRecords(points);
-  const metricInfo = METRICS.find((m) => m.value === metric)!;
-  const fmt = metric === 'volume' ? formatVolume : formatKg;
 
   return (
     <div className="flex flex-col gap-4">
@@ -107,22 +109,33 @@ export default function ExerciseProgress() {
 
       <div>
         <SectionTitle>Récords personales</SectionTitle>
-        <div className="grid grid-cols-3 gap-2">
-          <RecordTile label="Mayor peso" record={records.maxWeight} format={formatKg} />
-          <RecordTile label="Mejor 1RM est." record={records.best1RM} format={formatKg} />
-          <RecordTile label="Mayor volumen" record={records.maxVolume} format={formatVolume} />
+        <div className={`grid gap-2 ${records.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+          {records.map(({ def: m, record }) => (
+            <RecordTile
+              key={m.key}
+              label={m.record}
+              record={record}
+              format={(n) => formatMetric(m.kind, n)}
+            />
+          ))}
         </div>
       </div>
 
-      <Segmented value={metric} onChange={setMetric} options={METRICS} />
+      <Segmented
+        value={def.key}
+        onChange={setMetric}
+        options={metrics.map((m) => ({ value: m.key, label: m.label }))}
+      />
 
       <Card className="px-1 pb-2">
-        <p className="mb-2 px-3 text-sm font-medium text-neutral-300">{metricInfo.title}</p>
+        <p className="mb-2 px-3 text-sm font-medium text-neutral-300">{def.title}</p>
         {shown.length >= 2 ? (
           <ProgressChart
-            label={metricInfo.title}
-            unit="kg"
-            data={shown.map((p) => ({ date: p.date, value: Math.round(p[metric] * 10) / 10 }))}
+            label={def.title}
+            data={shown.map((p) => ({ date: p.date, value: Math.round(p.value * 10) / 10 }))}
+            format={fmt}
+            tickFormat={(n) => formatMetricTick(def.kind, n)}
+            reversed={def.lowerIsBetter}
           />
         ) : (
           <p className="px-3 py-8 text-center text-sm text-neutral-400">
@@ -146,7 +159,7 @@ export default function ExerciseProgress() {
                 className="flex min-h-11 items-center justify-between gap-2 px-4 py-2 active:bg-surface-2"
               >
                 <span>{formatDate(p.date)}</span>
-                <span className="tabular-nums text-neutral-300">{fmt(p[metric])}</span>
+                <span className="tabular-nums text-neutral-300">{fmt(p.value)}</span>
               </Link>
             </li>
           ))}

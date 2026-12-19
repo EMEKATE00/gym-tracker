@@ -59,6 +59,62 @@ describe('repo', () => {
     await migrated.delete();
   });
 
+  it('migrates the plank to seconds (v6) unless it was logged with reps', async () => {
+    const v5Stores = {
+      exercises: '++id, name, muscleGroup',
+      workouts: '++id, date, finishedAt',
+      sets: '++id, workoutId, exerciseId, [workoutId+order]',
+      bodyLogs: '++id, date',
+      routines: '++id, name',
+      foods: '++id, name, barcode',
+      mealEntries: '++id, day, createdAt',
+      settings: 'key',
+    };
+    const build = async (plankReps: number | null) => {
+      const name = `v5-${crypto.randomUUID()}`;
+      const v5 = new Dexie(name);
+      v5.version(5).stores(v5Stores);
+      await v5
+        .table('exercises')
+        .add({ name: 'Plancha', muscleGroup: 'Core', isCustom: false, createdAt: 1 });
+      await v5.table('routines').add({
+        name: 'R',
+        createdAt: 1,
+        days: [{ name: 'A', exercises: [{ exerciseId: 1, sets: 3, repsMin: 8, repsMax: 12 }] }],
+      });
+      if (plankReps !== null) {
+        await v5.table('workouts').add({ date: 10, finishedAt: 20 });
+        await v5
+          .table('sets')
+          .add({
+            workoutId: 1,
+            exerciseId: 1,
+            order: 0,
+            reps: plankReps,
+            weightKg: 0,
+            seconds: 60,
+          });
+      }
+      v5.close();
+      const migrated = new GymDB(name);
+      await migrated.open();
+      return migrated;
+    };
+
+    const fresh = await build(0);
+    expect((await fresh.exercises.get(1))!.measure).toBe('time');
+    expect((await fresh.routines.get(1))!.days[0]!.exercises[0]).toMatchObject({
+      repsMin: 30,
+      repsMax: 45,
+    });
+    await fresh.delete();
+
+    const logged = await build(10);
+    expect((await logged.exercises.get(1))!.measure).toBeUndefined();
+    expect((await logged.routines.get(1))!.days[0]!.exercises[0]!.repsMax).toBe(12);
+    await logged.delete();
+  });
+
   it('keeps a single active workout and orders sets', async () => {
     const id = await repo.startWorkout(1000);
     expect(await repo.startWorkout(2000)).toBe(id);

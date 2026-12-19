@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   epley1RM,
   exerciseOrder,
-  exerciseProgress,
   lastSessionForExercise,
   moveItem,
   nextRoutineDayIndex,
@@ -10,8 +9,6 @@ import {
   nextOrder,
   recentExerciseIds,
   suggestNextSet,
-  personalRecords,
-  sessionStats,
   totalVolume,
   workoutExercises,
   workoutSummary,
@@ -56,7 +53,7 @@ describe('epley1RM', () => {
   });
 });
 
-describe('volume and session stats', () => {
+describe('totalVolume', () => {
   it('sums reps × kg', () => {
     expect(
       totalVolume([
@@ -65,46 +62,6 @@ describe('volume and session stats', () => {
       ]),
     ).toBe(1000);
     expect(totalVolume([])).toBe(0);
-  });
-  it('computes max weight, best 1RM and volume', () => {
-    const stats = sessionStats([
-      { reps: 10, weightKg: 100 },
-      { reps: 1, weightKg: 120 },
-    ]);
-    expect(stats.maxWeight).toBe(120);
-    expect(stats.best1RM).toBeCloseTo(133.333, 3);
-    expect(stats.volume).toBe(1120);
-  });
-});
-
-describe('exerciseProgress', () => {
-  it('returns one point per workout, oldest first', () => {
-    const points = exerciseProgress(BENCH, [...workouts].reverse(), sets);
-    expect(points.map((p) => p.workoutId)).toEqual([1, 2, 3]);
-    expect(points[0]).toMatchObject({ maxWeight: 85, volume: 8 * 80 + 6 * 85 });
-    expect(points[1]!.maxWeight).toBe(90);
-  });
-  it('ignores workouts without the exercise', () => {
-    expect(exerciseProgress(999, workouts, sets)).toEqual([]);
-  });
-});
-
-describe('personalRecords', () => {
-  it('finds the best value of each metric', () => {
-    const pr = personalRecords(exerciseProgress(BENCH, workouts, sets));
-    expect(pr.maxWeight).toMatchObject({ value: 90, workoutId: 2 });
-    expect(pr.best1RM).toMatchObject({ value: 105, workoutId: 2 }); // 90 × (1 + 5/30)
-    expect(pr.maxVolume).toMatchObject({ value: 1150, workoutId: 1 });
-  });
-  it('keeps the earliest session on ties', () => {
-    const pr = personalRecords([
-      { workoutId: 1, date: 1, maxWeight: 50, best1RM: 60, volume: 100 },
-      { workoutId: 2, date: 2, maxWeight: 50, best1RM: 60, volume: 100 },
-    ]);
-    expect(pr.maxWeight?.workoutId).toBe(1);
-  });
-  it('returns null when there is no data', () => {
-    expect(personalRecords([])).toEqual({ maxWeight: null, best1RM: null, maxVolume: null });
   });
 });
 
