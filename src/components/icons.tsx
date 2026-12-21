@@ -174,3 +174,15 @@ export const MinusIcon = (p: P) => (
     <path d="M5 12h14" />
   </svg>
 );
+export const ScaleIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="2" />
+    <path d="M8 9a5.5 5.5 0 0 1 8 0l-2.2 2.4a2.5 2.5 0 0 0-3.6 0Z" />
+  </svg>
+);
+export const WalletIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M4 7.5h15.5v12H4z" />
+    <path d="M4 7.5 15.5 4v3.5M15 13.5h1.5" />
+  </svg>
+);

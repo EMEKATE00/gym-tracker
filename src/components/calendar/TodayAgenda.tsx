@@ -4,9 +4,7 @@ import { useCalendarData } from '../../hooks/useCalendarData';
 import type { CalendarEvent } from '../../db/types';
 import { occurrencesByDay } from '../../lib/calendar';
 import { dayKey } from '../../lib/days';
-import { MinusIcon, PlusIcon } from '../icons';
-import MoneyEditor from '../money/MoneyEditor';
-import { formatEuros } from '../../lib/money';
+import { PlusIcon } from '../icons';
 import { SectionTitle } from '../ui';
 import EventEditor from './EventEditor';
 import { EventRow } from './EventRow';
@@ -16,11 +14,9 @@ export default function TodayAgenda({ now }: { now: number }) {
   const today = dayKey(now);
   const data = useCalendarData(today, today);
   const [editing, setEditing] = useState<{ event?: CalendarEvent } | null>(null);
-  const [addingMoney, setAddingMoney] = useState(false);
   if (!data) return null;
   const occs = occurrencesByDay(data.events, [today]).get(today) ?? [];
   const pending = occs.filter((o) => o.event.task && !o.done).length;
-  const spent = data.moneyByDay.get(today)?.expense ?? 0;
 
   return (
     <section className="mb-6">
@@ -49,26 +45,7 @@ export default function TodayAgenda({ now }: { now: number }) {
             Ver calendario →
           </Link>
         </div>
-        <div className="flex items-center justify-between gap-3 border-t border-line py-1">
-          <Link
-            to="/calendario/gastos"
-            className="label flex min-h-11 items-center gap-2 text-neutral-400"
-          >
-            Gastado hoy
-            <span className="font-cond text-base font-bold tracking-normal text-white normal-case">
-              {formatEuros(spent)}
-            </span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => setAddingMoney(true)}
-            className="label flex min-h-11 items-center gap-1.5 text-accent"
-          >
-            <MinusIcon className="size-4" strokeWidth={2.6} /> Apuntar gasto
-          </button>
-        </div>
       </div>
-      {addingMoney && <MoneyEditor day={today} onClose={() => setAddingMoney(false)} />}
       {editing && (
         <EventEditor event={editing.event} day={today} onClose={() => setEditing(null)} />
       )}

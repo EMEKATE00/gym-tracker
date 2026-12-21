@@ -18,16 +18,19 @@ export default function EventEditor({
   event,
   day,
   defaultCategory = 'personal',
+  task = false,
   onClose,
 }: {
   event?: CalendarEvent;
   /** Date for a new item. */
   day: string;
   defaultCategory?: EventCategory;
+  /** New items start as a task. */
+  task?: boolean;
   onClose: () => void;
 }) {
   const [title, setTitle] = useState(event?.title ?? '');
-  const [kind, setKind] = useState<Kind>(event?.task ? 'task' : 'event');
+  const [kind, setKind] = useState<Kind>((event ? event.task : task) ? 'task' : 'event');
   const [category, setCategory] = useState<EventCategory>(event?.category ?? defaultCategory);
   const [date, setDate] = useState(event?.date ?? day);
   const [allDay, setAllDay] = useState(!event?.time);

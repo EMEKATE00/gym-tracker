@@ -32,9 +32,11 @@ _Coming soon._
   did that exercise.
 - **Crash-proof**: the workout in progress is saved to IndexedDB on every change, so closing the app
   loses nothing.
-- **Home dashboard**: today at a glance: the week (trained days, goal, sets, streak), the
-  routine day that is next, today's calories and macros with the current meal and a recipe idea,
-  the weekly body map with the most trained muscles, the last workout and body-weight trend.
+- **Home screen**: a big tile with the routine day that is next (start it, or a free workout,
+  in one tap); quick-log buttons for an expense, the current meal, a task and body weight;
+  today's agenda with tasks to tick off; summary tiles that open their screen (week and streak,
+  calories and macros, today's spending and the month's balance, the weekly body map, body
+  weight trend, last workout with "Repeat"); and a grid with every other screen.
 - **Calendar / planner**: a month view (coloured chips per category, like Google Calendar) and
   an agenda for the next 60 days. Add events with or without a time, tasks with a checkbox or
   notes; repeat them daily, weekly or monthly (each occurrence of a repeating task is ticked

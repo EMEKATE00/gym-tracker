@@ -9,12 +9,13 @@ import { restTimer, useRestTimer } from '../hooks/useRestTimer';
 import { useBackupDue } from '../hooks/useBackupDue';
 import { Link } from 'react-router-dom';
 import ConfirmDialog from '../components/ConfirmDialog';
-import { BottomWidgets, TrainingWidgets } from '../components/HomeDashboard';
+import HomeTiles from '../components/home/HomeTiles';
+import QuickActions from '../components/home/QuickActions';
+import TodayHero from '../components/home/TodayHero';
 import NotesField from '../components/NotesField';
-import RoutineStart from '../components/RoutineStart';
 import TodayAgenda from '../components/calendar/TodayAgenda';
 import WorkoutEditor from '../components/WorkoutEditor';
-import { PlusIcon, SettingsIcon, TimerIcon } from '../components/icons';
+import { SettingsIcon, TimerIcon } from '../components/icons';
 import { Button, PageHeader } from '../components/ui';
 
 function ActiveWorkout({ workout }: { workout: Workout }) {
@@ -126,17 +127,10 @@ export default function WorkoutPage() {
         subtitle={`${formatLongDate(now)} · semana ${isoWeek(now)}`}
         action={<SettingsLink />}
       />
-      <RoutineStart />
-      <button
-        type="button"
-        className="label mb-8 flex min-h-11 w-full items-center justify-center gap-1.5 text-neutral-400 active:text-white"
-        onClick={() => void repo.startWorkout()}
-      >
-        <PlusIcon className="size-4" /> Empezar entreno libre
-      </button>
+      <TodayHero />
+      <QuickActions now={now} />
       <TodayAgenda now={now} />
-      <TrainingWidgets now={now} />
-      <BottomWidgets now={now} />
+      <HomeTiles now={now} />
     </>
   );
 }
