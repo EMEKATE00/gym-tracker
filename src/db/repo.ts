@@ -393,11 +393,24 @@ export function createRepo(db: GymDB) {
       return db.bodyLogs.add(log);
     },
 
+    async updateBodyLog(id: number, bodyWeightKg: number) {
+      await db.bodyLogs.update(id, { bodyWeightKg });
+    },
+
     async deleteBodyLog(id: number) {
       await db.bodyLogs.delete(id);
     },
 
     // Calendar
+
+    /** Moves a one-off item to another day (repeating ones stay where they are). */
+    async moveEvent(id: number, day: string) {
+      await db.transaction('rw', db.events, async () => {
+        const e = await db.events.get(id);
+        if (!e || (e.repeat && e.repeat !== 'none')) return;
+        await db.events.update(id, { date: day, doneDates: undefined });
+      });
+    },
     async addEvent(e: Omit<CalendarEvent, 'id' | 'createdAt'>, now = Date.now()) {
       return db.events.add({ ...clean(e), createdAt: now } as CalendarEvent);
     },
@@ -437,6 +450,8 @@ export function createRepo(db: GymDB) {
         energy?: number | null;
         sleepHours?: number | null;
         note?: string;
+        rest?: boolean;
+        noSpend?: boolean;
       },
       now = Date.now(),
     ) {
@@ -450,11 +465,17 @@ export function createRepo(db: GymDB) {
           if (patch.note.trim()) entry.note = patch.note.trim();
           else delete entry.note;
         }
+        for (const key of ['rest', 'noSpend'] as const) {
+          if (patch[key] === true) entry[key] = true;
+          else if (patch[key] === false) delete entry[key];
+        }
         const empty =
           entry.mood === undefined &&
           entry.energy === undefined &&
           entry.sleepHours === undefined &&
-          entry.note === undefined;
+          entry.note === undefined &&
+          !entry.rest &&
+          !entry.noSpend;
         if (empty) await db.journal.delete(day);
         else await db.journal.put(entry);
       });

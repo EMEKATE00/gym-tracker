@@ -233,6 +233,10 @@ export interface JournalEntry {
   /** Hours slept the night before, in 0.5 steps. */
   sleepHours?: number;
   note?: string;
+  /** Marked as a rest day in the day sheet (no workout expected). */
+  rest?: true;
+  /** "Nothing spent today", marked in the day sheet. */
+  noSpend?: true;
   updatedAt: number;
 }
 

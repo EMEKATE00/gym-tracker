@@ -15,6 +15,7 @@ const CalendarPage = lazy(() => import('./pages/CalendarPage'));
 const MoneyPage = lazy(() => import('./pages/MoneyPage'));
 const WellbeingPage = lazy(() => import('./pages/WellbeingPage'));
 const GoalsPage = lazy(() => import('./pages/GoalsPage'));
+const DayPage = lazy(() => import('./pages/DayPage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
 const ExercisesPage = lazy(() => import('./pages/ExercisesPage'));
 const RoutinesPage = lazy(() => import('./pages/RoutinesPage'));
@@ -57,6 +58,7 @@ export default function App() {
             <Route path="/calendario/gastos" element={<MoneyPage />} />
             <Route path="/calendario/bienestar" element={<WellbeingPage />} />
             <Route path="/metas" element={<GoalsPage />} />
+            <Route path="/dia" element={<DayPage />} />
             <Route path="/buscar" element={<SearchPage />} />
             <Route path="/progreso" element={<ProgressPage />} />
             <Route path="/ajustes" element={<SettingsPage />} />

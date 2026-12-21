@@ -15,6 +15,8 @@ import TodayHero from '../components/home/TodayHero';
 import TodayCheckin from '../components/home/TodayCheckin';
 import NotesField from '../components/NotesField';
 import TodayAgenda from '../components/calendar/TodayAgenda';
+import DayCloseCard from '../components/home/DayCloseCard';
+import { EVENING_HOUR, LATE_NIGHT_HOUR } from '../lib/dayClose';
 import WorkoutEditor from '../components/WorkoutEditor';
 import { SearchIcon, SettingsIcon, TimerIcon } from '../components/icons';
 import { Button, PageHeader } from '../components/ui';
@@ -120,6 +122,9 @@ export default function WorkoutPage() {
   const now = useNow(60_000);
   if (active === undefined) return null;
   if (active) return <ActiveWorkout workout={active} />;
+  const hour = new Date(now).getHours();
+  // In the evening, closing the day goes first; during the day it waits further down.
+  const evening = hour >= EVENING_HOUR || hour < LATE_NIGHT_HOUR;
 
   return (
     <>
@@ -135,10 +140,12 @@ export default function WorkoutPage() {
         <SearchIcon className="size-[18px]" />
         <span>Buscar en todo…</span>
       </Link>
+      {evening && <DayCloseCard now={now} evening />}
       <TodayHero />
       <QuickActions now={now} />
       <TodayAgenda now={now} />
       <TodayCheckin now={now} />
+      {!evening && <DayCloseCard now={now} evening={false} />}
       <HomeTiles now={now} />
     </>
   );

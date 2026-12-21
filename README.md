@@ -37,6 +37,14 @@ _Coming soon._
   today's agenda with tasks to tick off; summary tiles that open their screen (week and streak,
   calories and macros, today's spending and the month's balance, the weekly body map, body
   weight trend, last workout with "Repeat"); and a grid with every other screen.
+- **Close the day** ("Cierre del día"): one sheet with everything about a day, to fill in at
+  night in a few minutes instead of going tab by tab: the workout (or mark a rest day), food per
+  meal, expenses and income (or "nothing spent"), the day's tasks (tick them, or move open
+  one-off tasks to tomorrow), mood, energy, sleep and a note, and an optional body weight. What
+  you logged during the day is already there and can be changed; every answer saves at once. A
+  progress strip shows what is left. On the home screen it is the first card from 19:00 (and
+  until 04:00, when it still means yesterday), and further down the rest of the day. Past days
+  can be completed too.
 - **Calendar / planner**: a month view (coloured chips per category, like Google Calendar) and
   an agenda for the next 60 days. Add events with or without a time, tasks with a checkbox or
   notes; repeat them daily, weekly or monthly (each occurrence of a repeating task is ticked

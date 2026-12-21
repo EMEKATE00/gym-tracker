@@ -397,6 +397,8 @@ export function validateBackup(input: unknown): ValidationResult {
               e.sleepHours = o.sleepHours;
             }
             if (typeof o.note === 'string' && o.note) e.note = o.note;
+            if (o.rest === true) e.rest = true;
+            if (o.noSpend === true) e.noSpend = true;
             return e;
           });
     if (new Set(journal.map((e) => e.day)).size !== journal.length) {

@@ -361,6 +361,42 @@ describe('repo', () => {
     expect(await db.journal.count()).toBe(0);
   });
 
+  it('keeps rest-day and no-spend marks in the journal', async () => {
+    await repo.saveJournal('2026-12-21', { rest: true, noSpend: true }, 1);
+    expect(await db.journal.get('2026-12-21')).toEqual({
+      day: '2026-12-21',
+      rest: true,
+      noSpend: true,
+      updatedAt: 1,
+    });
+    const parsed = validateBackup(JSON.parse(JSON.stringify(await repo.exportAll(1))));
+    expect(parsed.ok && parsed.data.journal[0]).toMatchObject({ rest: true, noSpend: true });
+    await repo.saveJournal('2026-12-21', { rest: false });
+    expect(await db.journal.get('2026-12-21')).not.toHaveProperty('rest');
+    await repo.saveJournal('2026-12-21', { noSpend: false });
+    expect(await db.journal.count()).toBe(0);
+  });
+
+  it('moves one-off items to another day but not repeating ones', async () => {
+    const one = await repo.addEvent({
+      title: 'Llamar',
+      date: '2026-12-21',
+      category: 'otro',
+      task: true,
+    });
+    const rep = await repo.addEvent({
+      title: 'Pastilla',
+      date: '2026-12-21',
+      category: 'personal',
+      task: true,
+      repeat: 'daily',
+    });
+    await repo.moveEvent(one, '2026-12-22');
+    await repo.moveEvent(rep, '2026-12-22');
+    expect((await db.events.get(one))!.date).toBe('2026-12-22');
+    expect((await db.events.get(rep))!.date).toBe('2026-12-21');
+  });
+
   it('keeps goals in the backup and removes them with their exercise', async () => {
     const ex = await repo.addExercise('Mi press', 'Pecho');
     await repo.addGoal({
