@@ -17,6 +17,9 @@ describe('parseEuros', () => {
     expect(parseEuros(' 14 € ')).toBe(1400);
     expect(parseEuros('0,1')).toBe(10);
     expect(parseEuros('1.234,50')).toBe(123450);
+    expect(parseEuros('1.234')).toBe(123400); // Spanish thousands
+    expect(parseEuros('12.500')).toBe(1250000);
+    expect(parseEuros('1.5')).toBe(150); // a decimal, not thousands
     expect(parseEuros('0,29')).toBe(29); // no float error (0.29 * 100 = 28.999…)
   });
   it('rejects bad amounts', () => {

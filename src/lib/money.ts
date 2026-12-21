@@ -30,6 +30,8 @@ export function parseEuros(input: string): number | null {
   let s = input.replace(/[\s€]/g, '');
   // With both separators, the dot groups thousands (Spanish style).
   if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '');
+  // Only dots in groups of three ("1.234", "12.500"): thousands, not decimals.
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
   s = s.replace(',', '.');
   if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
   const cents = Math.round(Number(s) * 100);

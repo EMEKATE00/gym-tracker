@@ -88,7 +88,7 @@ export default function FoodsPage() {
                   {f.name}
                   {f.brand && <span className="font-normal text-neutral-400"> · {f.brand}</span>}
                 </span>
-                <MacroLine {...f} />
+                <MacroLine kcal={f.kcal} protein={f.protein} carbs={f.carbs} fat={f.fat} />
               </button>
               <button
                 type="button"
@@ -113,7 +113,7 @@ export default function FoodsPage() {
             onClick={() => setCategory(c)}
             className={`label min-h-10 shrink-0 rounded-sm border px-3 ${
               category === c
-                ? 'border-white bg-white text-ink'
+                ? 'border-accent bg-accent text-ink'
                 : 'border-line-strong text-neutral-400'
             }`}
           >
@@ -126,7 +126,7 @@ export default function FoodsPage() {
           {base.slice(0, 80).map((f) => (
             <li key={f.key} className="px-4 py-2.5">
               <span className="block">{f.name}</span>
-              <MacroLine {...f} />
+              <MacroLine kcal={f.kcal} protein={f.protein} carbs={f.carbs} fat={f.fat} />
             </li>
           ))}
         </ul>

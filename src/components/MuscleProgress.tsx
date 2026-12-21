@@ -88,7 +88,7 @@ export default function MuscleProgress() {
                 <span className={counts[m] > 0 ? '' : 'text-neutral-500'}>{MUSCLE_LABELS[m]}</span>
                 <span className="h-1.5 overflow-hidden bg-line-strong">
                   <span
-                    className="block h-full bg-white"
+                    className="block h-full bg-accent"
                     style={{ width: `${(counts[m] / max) * 100}%` }}
                   />
                 </span>

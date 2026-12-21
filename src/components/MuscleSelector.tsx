@@ -43,7 +43,7 @@ export default function MuscleSelector({
               aria-pressed={role !== null}
               className={`label min-h-10 rounded-sm border px-3 ${
                 role === 'primary'
-                  ? 'border-white bg-white text-ink'
+                  ? 'border-accent bg-accent text-ink'
                   : role === 'secondary'
                     ? 'border-dashed border-neutral-300 text-neutral-200'
                     : 'border-line-strong text-neutral-600'

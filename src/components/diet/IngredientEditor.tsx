@@ -48,7 +48,7 @@ export default function IngredientEditor({ servings, initial, onSave, onCancel }
                     prev.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)),
                   )
                 }
-                className={`min-h-11 w-20 rounded-xl border bg-white/[0.04] text-center font-semibold tabular-nums focus:outline-none ${bad ? 'border-red-500' : 'border-white/10 focus:border-white'}`}
+                className={`min-h-11 w-20 rounded-sm border bg-black/40 text-center font-semibold tabular-nums focus:outline-none ${bad ? 'border-red-400' : 'border-line-strong focus:border-accent'}`}
               />
               <span className="text-sm text-neutral-500">g</span>
               <button

@@ -37,7 +37,7 @@ export default function SearchPage() {
   return (
     <>
       <div className="sticky top-0 z-20 -mx-4 flex items-center gap-2 border-b border-line bg-ink/95 px-4 pt-2 pb-3 backdrop-blur-xl">
-        <label className="flex min-h-12 flex-1 items-center gap-2 rounded-sm border border-line-strong bg-black/40 px-3 focus-within:border-accent">
+        <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-sm border border-line-strong bg-black/40 px-3 focus-within:border-accent">
           <SearchIcon className="size-5 shrink-0 text-neutral-500" />
           <input
             type="search"

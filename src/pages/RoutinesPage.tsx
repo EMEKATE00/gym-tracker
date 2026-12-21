@@ -90,7 +90,7 @@ export default function RoutinesPage() {
           ))}
           <Link
             to="/rutinas/crear"
-            className="flex min-h-20 flex-col justify-between bg-white p-3 text-ink active:bg-neutral-300"
+            className="flex min-h-20 flex-col justify-between bg-accent p-3 text-ink active:bg-accent-strong"
           >
             <BoltIcon className="size-4" />
             <span className="font-cond block text-lg leading-tight font-bold uppercase">

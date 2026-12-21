@@ -40,6 +40,9 @@ function Running({ timer, sound }: { timer: RestTimer; sound: boolean }) {
 
   const progress = done ? 1 : 1 - (timer.endsAt - now) / (timer.duration * 1000);
 
+  // Off the home screen, the time area takes you back to the workout.
+  const Info = pathname !== '/' ? 'button' : 'div';
+
   const btn =
     'label flex min-h-11 min-w-12 items-center justify-center rounded-sm border border-line-strong text-neutral-200 active:bg-white/10';
 
@@ -60,24 +63,18 @@ function Running({ timer, sound }: { timer: RestTimer; sound: boolean }) {
         </div>
       )}
       <div className="mx-auto flex max-w-xl items-center gap-2 px-4 py-2">
-        <div
-          className="min-w-0 flex-1"
-          {...(pathname !== '/'
-            ? {
-                role: 'link',
-                tabIndex: 0,
-                onClick: () => navigate('/'),
-                'aria-label': 'Volver al entreno',
-              }
-            : {})}
+        <Info
+          className="min-w-0 flex-1 text-left"
+          {...(pathname !== '/' ? { type: 'button', onClick: () => navigate('/') } : {})}
         >
-          <p className={`label truncate ${done ? 'text-neutral-600' : 'text-neutral-500'}`}>
+          {pathname !== '/' && <span className="sr-only">Volver al entreno. </span>}
+          <span className={`label block truncate ${done ? 'text-ink/70' : 'text-neutral-500'}`}>
             {done ? 'Descanso terminado' : `Descanso${timer.label ? ` — ${timer.label}` : ''}`}
-          </p>
-          <p className="font-display text-[2.1rem] tabular-nums" aria-live="off">
+          </span>
+          <span className="font-display block text-[2.1rem] tabular-nums" aria-live="off">
             {done ? 'Siguiente serie' : clock(left)}
-          </p>
-        </div>
+          </span>
+        </Info>
         {!done && (
           <>
             <button

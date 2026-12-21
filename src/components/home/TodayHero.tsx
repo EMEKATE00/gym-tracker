@@ -45,9 +45,9 @@ export default function TodayHero() {
   if (!routine || !next) {
     return (
       <section className="mb-2 rounded-md bg-accent p-4 text-ink" aria-label="Empieza aquí">
-        <p className="label text-neutral-600">Empieza aquí</p>
+        <p className="label text-ink/70">Empieza aquí</p>
         <h2 className="font-display mt-1.5 text-[2.6rem]">Tu rutina en 1 minuto</h2>
-        <p className="mt-2 text-neutral-700">
+        <p className="mt-2 text-ink/75">
           Dinos qué buscas y cuántos días puedes. Te la creamos y la cambias cuando quieras.
         </p>
         <div className="mt-4 flex gap-2">
@@ -58,7 +58,7 @@ export default function TodayHero() {
         </div>
         <Link
           to="/rutinas"
-          className="label mt-1 flex min-h-11 items-center justify-center text-neutral-600 underline underline-offset-4"
+          className="label mt-1 flex min-h-11 items-center justify-center text-ink/70 underline underline-offset-4"
         >
           Elige una rutina prehecha o crea la tuya
         </Link>
@@ -74,23 +74,23 @@ export default function TodayHero() {
     <section className="mb-2 overflow-hidden rounded-md bg-accent text-ink" aria-label="Hoy toca">
       <div className="p-4">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="label text-neutral-600">
+          <p className="label text-ink/70">
             Te toca · Día {nextIndex + 1}/{routine.days.length}
           </p>
           <Link
             to={`/rutinas/${routine.id}`}
-            className="label -my-3 -mr-2 flex min-h-11 min-w-0 items-center px-2 text-neutral-600"
+            className="label -my-3 -mr-2 flex min-h-11 min-w-0 items-center px-2 text-ink/70"
           >
             <span className="truncate">{routine.name}</span>
             <ChevronRightIcon className="size-3.5 shrink-0" />
           </Link>
         </div>
         <h2 className="font-display mt-1 text-[3.25rem] break-words">{next.name}</h2>
-        <p className="label mt-2 text-neutral-700">
+        <p className="label mt-2 text-ink/75">
           {next.exercises.length} ejercicios · {totalSets} series
         </p>
         {names.length > 0 && (
-          <p className="mt-1 line-clamp-2 text-[0.95rem] text-neutral-800">{names.join(' · ')}</p>
+          <p className="mt-1 line-clamp-2 text-[0.95rem] text-ink/85">{names.join(' · ')}</p>
         )}
         <div className="mt-4 flex gap-2">
           <button
@@ -111,7 +111,7 @@ export default function TodayHero() {
             {routine.days.length > 1 && (
               <button
                 type="button"
-                className="label flex min-h-11 flex-1 items-center text-neutral-600"
+                className="label flex min-h-11 flex-1 items-center text-ink/70"
                 onClick={() => setShowDays((v) => !v)}
                 aria-expanded={showDays}
               >
@@ -119,7 +119,7 @@ export default function TodayHero() {
               </button>
             )}
             {data.others > 0 && (
-              <Link to="/rutinas" className="label flex min-h-11 items-center text-neutral-600">
+              <Link to="/rutinas" className="label flex min-h-11 items-center text-ink/70">
                 {data.others === 1 ? 'Otra rutina' : `${data.others} rutinas más`} →
               </Link>
             )}
@@ -134,11 +134,11 @@ export default function TodayHero() {
                   onClick={() => start(i)}
                   className="flex min-h-11 items-center gap-3 border-t border-black/10 text-left font-medium disabled:opacity-40"
                 >
-                  <span aria-hidden="true" className="label w-5 text-neutral-500">
+                  <span aria-hidden="true" className="label w-5 text-ink/60">
                     {i + 1}
                   </span>
                   <span className="flex-1">{d.name}</span>
-                  <ChevronRightIcon className="size-4 text-neutral-500" />
+                  <ChevronRightIcon className="size-4 text-ink/60" />
                 </button>
               ))}
             </div>

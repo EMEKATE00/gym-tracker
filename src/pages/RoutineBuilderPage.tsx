@@ -131,7 +131,7 @@ export default function RoutineBuilderPage() {
         {steps.map((st, i) => (
           <span
             key={st}
-            className={`h-1 flex-1 transition-colors ${i <= stepIndex ? 'bg-white' : 'bg-line-strong'}`}
+            className={`h-1 flex-1 transition-colors ${i <= stepIndex ? 'bg-accent' : 'bg-line-strong'}`}
           />
         ))}
       </div>
@@ -385,14 +385,12 @@ function BigOption({
       onClick={onClick}
       className={`flex aspect-square flex-col items-center justify-center rounded-sm border transition-colors ${
         selected
-          ? 'border-white bg-white text-ink'
+          ? 'border-accent bg-accent text-ink'
           : 'border-line bg-surface text-neutral-100 active:bg-surface-2'
       }`}
     >
       <span className="font-display text-[2.6rem]">{label}</span>
-      <span className={`label mt-1 ${selected ? 'text-neutral-600' : 'text-neutral-500'}`}>
-        {sub}
-      </span>
+      <span className={`label mt-1 ${selected ? 'text-ink/70' : 'text-neutral-500'}`}>{sub}</span>
     </button>
   );
 }

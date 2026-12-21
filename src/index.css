@@ -29,6 +29,10 @@
 
 @theme {
   /* Electric lime: the one loud colour. Primary actions, progress, what is active. */
+  /* Greys for secondary text, lighter than Tailwind's so 11px labels reach 4.5:1 on the dark
+     surfaces (WCAG AA). Text on lime uses ink with alpha instead. */
+  --color-neutral-500: #8f8f8f;
+  --color-neutral-600: #7d7d7d;
   --color-accent: #c6f432;
   --color-accent-strong: #a6d608;
   --color-ink: #0a0a0a;

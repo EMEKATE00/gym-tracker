@@ -12,11 +12,7 @@ export default function GoalsTile({ now }: { now: number }) {
   const active = statuses.filter((s) => !s.done);
   const done = statuses.length - active.length;
   return (
-    <Link
-      to="/metas"
-      aria-label="Metas"
-      className="panel col-span-2 flex flex-col p-3 active:bg-surface-2"
-    >
+    <Link to="/metas" className="panel col-span-2 flex flex-col p-3 active:bg-surface-2">
       <span className="label flex items-center justify-between text-neutral-500">
         <span>
           Metas{statuses.length > 0 && ` · ${active.length} en marcha`}

@@ -17,6 +17,7 @@ import { useCalendarData } from '../hooks/useCalendarData';
 import { useNow } from '../hooks/useNow';
 import { CATEGORY_META, monthGrid, occurrencesByDay, type Occurrence } from '../lib/calendar';
 import { dayKey, dayLabel, dayStart, isDayString, shiftDay } from '../lib/days';
+import { plural } from '../lib/format';
 
 type View = 'month' | 'agenda';
 type Filter = EventCategory | 'all';
@@ -28,6 +29,8 @@ const dayFmt = new Intl.DateTimeFormat('es-ES', {
   day: 'numeric',
   month: 'short',
 });
+/** Cell names start with the visible number: "21 de diciembre, hoy, 2 cosas". */
+const cellFmt = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long' });
 const AGENDA_DAYS = 60;
 const MAX_CHIPS = 2;
 
@@ -209,15 +212,20 @@ export default function CalendarPage() {
                       type="button"
                       role="gridcell"
                       aria-selected={isSelected}
-                      aria-label={`${dayLabel(day, today)}${items.length ? `, ${items.length} cosas` : ''}`}
                       onClick={() => setSelected(day)}
                       className={`flex min-h-[4.75rem] min-w-0 flex-col gap-0.5 border-r border-line p-0.5 text-left last:border-r-0 ${
                         isSelected
                           ? 'bg-surface-2 outline outline-1 -outline-offset-1 outline-neutral-400'
                           : ''
-                      } ${inMonth ? '' : 'opacity-40'}`}
+                      } ${inMonth ? '' : 'opacity-60'}`}
                     >
+                      <span className="sr-only">
+                        {cellFmt.format(dayStart(day))}
+                        {isToday ? ', hoy' : ''}
+                        {items.length ? `, ${plural(items.length, 'cosa')}:` : ''}
+                      </span>
                       <span
+                        aria-hidden="true"
                         className={`font-cond flex h-5 min-w-5 items-center justify-center self-start rounded-xs px-1 text-[0.8125rem] font-bold ${
                           isToday ? 'bg-accent text-ink' : 'text-neutral-300'
                         }`}

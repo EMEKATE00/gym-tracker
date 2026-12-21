@@ -120,9 +120,11 @@ export default function ExerciseBlock({
                 type="button"
                 onClick={() => onEditSet(s)}
                 className="flex min-h-12 w-full items-center gap-3 px-4 text-left active:bg-surface-2"
-                aria-label={`Editar serie ${i + 1}`}
               >
-                <span className="label w-6 text-neutral-600">{String(i + 1).padStart(2, '0')}</span>
+                <span className="sr-only">Editar serie {i + 1}:</span>
+                <span aria-hidden="true" className="label w-6 text-neutral-600">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
                 <span className="font-cond flex flex-1 items-baseline text-[1.4rem] font-bold">
                   {measure === 'reps' ? (
                     <>
@@ -180,12 +182,12 @@ export default function ExerciseBlock({
                 onCustomAdd(firstSetFromTarget());
               }
             }}
-            aria-label={`Añadir serie a ${name}`}
           >
             <PlusIcon className="size-5 shrink-0" />
             <span className="flex flex-col items-start leading-tight">
               <span>
                 {sets.length === 0 ? 'Apuntar primera serie' : `Apuntar serie ${sets.length + 1}`}
+                <span className="sr-only"> de {name}</span>
               </span>
               {suggestion && (
                 <span className="font-mono text-xs tracking-normal normal-case opacity-60">
@@ -197,13 +199,11 @@ export default function ExerciseBlock({
             </span>
           </Button>
           {suggestion && (
-            <Button
-              onClick={() => onCustomAdd(suggestion)}
-              aria-label={`Añadir serie con otros valores a ${name}`}
-              className="w-16 flex-col gap-0.5 px-0"
-            >
+            <Button onClick={() => onCustomAdd(suggestion)} className="w-16 flex-col gap-0.5 px-0">
               <PencilIcon className="size-[18px]" />
-              <span className="label text-[0.6rem] text-neutral-400">Otros</span>
+              <span className="label text-[0.6rem] text-neutral-400">
+                Otros<span className="sr-only"> valores para {name}</span>
+              </span>
             </Button>
           )}
         </div>

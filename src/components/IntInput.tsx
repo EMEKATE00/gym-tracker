@@ -35,7 +35,7 @@ export default function IntInput({ value, onChange, min = 1, max = 100, label }:
       onFocus={(e) => e.target.select()}
       onBlur={commit}
       onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-      className="font-cond min-h-11 w-14 rounded-sm border border-line-strong bg-black/40 text-center text-lg font-bold focus:border-white focus:outline-none"
+      className="font-cond min-h-11 w-14 rounded-sm border border-line-strong bg-black/40 text-center text-lg font-bold focus:border-accent focus:outline-none"
     />
   );
 }

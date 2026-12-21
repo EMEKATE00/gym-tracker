@@ -4,26 +4,28 @@ import BottomNav from './components/BottomNav';
 import RestTimerBar from './components/RestTimerBar';
 import ActiveWorkoutBar from './components/ActiveWorkoutBar';
 import WorkoutPage from './pages/WorkoutPage';
-import HistoryPage from './pages/HistoryPage';
-import WorkoutDetailPage from './pages/WorkoutDetailPage';
-import SettingsPage from './pages/SettingsPage';
-import CalendarPage from './pages/CalendarPage';
-import MoneyPage from './pages/MoneyPage';
-import WellbeingPage from './pages/WellbeingPage';
-import GoalsPage from './pages/GoalsPage';
-import SearchPage from './pages/SearchPage';
-import ExercisesPage from './pages/ExercisesPage';
-import RoutinesPage from './pages/RoutinesPage';
-import RoutineEditorPage from './pages/RoutineEditorPage';
-import TemplatePage from './pages/TemplatePage';
-import RoutineBuilderPage from './pages/RoutineBuilderPage';
-import DietPage from './pages/DietPage';
-import TargetsPage from './pages/TargetsPage';
-import RecipesPage from './pages/RecipesPage';
-import RecipeDetailPage from './pages/RecipeDetailPage';
-import FoodsPage from './pages/FoodsPage';
 
-// Recharts is the heaviest dependency: load it only when opening Progreso.
+// Only the home screen is in the main bundle; every other screen loads when first opened
+// (from the offline cache, so it is instant). Recharts, the heaviest dependency, lives with
+// Progreso.
+const HistoryPage = lazy(() => import('./pages/HistoryPage'));
+const WorkoutDetailPage = lazy(() => import('./pages/WorkoutDetailPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const CalendarPage = lazy(() => import('./pages/CalendarPage'));
+const MoneyPage = lazy(() => import('./pages/MoneyPage'));
+const WellbeingPage = lazy(() => import('./pages/WellbeingPage'));
+const GoalsPage = lazy(() => import('./pages/GoalsPage'));
+const SearchPage = lazy(() => import('./pages/SearchPage'));
+const ExercisesPage = lazy(() => import('./pages/ExercisesPage'));
+const RoutinesPage = lazy(() => import('./pages/RoutinesPage'));
+const RoutineEditorPage = lazy(() => import('./pages/RoutineEditorPage'));
+const TemplatePage = lazy(() => import('./pages/TemplatePage'));
+const RoutineBuilderPage = lazy(() => import('./pages/RoutineBuilderPage'));
+const DietPage = lazy(() => import('./pages/DietPage'));
+const TargetsPage = lazy(() => import('./pages/TargetsPage'));
+const RecipesPage = lazy(() => import('./pages/RecipesPage'));
+const RecipeDetailPage = lazy(() => import('./pages/RecipeDetailPage'));
+const FoodsPage = lazy(() => import('./pages/FoodsPage'));
 const ProgressPage = lazy(() => import('./pages/ProgressPage'));
 
 export default function App() {

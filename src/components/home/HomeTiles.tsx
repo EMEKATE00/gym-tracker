@@ -53,7 +53,7 @@ function WeekTile({ data, now }: { data: TrainingData; now: number }) {
   const goal = data.routines[0]?.days.length ?? 3;
   const streak = weekStreak(data.workouts, data.sets, now);
   return (
-    <Link to="/historial" className={`${tile} col-span-2`} aria-label="Esta semana: ver historial">
+    <Link to="/historial" className={`${tile} col-span-2`}>
       <Head>Semana {isoWeek(now)}</Head>
       <div className="mt-2 flex items-end justify-between gap-3">
         <p className="font-display text-[2.6rem] leading-none">
@@ -102,7 +102,7 @@ function FoodTile({ now }: { now: number }) {
   if (!entries || !loaded) return <div className={`${tile} h-48`} aria-hidden="true" />;
   const eaten = totalOf(entries);
   return (
-    <Link to="/dieta" className={tile} aria-label="Dieta de hoy">
+    <Link to="/dieta" className={tile}>
       <Head>Dieta</Head>
       {targets ? (
         <>
@@ -153,11 +153,7 @@ function MoneyTile({ now }: { now: number }) {
   const spentToday = totals(txs.filter((t) => t.day === today)).expense;
   const m = totals(txs);
   return (
-    <Link
-      to="/calendario/gastos"
-      className={tile}
-      aria-label={`Gastado hoy ${formatEuros(spentToday)}. Ver gastos`}
-    >
+    <Link to="/calendario/gastos" className={tile}>
       <Head>Gastos</Head>
       <p className="label mt-3 text-neutral-500">Hoy</p>
       <p className="font-display mt-1 text-[2.1rem] leading-none break-all">
@@ -183,11 +179,7 @@ function BodyTile() {
   if (!counts) return <div className={`${tile} row-span-2`} aria-hidden="true" />;
   const top = [...MUSCLES].filter((m) => counts[m] > 0).sort((a, b) => counts[b] - counts[a]);
   return (
-    <Link
-      to="/progreso?tab=muscles"
-      className={`${tile} row-span-2`}
-      aria-label="Tu cuerpo esta semana"
-    >
+    <Link to="/progreso?tab=muscles" className={`${tile} row-span-2`}>
       <Head>Cuerpo · 7 días</Head>
       {/* Decorative here: the map's own taps would fight with the link. */}
       <div className="pointer-events-none mt-2 flex-1" aria-hidden="true">
@@ -233,7 +225,7 @@ function Sparkline({ points }: { points: { date: number; kg: number }[] }) {
 function WeightTile({ data }: { data: TrainingData }) {
   const weight = weightTrend(data.bodyLogs);
   return (
-    <Link to="/progreso?tab=body" className={tile} aria-label="Peso corporal">
+    <Link to="/progreso?tab=body" className={tile}>
       <Head>Peso</Head>
       {weight ? (
         <>

@@ -27,7 +27,7 @@ function CheckMark({ checked }: { checked: boolean }) {
     <span
       aria-hidden="true"
       className={`flex size-6 shrink-0 items-center justify-center rounded-xs border text-sm ${
-        checked ? 'border-white bg-white text-ink' : 'border-neutral-600'
+        checked ? 'border-accent bg-accent text-ink' : 'border-neutral-600'
       }`}
     >
       {checked ? '✓' : ''}
@@ -112,7 +112,9 @@ export default function ExercisePicker({ onConfirm, onClose, usedIds = [] }: Pro
             type="button"
             onClick={() => setGroup(g)}
             className={`label min-h-10 shrink-0 rounded-sm border px-3 ${
-              group === g ? 'border-white bg-white text-ink' : 'border-line-strong text-neutral-400'
+              group === g
+                ? 'border-accent bg-accent text-ink'
+                : 'border-line-strong text-neutral-400'
             }`}
           >
             {g ?? 'Todos'}

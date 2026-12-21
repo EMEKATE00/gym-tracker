@@ -53,32 +53,37 @@ function TargetRow({
           <MoreIcon className="size-5" />
         </button>
       </div>
-      <div className="label mt-1 flex items-center gap-2 text-neutral-500">
-        <span>Series</span>
-        <IntInput
-          label={`Series de ${name}`}
-          value={target.sets}
-          max={20}
-          onChange={(sets) => onChange({ ...target, sets })}
-        />
-        <span className="ml-2">{unit}</span>
-        <IntInput
-          label={`${unit} mínimo de ${name}`}
-          value={target.repsMin}
-          max={max}
-          onChange={(repsMin) =>
-            onChange({ ...target, repsMin, repsMax: Math.max(repsMin, target.repsMax) })
-          }
-        />
-        <span>–</span>
-        <IntInput
-          label={`${unit} máximo de ${name}`}
-          value={target.repsMax}
-          max={max}
-          onChange={(repsMax) =>
-            onChange({ ...target, repsMax, repsMin: Math.min(repsMax, target.repsMin) })
-          }
-        />
+      {/* Two groups that wrap as a whole on narrow screens (iPhone SE). */}
+      <div className="label mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-neutral-500">
+        <span className="inline-flex items-center gap-2">
+          <span>Series</span>
+          <IntInput
+            label={`Series de ${name}`}
+            value={target.sets}
+            max={20}
+            onChange={(sets) => onChange({ ...target, sets })}
+          />
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span>{unit}</span>
+          <IntInput
+            label={`${unit} mínimo de ${name}`}
+            value={target.repsMin}
+            max={max}
+            onChange={(repsMin) =>
+              onChange({ ...target, repsMin, repsMax: Math.max(repsMin, target.repsMax) })
+            }
+          />
+          <span>–</span>
+          <IntInput
+            label={`${unit} máximo de ${name}`}
+            value={target.repsMax}
+            max={max}
+            onChange={(repsMax) =>
+              onChange({ ...target, repsMax, repsMin: Math.min(repsMax, target.repsMin) })
+            }
+          />
+        </span>
       </div>
       <input
         type="text"
@@ -95,7 +100,7 @@ function TargetRow({
           else delete next.note;
           onChange(next);
         }}
-        className="mt-2 min-h-11 w-full rounded-sm border border-line bg-black/40 px-3 text-sm text-neutral-200 placeholder:text-neutral-600 focus:border-white focus:outline-none"
+        className="mt-2 min-h-11 w-full rounded-sm border border-line bg-black/40 px-3 text-sm text-neutral-200 placeholder:text-neutral-600 focus:border-accent focus:outline-none"
       />
       {menu && (
         <Modal title={name} onClose={() => setMenu(false)}>
@@ -172,23 +177,25 @@ function RoutineEditor({ initial }: { initial: Routine }) {
         />
       </label>
 
-      <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1" role="tablist">
-        {routine.days.map((d, i) => (
-          <button
-            key={i}
-            type="button"
-            role="tab"
-            aria-selected={i === dayIndex}
-            onClick={() => setDayIndex(i)}
-            className={`label min-h-10 shrink-0 rounded-sm border px-3 ${
-              i === dayIndex
-                ? 'border-white bg-white text-ink'
-                : 'border-line-strong text-neutral-400'
-            }`}
-          >
-            {d.name || `Día ${i + 1}`}
-          </button>
-        ))}
+      <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
+        <div className="flex gap-2" role="tablist" aria-label="Días de la rutina">
+          {routine.days.map((d, i) => (
+            <button
+              key={i}
+              type="button"
+              role="tab"
+              aria-selected={i === dayIndex}
+              onClick={() => setDayIndex(i)}
+              className={`label min-h-10 shrink-0 rounded-sm border px-3 ${
+                i === dayIndex
+                  ? 'border-accent bg-accent text-ink'
+                  : 'border-line-strong text-neutral-400'
+              }`}
+            >
+              {d.name || `Día ${i + 1}`}
+            </button>
+          ))}
+        </div>
         <button
           type="button"
           onClick={addDay}

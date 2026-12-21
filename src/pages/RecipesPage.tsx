@@ -91,7 +91,7 @@ export default function RecipesPage() {
             onClick={() => toggle(t.key)}
             className={`label min-h-10 shrink-0 rounded-sm border px-3 ${
               on.has(t.key)
-                ? 'border-white bg-white text-ink'
+                ? 'border-accent bg-accent text-ink'
                 : 'border-line-strong text-neutral-400'
             }`}
           >

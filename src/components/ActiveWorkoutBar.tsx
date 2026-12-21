@@ -28,7 +28,7 @@ export default function ActiveWorkoutBar() {
               <span className="relative inline-flex size-2.5 rounded-full bg-ink" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="label block text-neutral-600">
+              <span className="label block text-ink/70">
                 Entreno en curso · {formatDuration(now - active.date)}
               </span>
               <span className="font-cond block truncate text-lg leading-tight font-bold">

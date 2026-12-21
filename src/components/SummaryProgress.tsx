@@ -122,7 +122,7 @@ export default function SummaryProgress() {
           <p className="font-cond text-lg leading-tight font-bold uppercase">
             {streak === 1 ? 'semana seguida' : 'semanas seguidas'} entrenando
           </p>
-          <p className="mt-1 text-sm text-neutral-600">
+          <p className="mt-1 text-sm text-ink/75">
             Media de {formatNumber(avgPerWeek)} entrenos por semana (últimas 11 semanas)
           </p>
         </div>

@@ -133,7 +133,11 @@ export function goalStatus(
 
   if (goal.kind === 'bodyweight') {
     const current = latestWeight(data.bodyLogs);
-    const start = goal.startValue ?? current ?? goal.target;
+    // Set without any weight logged: start from the first weight logged after it.
+    const firstAfter = [...data.bodyLogs]
+      .filter((l) => l.date >= goal.createdAt)
+      .sort((a, b) => a.date - b.date)[0]?.bodyWeightKg;
+    const start = goal.startValue ?? firstAfter ?? current ?? goal.target;
     const losing = goal.target <= start;
     const done = current !== null && (losing ? current <= goal.target : current >= goal.target);
     const span = Math.abs(start - goal.target) || 1;

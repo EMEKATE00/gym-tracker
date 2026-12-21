@@ -46,7 +46,7 @@ export default function HistoryPage() {
                     {workout.title ?? 'Entreno libre'}
                   </p>
                   {inProgress && (
-                    <span className="label mt-1 inline-block bg-white px-1.5 py-px text-ink">
+                    <span className="label mt-1 inline-block bg-accent px-1.5 py-px text-ink">
                       En curso
                     </span>
                   )}

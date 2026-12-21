@@ -87,7 +87,7 @@ function Switch({
       </span>
       <span
         className={`relative h-7 w-12 shrink-0 rounded-sm border transition-colors ${
-          checked ? 'border-white bg-white' : 'border-line-strong bg-transparent'
+          checked ? 'border-accent bg-accent' : 'border-line-strong bg-transparent'
         }`}
       >
         <span
@@ -286,10 +286,28 @@ export default function SettingsPage() {
           <p>
             La copia
             {pendingImport.exportedAt ? ` del ${formatDate(pendingImport.exportedAt)}` : ''}{' '}
-            contiene {pendingImport.workouts.length} entrenos, {pendingImport.sets.length} series,{' '}
-            {pendingImport.exercises.length} ejercicios y {pendingImport.bodyLogs.length} registros
-            de peso.
+            contiene:
           </p>
+          <ul className="mt-2 list-disc pl-5 text-neutral-300">
+            <li>
+              {plural(pendingImport.workouts.length, 'entreno')},{' '}
+              {plural(pendingImport.sets.length, 'serie')} y{' '}
+              {plural(pendingImport.exercises.length, 'ejercicio')}
+            </li>
+            <li>
+              {plural(pendingImport.routines.length, 'rutina')} y{' '}
+              {plural(pendingImport.bodyLogs.length, 'registro', 'registros')} de peso
+            </li>
+            <li>{plural(pendingImport.mealEntries.length, 'comida')} en el diario de dieta</li>
+            <li>
+              {plural(pendingImport.events.length, 'cosa', 'cosas')} en la agenda y{' '}
+              {plural(pendingImport.transactions.length, 'movimiento')} de dinero
+            </li>
+            <li>
+              {plural(pendingImport.journal.length, 'día', 'días')} de diario y{' '}
+              {plural(pendingImport.goals.length, 'meta')}
+            </li>
+          </ul>
           <p className="mt-2 font-semibold text-red-300">
             Se borrarán todos los datos actuales de este dispositivo y se reemplazarán por los de la
             copia.

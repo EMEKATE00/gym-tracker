@@ -112,7 +112,7 @@ export default function QuantityForm({
               onClick={() => setMeal(key)}
               className={`label min-h-10 rounded-sm border px-3 ${
                 meal === key
-                  ? 'border-white bg-white text-ink'
+                  ? 'border-accent bg-accent text-ink'
                   : 'border-line-strong text-neutral-400'
               }`}
             >

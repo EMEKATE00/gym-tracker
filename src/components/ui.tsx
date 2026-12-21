@@ -187,7 +187,7 @@ export function ChoiceCard({
       <span className="min-w-0 flex-1">
         <span className="font-cond block text-lg leading-tight font-bold">{title}</span>
         {hint && (
-          <span className={`block text-sm ${selected ? 'text-neutral-600' : 'text-neutral-400'}`}>
+          <span className={`block text-sm ${selected ? 'text-ink/75' : 'text-neutral-400'}`}>
             {hint}
           </span>
         )}

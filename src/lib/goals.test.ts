@@ -80,6 +80,14 @@ describe('body weight goals', () => {
       NOW,
     );
     expect([gain.title, gain.done, gain.progress]).toEqual(['Subir a 70 kg', true, 1]);
+    // Set before any weight was logged: progress counts from the first weight after it.
+    const later = goalStatus(
+      goal({ kind: 'bodyweight', target: 75, createdAt: 1500 }),
+      { ...empty, bodyLogs: logs(90, 80, 79, 78) }, // dates 0, 1000, 2000, 3000
+      exercises,
+      NOW,
+    );
+    expect(later.progress).toBeCloseTo(0.25); // 79 → 78 of 79 → 75
     const none = goalStatus(goal({ kind: 'bodyweight', target: 75 }), empty, exercises, NOW);
     expect([none.currentText, none.remainingText]).toEqual(['—', 'Apunta tu peso']);
   });
