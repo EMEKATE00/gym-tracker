@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import MoneyEditor from '../components/money/MoneyEditor';
 import { SectionTabs } from '../components/SectionHeader';
@@ -7,7 +8,7 @@ import { Button, Segmented, SectionTitle } from '../components/ui';
 import { db } from '../db/db';
 import type { MoneyKind, Transaction } from '../db/types';
 import { useNow } from '../hooks/useNow';
-import { dayKey, dayLabel, dayStart } from '../lib/days';
+import { dayKey, dayLabel, dayStart, isDayString } from '../lib/days';
 import {
   categoryLabel,
   dailyExpenses,
@@ -40,8 +41,11 @@ function periodLabel(period: Period, range: Range, today: string): string {
 export default function MoneyPage() {
   const now = useNow(60_000);
   const today = dayKey(now);
-  const [period, setPeriod] = useState<Period>('month');
-  const [anchor, setAnchor] = useState(today);
+  // ?dia=YYYY-MM-DD opens that day (search results link here).
+  const [params] = useSearchParams();
+  const linked = params.get('dia');
+  const [period, setPeriod] = useState<Period>(isDayString(linked) ? 'day' : 'month');
+  const [anchor, setAnchor] = useState(isDayString(linked) ? linked : today);
   const [editing, setEditing] = useState<{ tx?: Transaction; kind?: MoneyKind } | null>(null);
 
   const range = periodRange(period, anchor);

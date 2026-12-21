@@ -12,10 +12,11 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import HomeTiles from '../components/home/HomeTiles';
 import QuickActions from '../components/home/QuickActions';
 import TodayHero from '../components/home/TodayHero';
+import TodayCheckin from '../components/home/TodayCheckin';
 import NotesField from '../components/NotesField';
 import TodayAgenda from '../components/calendar/TodayAgenda';
 import WorkoutEditor from '../components/WorkoutEditor';
-import { SettingsIcon, TimerIcon } from '../components/icons';
+import { SearchIcon, SettingsIcon, TimerIcon } from '../components/icons';
 import { Button, PageHeader } from '../components/ui';
 
 function ActiveWorkout({ workout }: { workout: Workout }) {
@@ -127,9 +128,17 @@ export default function WorkoutPage() {
         subtitle={`${formatLongDate(now)} · semana ${isoWeek(now)}`}
         action={<SettingsLink />}
       />
+      <Link
+        to="/buscar"
+        className="mb-4 -mt-2 flex min-h-11 items-center gap-2 rounded-sm border border-line bg-surface px-3 text-neutral-500 active:bg-surface-2"
+      >
+        <SearchIcon className="size-[18px]" />
+        <span>Buscar en todo…</span>
+      </Link>
       <TodayHero />
       <QuickActions now={now} />
       <TodayAgenda now={now} />
+      <TodayCheckin now={now} />
       <HomeTiles now={now} />
     </>
   );

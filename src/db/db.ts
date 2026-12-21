@@ -3,6 +3,8 @@ import type {
   BodyLog,
   CalendarEvent,
   Transaction,
+  JournalEntry,
+  Goal,
   Exercise,
   Food,
   MealEntry,
@@ -25,6 +27,8 @@ export class GymDB extends Dexie {
   settings!: EntityTable<Setting, 'key'>;
   events!: EntityTable<CalendarEvent, 'id'>;
   transactions!: EntityTable<Transaction, 'id'>;
+  journal!: EntityTable<JournalEntry, 'day'>;
+  goals!: EntityTable<Goal, 'id'>;
 
   constructor(name = 'gym-tracker') {
     super(name);
@@ -104,6 +108,9 @@ export class GymDB extends Dexie {
 
     // v8: manual expenses and income.
     this.version(8).stores({ transactions: '++id, day, kind' });
+
+    // v9: wellbeing journal (one entry per day) and goals.
+    this.version(9).stores({ journal: 'day', goals: '++id' });
 
     this.on('populate', (tx) => {
       void tx.table('exercises').bulkAdd(seedExercises());

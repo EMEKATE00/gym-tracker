@@ -23,6 +23,7 @@ const SECTIONS = {
     tabs: [
       { to: '/calendario', label: 'Calendario' },
       { to: '/calendario/gastos', label: 'Gastos' },
+      { to: '/calendario/bienestar', label: 'Bienestar' },
     ],
   },
 } as const;

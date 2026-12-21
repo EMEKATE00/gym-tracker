@@ -3,6 +3,10 @@ import {
   type BodyLog,
   type CalendarEvent,
   type Transaction,
+  type JournalEntry,
+  type Goal,
+  GOAL_KINDS,
+  GOAL_METRICS,
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
   EVENT_CATEGORIES,
@@ -24,7 +28,7 @@ import { musclesForExercise } from '../db/exerciseMuscles';
 import { isMuscle, type Muscle } from './muscles';
 
 export const BACKUP_APP_ID = 'gym-tracker';
-export const BACKUP_FORMAT_VERSION = 7;
+export const BACKUP_FORMAT_VERSION = 8;
 
 export interface BackupData {
   app: typeof BACKUP_APP_ID;
@@ -44,6 +48,9 @@ export interface BackupData {
   events: CalendarEvent[];
   /** Since format 7. */
   transactions: Transaction[];
+  /** Since format 8. */
+  journal: JournalEntry[];
+  goals: Goal[];
 }
 
 export type ValidationResult = { ok: true; data: BackupData } | { ok: false; error: string };
@@ -369,6 +376,63 @@ export function validateBackup(input: unknown): ValidationResult {
           });
     assertUniqueIds(transactions, 'movimientos');
 
+    // Wellbeing journal and goals were added in format 8.
+    const scale = (v: unknown) => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 5;
+    const journal =
+      input.journal === undefined
+        ? []
+        : list(input, 'journal', 'diario de bienestar', (o): JournalEntry | null => {
+            if (!isDay(o.day) || !isNum(o.updatedAt)) return null;
+            const e: JournalEntry = { day: o.day, updatedAt: o.updatedAt };
+            if (o.mood !== undefined && o.mood !== null) {
+              if (!scale(o.mood)) return null;
+              e.mood = o.mood as number;
+            }
+            if (o.energy !== undefined && o.energy !== null) {
+              if (!scale(o.energy)) return null;
+              e.energy = o.energy as number;
+            }
+            if (o.sleepHours !== undefined && o.sleepHours !== null) {
+              if (!isNum(o.sleepHours) || o.sleepHours < 0 || o.sleepHours > 24) return null;
+              e.sleepHours = o.sleepHours;
+            }
+            if (typeof o.note === 'string' && o.note) e.note = o.note;
+            return e;
+          });
+    if (new Set(journal.map((e) => e.day)).size !== journal.length) {
+      throw new InvalidBackup('El diario de bienestar tiene días repetidos.');
+    }
+    const goals =
+      input.goals === undefined
+        ? []
+        : list(input, 'goals', 'metas', (o): Goal | null => {
+            if (!isId(o.id) || !isDay(o.startDay) || !isNum(o.createdAt)) return null;
+            if (!GOAL_KINDS.includes(o.kind as Goal['kind'])) return null;
+            if (!isNum(o.target) || o.target <= 0) return null;
+            const g: Goal = {
+              id: o.id,
+              kind: o.kind as Goal['kind'],
+              target: o.target,
+              startDay: o.startDay,
+              createdAt: o.createdAt,
+            };
+            if (g.kind === 'lift') {
+              if (!isId(o.exerciseId)) return null;
+              if (!GOAL_METRICS.includes(o.metric as NonNullable<Goal['metric']>)) return null;
+              g.exerciseId = o.exerciseId;
+              g.metric = o.metric as Goal['metric'];
+            }
+            if (isNum(o.startValue)) g.startValue = o.startValue;
+            if (isDay(o.deadline)) g.deadline = o.deadline;
+            return g;
+          });
+    assertUniqueIds(goals, 'metas');
+
+    const liveGoals = goals.filter(
+      (g) => g.exerciseId === undefined || exerciseIds.has(g.exerciseId),
+    );
+    goals.splice(0, goals.length, ...liveGoals);
+
     const orphan = sets.find((s) => !exerciseIds.has(s.exerciseId) || !workoutIds.has(s.workoutId));
     if (orphan) {
       throw new InvalidBackup(`La serie ${orphan.id} apunta a un ejercicio o entreno inexistente.`);
@@ -390,6 +454,8 @@ export function validateBackup(input: unknown): ValidationResult {
         settings,
         events,
         transactions,
+        journal,
+        goals,
       },
     };
   } catch (e) {

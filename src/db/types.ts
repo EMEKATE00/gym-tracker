@@ -221,3 +221,43 @@ export interface Transaction {
   note?: string;
   createdAt: number;
 }
+
+/** One line a day about how you feel. Keyed by day. */
+export interface JournalEntry {
+  /** "YYYY-MM-DD". */
+  day: string;
+  /** 1–5. */
+  mood?: number;
+  /** 1–5. */
+  energy?: number;
+  /** Hours slept the night before, in 0.5 steps. */
+  sleepHours?: number;
+  note?: string;
+  updatedAt: number;
+}
+
+export const GOAL_KINDS = ['lift', 'bodyweight', 'savings', 'workouts'] as const;
+export type GoalKind = (typeof GOAL_KINDS)[number];
+/** What a lift goal measures, by kind of exercise. */
+export const GOAL_METRICS = ['maxWeight', 'maxReps', 'maxSeconds', 'maxMeters'] as const;
+export type GoalMetric = (typeof GOAL_METRICS)[number];
+
+/** A target that fills itself from the data you already log. */
+export interface Goal {
+  id: number;
+  kind: GoalKind;
+  /**
+   * lift: kg, reps, seconds or meters (see `metric`); bodyweight: kg;
+   * savings: cents; workouts: number of workouts.
+   */
+  target: number;
+  exerciseId?: number;
+  metric?: GoalMetric;
+  /** Counting starts here (savings, workouts). */
+  startDay: string;
+  /** Where you were when you set it (lift record, body weight), for the progress bar. */
+  startValue?: number;
+  /** Optional "YYYY-MM-DD". */
+  deadline?: string;
+  createdAt: number;
+}

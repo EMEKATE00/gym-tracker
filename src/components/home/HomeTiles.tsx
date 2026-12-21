@@ -28,6 +28,7 @@ import {
   TargetIcon,
 } from '../icons';
 import { SectionTitle } from '../ui';
+import GoalsTile from './GoalsTile';
 
 const WEEKDAY_LETTERS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const NEGATIVE = '#eb6263';
@@ -295,7 +296,7 @@ const SHORTCUTS = [
   { to: '/ajustes/ejercicios', label: 'Ejercicios', Icon: DumbbellIcon },
   { to: '/dieta/recetas', label: 'Recetas', Icon: BookIcon },
   { to: '/dieta/alimentos', label: 'Alimentos', Icon: BasketIcon },
-  { to: '/dieta/objetivos', label: 'Objetivos', Icon: TargetIcon },
+  { to: '/metas', label: 'Metas', Icon: TargetIcon },
   { to: '/ajustes', label: 'Ajustes', Icon: SettingsIcon },
 ];
 
@@ -311,6 +312,7 @@ export default function HomeTiles({ now }: { now: number }) {
         <BodyTile />
         {data && <WeightTile data={data} />}
         {data && <LastTile data={data} />}
+        <GoalsTile now={now} />
       </section>
 
       <section className="mt-8" aria-label="Todo">

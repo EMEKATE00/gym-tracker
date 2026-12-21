@@ -48,8 +48,19 @@ _Coming soon._
   week or a month, with spending per day and per category. Amounts are stored in cents, so
   totals never drift. "Apuntar gasto" on the home screen logs an expense in a couple of taps,
   and each calendar day shows its money.
+- **Wellbeing journal** (Agenda → Bienestar, and "How are you today?" on the home screen):
+  mood and energy (1–5), hours slept and one line about the day, saved on every tap. A 30-day
+  heat map, and patterns found in your own data once there are enough days on each side (at
+  least 3): how sleep relates to strength (estimated 1RM vs your usual level per exercise),
+  training to mood, and sleep to energy. Shown as trends, not causes.
+- **Goals** that fill themselves from what you already log: a lift (heaviest set, most reps,
+  longest time or distance), body weight (to lose or gain), savings (income minus expenses since
+  the goal was set) or a number of workouts, with an optional deadline.
+- **Search everything** from the home screen: recipes (also by ingredient), exercises, routines,
+  foods, calendar items and notes, expenses, workouts and journal notes, accents ignored; each
+  result opens the right screen and day.
 - **Simple navigation**: one fixed bottom bar (Today · Training · Agenda · Diet · Progress); Training,
-  Agenda and Diet have tabs at the top (Routines | History; Calendar | Expenses; Diary | Recipes |
+  Agenda and Diet have tabs at the top (Routines | History; Calendar | Expenses | Wellbeing; Diary | Recipes |
   Foods | Targets). While a
   workout is running, a bar on every screen takes you back to it.
 - **Routine builder**: a short questionnaire (multiple choice) generates a routine for your goals —
@@ -99,7 +110,7 @@ _Coming soon._
   - Recent foods remember the last amount you logged, and you can copy the previous day.
 - **Custom exercises**: add, edit and delete (with a warning if they have recorded sets). Ships with
   ~80 common free-weight, machine, cable, conditioning and cardio, machine and cable exercises.
-- **Backups**: export/import all data (calendar and expenses included, backup format 7) as JSON (validated, with confirmation before overwriting) and
+- **Backups**: export/import all data (calendar, expenses, journal and goals included, backup format 8) as JSON (validated, with confirmation before overwriting) and
   export sets as CSV. Reminder if the last export is older than 14 days.
 - **Persistent storage** requested via `navigator.storage.persist()`; its status is shown in Settings.
 - **Installable & offline** thanks to a precaching service worker.

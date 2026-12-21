@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import EventEditor from '../components/calendar/EventEditor';
 import { SectionTabs } from '../components/SectionHeader';
 import MoneyDayRow from '../components/money/MoneyDayRow';
@@ -15,7 +16,7 @@ import {
 import { useCalendarData } from '../hooks/useCalendarData';
 import { useNow } from '../hooks/useNow';
 import { CATEGORY_META, monthGrid, occurrencesByDay, type Occurrence } from '../lib/calendar';
-import { dayKey, dayLabel, dayStart, shiftDay } from '../lib/days';
+import { dayKey, dayLabel, dayStart, isDayString, shiftDay } from '../lib/days';
 
 type View = 'month' | 'agenda';
 type Filter = EventCategory | 'all';
@@ -49,9 +50,12 @@ export default function CalendarPage() {
   const today = dayKey(now);
   const [view, setView] = useState<View>('month');
   const [filter, setFilter] = useState<Filter>('all');
-  const [selected, setSelected] = useState(today);
+  // ?dia=YYYY-MM-DD opens that day (search results link here).
+  const [params] = useSearchParams();
+  const linked = params.get('dia');
+  const [selected, setSelected] = useState(isDayString(linked) ? linked : today);
   const [shown, setShown] = useState(() => {
-    const d = new Date(now);
+    const d = new Date(isDayString(linked) ? dayStart(linked) : now);
     return { year: d.getFullYear(), month: d.getMonth() };
   });
   const [editing, setEditing] = useState<{ event?: CalendarEvent; day: string } | null>(null);

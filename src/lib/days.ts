@@ -30,6 +30,10 @@ export function dayLabel(day: string, today: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+/** A "YYYY-MM-DD" string, e.g. from a `?dia=` URL parameter. */
+export const isDayString = (v: unknown): v is string =>
+  typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(dayStart(v));
+
 /** Lowercase, without accents: for forgiving search. */
 export const normalize = (s: string) =>
   s

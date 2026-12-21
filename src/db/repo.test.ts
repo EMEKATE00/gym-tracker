@@ -345,6 +345,39 @@ describe('repo', () => {
     expect(await db.transactions.count()).toBe(2);
   });
 
+  it('merges journal changes per day and drops empty days', async () => {
+    await repo.saveJournal('2026-12-21', { mood: 4 }, 1);
+    await repo.saveJournal('2026-12-21', { sleepHours: 7.5, note: '  Bien ' }, 2);
+    expect(await db.journal.get('2026-12-21')).toEqual({
+      day: '2026-12-21',
+      mood: 4,
+      sleepHours: 7.5,
+      note: 'Bien',
+      updatedAt: 2,
+    });
+    await repo.saveJournal('2026-12-21', { mood: null, note: '' });
+    expect((await db.journal.get('2026-12-21'))!.mood).toBeUndefined();
+    await repo.saveJournal('2026-12-21', { sleepHours: null });
+    expect(await db.journal.count()).toBe(0);
+  });
+
+  it('keeps goals in the backup and removes them with their exercise', async () => {
+    const ex = await repo.addExercise('Mi press', 'Pecho');
+    await repo.addGoal({
+      kind: 'lift',
+      target: 100,
+      exerciseId: ex,
+      metric: 'maxWeight',
+      startDay: '2026-12-21',
+    });
+    await repo.addGoal({ kind: 'savings', target: 50000, startDay: '2026-12-21' });
+    await repo.saveJournal('2026-12-20', { energy: 3 });
+    const parsed = validateBackup(JSON.parse(JSON.stringify(await repo.exportAll(1))));
+    expect(parsed.ok && [parsed.data.goals.length, parsed.data.journal.length]).toEqual([2, 1]);
+    await repo.deleteExercise(ex);
+    expect((await db.goals.toArray()).map((g) => g.kind)).toEqual(['savings']);
+  });
+
   it('round-trips export and import', async () => {
     const id = await repo.startWorkout(1000);
     const ex = (await db.exercises.toCollection().first())!;

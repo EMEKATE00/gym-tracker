@@ -2,6 +2,8 @@ import { db as defaultDb, type GymDB } from './db';
 import type {
   CalendarEvent,
   Transaction,
+  JournalEntry,
+  Goal,
   BodyLog,
   Exercise,
   ExerciseTarget,
@@ -193,8 +195,10 @@ export function createRepo(db: GymDB) {
 
     /** Deletes the exercise, every set recorded for it and its place in workouts and routines. */
     async deleteExercise(id: number) {
-      await db.transaction('rw', [db.exercises, db.sets, db.workouts, db.routines], async () => {
+      const tables = [db.exercises, db.sets, db.workouts, db.routines, db.goals];
+      await db.transaction('rw', tables, async () => {
         await db.sets.where('exerciseId').equals(id).delete();
+        await db.goals.filter((g) => g.exerciseId === id).delete();
         await db.routines.toCollection().modify((r) => {
           for (const d of r.days) d.exercises = d.exercises.filter((t) => t.exerciseId !== id);
         });
@@ -424,6 +428,53 @@ export function createRepo(db: GymDB) {
       await db.transactions.delete(id);
     },
 
+    // Wellbeing journal
+    /** Merges a change into the day's entry; `null` clears a field. */
+    async saveJournal(
+      day: string,
+      patch: {
+        mood?: number | null;
+        energy?: number | null;
+        sleepHours?: number | null;
+        note?: string;
+      },
+      now = Date.now(),
+    ) {
+      await db.transaction('rw', db.journal, async () => {
+        const entry: JournalEntry = { ...((await db.journal.get(day)) ?? { day }), updatedAt: now };
+        for (const key of ['mood', 'energy', 'sleepHours'] as const) {
+          if (patch[key] === null) delete entry[key];
+          else if (patch[key] !== undefined) entry[key] = patch[key];
+        }
+        if (patch.note !== undefined) {
+          if (patch.note.trim()) entry.note = patch.note.trim();
+          else delete entry.note;
+        }
+        const empty =
+          entry.mood === undefined &&
+          entry.energy === undefined &&
+          entry.sleepHours === undefined &&
+          entry.note === undefined;
+        if (empty) await db.journal.delete(day);
+        else await db.journal.put(entry);
+      });
+    },
+
+    // Goals
+    async addGoal(g: Omit<Goal, 'id' | 'createdAt'>, now = Date.now()) {
+      return db.goals.add({ ...g, createdAt: now } as Goal);
+    },
+
+    async updateGoal(id: number, g: Omit<Goal, 'id' | 'createdAt'>) {
+      const old = await db.goals.get(id);
+      if (!old) return;
+      await db.goals.put({ ...g, id, createdAt: old.createdAt } as Goal);
+    },
+
+    async deleteGoal(id: number) {
+      await db.goals.delete(id);
+    },
+
     /** Ticks or unticks a task on one day (each occurrence of a repeating task separately). */
     async toggleEventDone(id: number, day: string) {
       await db.transaction('rw', db.events, async () => {
@@ -448,6 +499,8 @@ export function createRepo(db: GymDB) {
         db.settings,
         db.events,
         db.transactions,
+        db.journal,
+        db.goals,
       ];
       return db.transaction('r', tables, async () => ({
         app: BACKUP_APP_ID,
@@ -463,6 +516,8 @@ export function createRepo(db: GymDB) {
         settings: await db.settings.toArray(),
         events: await db.events.toArray(),
         transactions: await db.transactions.toArray(),
+        journal: await db.journal.toArray(),
+        goals: await db.goals.toArray(),
       }));
     },
 
@@ -479,6 +534,8 @@ export function createRepo(db: GymDB) {
         db.settings,
         db.events,
         db.transactions,
+        db.journal,
+        db.goals,
       ];
       await db.transaction('rw', tables, async () => {
         await Promise.all(tables.map((t) => t.clear()));
@@ -492,6 +549,8 @@ export function createRepo(db: GymDB) {
         await db.bodyLogs.bulkAdd(data.bodyLogs);
         await db.events.bulkAdd(data.events);
         await db.transactions.bulkAdd(data.transactions);
+        await db.journal.bulkAdd(data.journal);
+        await db.goals.bulkAdd(data.goals);
       });
     },
   };

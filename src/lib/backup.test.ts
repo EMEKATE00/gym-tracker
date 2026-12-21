@@ -145,6 +145,61 @@ describe('money (format 7)', () => {
   });
 });
 
+describe('journal and goals (format 8)', () => {
+  const v8 = () => ({
+    ...valid(),
+    formatVersion: 8,
+    journal: [{ day: '2026-12-21', mood: 4, sleepHours: 7.5, note: 'Bien', updatedAt: 1 }],
+    goals: [
+      {
+        id: 1,
+        kind: 'lift',
+        target: 100,
+        exerciseId: 1,
+        metric: 'maxWeight',
+        startDay: '2026-12-01',
+        startValue: 80,
+        createdAt: 1,
+      },
+      {
+        id: 2,
+        kind: 'lift',
+        target: 100,
+        exerciseId: 99,
+        metric: 'maxWeight',
+        startDay: '2026-12-01',
+        createdAt: 1,
+      },
+      {
+        id: 3,
+        kind: 'workouts',
+        target: 12,
+        startDay: '2026-12-01',
+        deadline: '2026-12-31',
+        createdAt: 1,
+      },
+    ],
+  });
+  it('accepts them and drops goals of missing exercises', () => {
+    const res = validateBackup(v8());
+    expect(res.ok && res.data.journal[0]).toMatchObject({ mood: 4, sleepHours: 7.5 });
+    expect(res.ok && res.data.goals.map((g) => g.id)).toEqual([1, 3]);
+    const old = validateBackup(valid());
+    expect(old.ok && [old.data.goals, old.data.journal]).toEqual([[], []]);
+  });
+  it('rejects bad values', () => {
+    const a = v8();
+    a.journal[0]!.mood = 7;
+    expect(validateBackup(a).ok).toBe(false);
+    const b = v8();
+    b.journal.push({ ...b.journal[0]! });
+    expect(validateBackup(b).ok).toBe(false);
+    const c = v8();
+    c.goals[0]!.metric = 'maxCats';
+    expect(validateBackup(c).ok).toBe(false);
+  });
+});
+
 describe('parseBackup', () => {
   it('reports invalid JSON', () => {
     expect(parseBackup('{nope')).toEqual({ ok: false, error: 'El archivo no es un JSON válido.' });

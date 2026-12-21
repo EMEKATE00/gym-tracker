@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
@@ -45,7 +46,12 @@ const RANGES = [
 type Range = (typeof RANGES)[number]['value'];
 
 export default function ExerciseProgress() {
-  const [selected, setSelected] = useState<number | null>(null);
+  // ?ex=<id> preselects an exercise (search results link here).
+  const [params] = useSearchParams();
+  const [selected, setSelected] = useState<number | null>(() => {
+    const id = Number(params.get('ex'));
+    return Number.isInteger(id) && id > 0 ? id : null;
+  });
   const [metric, setMetric] = useState<MetricKey | null>(null);
   const [range, setRange] = useState<Range>('all');
   const now = useNow(60 * 60_000);
