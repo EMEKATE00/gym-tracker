@@ -102,11 +102,14 @@ body {
   padding-right: env(safe-area-inset-right);
 }
 
-/* iOS zooms into inputs with font-size < 16px */
-input,
-select,
-textarea {
-  font-size: 16px;
+/* iOS zooms into inputs with font-size < 16px. In the base layer so that a bigger
+   text-* utility (e.g. the money amount) still wins. */
+@layer base {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 button {

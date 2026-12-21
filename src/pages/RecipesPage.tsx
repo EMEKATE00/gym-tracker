@@ -108,7 +108,7 @@ export default function RecipesPage() {
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as Sort)}
-            className="min-h-10 rounded-sm border border-line-strong bg-black/40 px-2 font-mono text-xs text-neutral-100 uppercase"
+            className="min-h-10 rounded-sm border border-line-strong bg-black/40 px-2 font-mono text-base text-neutral-100 uppercase"
           >
             {SORTS.map((s) => (
               <option key={s.value} value={s.value}>

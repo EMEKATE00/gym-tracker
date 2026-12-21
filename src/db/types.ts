@@ -193,3 +193,31 @@ export interface CalendarEvent {
   notes?: string;
   createdAt: number;
 }
+
+export const EXPENSE_CATEGORIES = [
+  'comida',
+  'super',
+  'transporte',
+  'ocio',
+  'casa',
+  'salud',
+  'ropa',
+  'otro',
+] as const;
+export const INCOME_CATEGORIES = ['nomina', 'extra', 'regalo', 'otro'] as const;
+export type MoneyKind = 'expense' | 'income';
+export type MoneyCategory =
+  (typeof EXPENSE_CATEGORIES)[number] | (typeof INCOME_CATEGORIES)[number];
+
+/** A manual money movement (no bank connection). */
+export interface Transaction {
+  id: number;
+  /** "YYYY-MM-DD". */
+  day: string;
+  kind: MoneyKind;
+  /** Always positive, in cents (avoids rounding errors). */
+  cents: number;
+  category: MoneyCategory;
+  note?: string;
+  createdAt: number;
+}

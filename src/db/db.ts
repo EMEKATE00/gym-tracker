@@ -2,6 +2,7 @@ import Dexie, { type EntityTable, type Table } from 'dexie';
 import type {
   BodyLog,
   CalendarEvent,
+  Transaction,
   Exercise,
   Food,
   MealEntry,
@@ -23,6 +24,7 @@ export class GymDB extends Dexie {
   mealEntries!: EntityTable<MealEntry, 'id'>;
   settings!: EntityTable<Setting, 'key'>;
   events!: EntityTable<CalendarEvent, 'id'>;
+  transactions!: EntityTable<Transaction, 'id'>;
 
   constructor(name = 'gym-tracker') {
     super(name);
@@ -99,6 +101,9 @@ export class GymDB extends Dexie {
 
     // v7: a general-purpose calendar (events, tasks, notes).
     this.version(7).stores({ events: '++id, date, category' });
+
+    // v8: manual expenses and income.
+    this.version(8).stores({ transactions: '++id, day, kind' });
 
     this.on('populate', (tx) => {
       void tx.table('exercises').bulkAdd(seedExercises());

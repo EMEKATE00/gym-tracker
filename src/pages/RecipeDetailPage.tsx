@@ -241,7 +241,7 @@ function NoteField({ initial, onSave }: { initial: string; onSave: (note: string
       maxLength={300}
       placeholder="Notas: qué cambiarías, con qué la acompañas…"
       aria-label="Notas de la receta"
-      className="mt-2 w-full resize-none rounded-sm border border-line-strong bg-black/40 p-3 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-white focus:outline-none"
+      className="mt-2 w-full resize-none rounded-sm border border-line-strong bg-black/40 p-3 text-base text-neutral-100 placeholder:text-neutral-600 focus:border-accent focus:outline-none"
     />
   );
 }

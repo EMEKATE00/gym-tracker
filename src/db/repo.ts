@@ -1,6 +1,7 @@
 import { db as defaultDb, type GymDB } from './db';
 import type {
   CalendarEvent,
+  Transaction,
   BodyLog,
   Exercise,
   ExerciseTarget,
@@ -34,6 +35,17 @@ function clean(e: Omit<CalendarEvent, 'id' | 'createdAt'>) {
   if (e.doneDates?.length) out.doneDates = e.doneDates;
   if (e.repeat && e.repeat !== 'none') out.repeat = e.repeat;
   if (e.notes?.trim()) out.notes = e.notes.trim();
+  return out;
+}
+
+function cleanTx(t: Omit<Transaction, 'id' | 'createdAt'>) {
+  const out: Omit<Transaction, 'id' | 'createdAt'> = {
+    day: t.day,
+    kind: t.kind,
+    cents: Math.round(t.cents),
+    category: t.category,
+  };
+  if (t.note?.trim()) out.note = t.note.trim();
   return out;
 }
 
@@ -397,6 +409,21 @@ export function createRepo(db: GymDB) {
       await db.events.delete(id);
     },
 
+    // Money
+    async addTransaction(t: Omit<Transaction, 'id' | 'createdAt'>, now = Date.now()) {
+      return db.transactions.add({ ...cleanTx(t), createdAt: now } as Transaction);
+    },
+
+    async updateTransaction(id: number, t: Omit<Transaction, 'id' | 'createdAt'>) {
+      const old = await db.transactions.get(id);
+      if (!old) return;
+      await db.transactions.put({ ...cleanTx(t), id, createdAt: old.createdAt } as Transaction);
+    },
+
+    async deleteTransaction(id: number) {
+      await db.transactions.delete(id);
+    },
+
     /** Ticks or unticks a task on one day (each occurrence of a repeating task separately). */
     async toggleEventDone(id: number, day: string) {
       await db.transaction('rw', db.events, async () => {
@@ -420,6 +447,7 @@ export function createRepo(db: GymDB) {
         db.mealEntries,
         db.settings,
         db.events,
+        db.transactions,
       ];
       return db.transaction('r', tables, async () => ({
         app: BACKUP_APP_ID,
@@ -434,6 +462,7 @@ export function createRepo(db: GymDB) {
         mealEntries: await db.mealEntries.toArray(),
         settings: await db.settings.toArray(),
         events: await db.events.toArray(),
+        transactions: await db.transactions.toArray(),
       }));
     },
 
@@ -449,6 +478,7 @@ export function createRepo(db: GymDB) {
         db.mealEntries,
         db.settings,
         db.events,
+        db.transactions,
       ];
       await db.transaction('rw', tables, async () => {
         await Promise.all(tables.map((t) => t.clear()));
@@ -461,6 +491,7 @@ export function createRepo(db: GymDB) {
         await db.sets.bulkAdd(data.sets);
         await db.bodyLogs.bulkAdd(data.bodyLogs);
         await db.events.bulkAdd(data.events);
+        await db.transactions.bulkAdd(data.transactions);
       });
     },
   };

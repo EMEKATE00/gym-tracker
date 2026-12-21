@@ -8,6 +8,7 @@ import HistoryPage from './pages/HistoryPage';
 import WorkoutDetailPage from './pages/WorkoutDetailPage';
 import SettingsPage from './pages/SettingsPage';
 import CalendarPage from './pages/CalendarPage';
+import MoneyPage from './pages/MoneyPage';
 import ExercisesPage from './pages/ExercisesPage';
 import RoutinesPage from './pages/RoutinesPage';
 import RoutineEditorPage from './pages/RoutineEditorPage';
@@ -48,6 +49,7 @@ export default function App() {
             <Route path="/historial" element={<HistoryPage />} />
             <Route path="/historial/:id" element={<WorkoutDetailPage />} />
             <Route path="/calendario" element={<CalendarPage />} />
+            <Route path="/calendario/gastos" element={<MoneyPage />} />
             <Route path="/progreso" element={<ProgressPage />} />
             <Route path="/ajustes" element={<SettingsPage />} />
             <Route path="/ajustes/ejercicios" element={<ExercisesPage />} />

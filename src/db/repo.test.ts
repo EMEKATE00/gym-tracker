@@ -307,6 +307,44 @@ describe('repo', () => {
     expect((await db.events.get(id))!.title).toBe('Comprar avena');
   });
 
+  it('stores expenses and income and keeps them in the backup', async () => {
+    const id = await repo.addTransaction(
+      { day: '2026-12-21', kind: 'expense', cents: 315, category: 'comida', note: '  Menú ' },
+      7,
+    );
+    await repo.addTransaction({
+      day: '2026-12-21',
+      kind: 'income',
+      cents: 5000,
+      category: 'extra',
+      note: '',
+    });
+    expect(await db.transactions.get(id)).toEqual({
+      id,
+      day: '2026-12-21',
+      kind: 'expense',
+      cents: 315,
+      category: 'comida',
+      note: 'Menú',
+      createdAt: 7,
+    });
+    await repo.updateTransaction(id, {
+      day: '2026-12-22',
+      kind: 'expense',
+      cents: 1400,
+      category: 'super',
+    });
+    const t = (await db.transactions.get(id))!;
+    expect([t.day, t.cents, t.note, t.createdAt]).toEqual(['2026-12-22', 1400, undefined, 7]);
+
+    const parsed = validateBackup(JSON.parse(JSON.stringify(await repo.exportAll(1))));
+    expect(parsed.ok && parsed.data.transactions).toHaveLength(2);
+    await repo.deleteTransaction(id);
+    expect(await db.transactions.count()).toBe(1);
+    if (parsed.ok) await repo.importAll(parsed.data);
+    expect(await db.transactions.count()).toBe(2);
+  });
+
   it('round-trips export and import', async () => {
     const id = await repo.startWorkout(1000);
     const ex = (await db.exercises.toCollection().first())!;

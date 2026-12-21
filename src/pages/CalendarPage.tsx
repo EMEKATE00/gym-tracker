@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import EventEditor from '../components/calendar/EventEditor';
+import { SectionTabs } from '../components/SectionHeader';
+import MoneyDayRow from '../components/money/MoneyDayRow';
+import type { Totals } from '../lib/money';
 import { EventRow, WorkoutRow } from '../components/calendar/EventRow';
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from '../components/icons';
 import { Segmented, Tag } from '../components/ui';
@@ -81,7 +84,8 @@ export default function CalendarPage() {
 
   return (
     <>
-      <header className="mt-2 mb-4 flex items-end justify-between gap-3">
+      <SectionTabs section="agenda" className="mt-3" />
+      <header className="mt-5 mb-4 flex items-end justify-between gap-3">
         <div className="min-w-0">
           <p className="label mb-2 text-neutral-500">
             Agenda · {view === 'month' ? shown.year : 'próximos 60 días'}
@@ -236,6 +240,7 @@ export default function CalendarPage() {
             today={today}
             occs={byDay.get(selected) ?? []}
             workouts={workoutsOn(selected)}
+            money={filter === 'all' ? data?.moneyByDay.get(selected) : undefined}
             onOpen={open}
             onAdd={() => setEditing({ day: selected })}
           />
@@ -298,6 +303,7 @@ function DayList({
   today,
   occs,
   workouts,
+  money,
   onOpen,
   onAdd,
 }: {
@@ -305,6 +311,7 @@ function DayList({
   today: string;
   occs: Occurrence[];
   workouts: Workout[];
+  money?: Totals;
   onOpen: (o: Occurrence) => void;
   onAdd: () => void;
 }) {
@@ -326,10 +333,11 @@ function DayList({
           <PlusIcon className="size-4" /> Añadir
         </button>
       </div>
-      {occs.length === 0 && workouts.length === 0 ? (
+      {occs.length === 0 && workouts.length === 0 && !money ? (
         <p className="py-4 text-sm text-neutral-500">Nada este día.</p>
       ) : (
         <ul className="divide-y divide-line">
+          {money && <MoneyDayRow money={money} />}
           {workouts.map((w) => (
             <WorkoutRow key={`w${w.id}`} workout={w} />
           ))}

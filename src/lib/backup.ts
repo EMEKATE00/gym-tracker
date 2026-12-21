@@ -2,6 +2,9 @@ import {
   MUSCLE_GROUPS,
   type BodyLog,
   type CalendarEvent,
+  type Transaction,
+  EXPENSE_CATEGORIES,
+  INCOME_CATEGORIES,
   EVENT_CATEGORIES,
   REPEATS,
   type Food,
@@ -21,7 +24,7 @@ import { musclesForExercise } from '../db/exerciseMuscles';
 import { isMuscle, type Muscle } from './muscles';
 
 export const BACKUP_APP_ID = 'gym-tracker';
-export const BACKUP_FORMAT_VERSION = 6;
+export const BACKUP_FORMAT_VERSION = 7;
 
 export interface BackupData {
   app: typeof BACKUP_APP_ID;
@@ -39,6 +42,8 @@ export interface BackupData {
   settings: Setting[];
   /** Since format 6. */
   events: CalendarEvent[];
+  /** Since format 7. */
+  transactions: Transaction[];
 }
 
 export type ValidationResult = { ok: true; data: BackupData } | { ok: false; error: string };
@@ -340,6 +345,30 @@ export function validateBackup(input: unknown): ValidationResult {
           });
     assertUniqueIds(events, 'eventos');
 
+    // Expenses and income were added in format 7.
+    const transactions =
+      input.transactions === undefined
+        ? []
+        : list(input, 'transactions', 'movimientos', (o): Transaction | null => {
+            if (!isId(o.id) || !isDay(o.day) || !isNum(o.createdAt)) return null;
+            if (o.kind !== 'expense' && o.kind !== 'income') return null;
+            if (!Number.isInteger(o.cents) || (o.cents as number) <= 0) return null;
+            const cats: readonly string[] =
+              o.kind === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+            if (typeof o.category !== 'string' || !cats.includes(o.category)) return null;
+            const t: Transaction = {
+              id: o.id,
+              day: o.day,
+              kind: o.kind,
+              cents: o.cents as number,
+              category: o.category as Transaction['category'],
+              createdAt: o.createdAt,
+            };
+            if (typeof o.note === 'string' && o.note) t.note = o.note;
+            return t;
+          });
+    assertUniqueIds(transactions, 'movimientos');
+
     const orphan = sets.find((s) => !exerciseIds.has(s.exerciseId) || !workoutIds.has(s.workoutId));
     if (orphan) {
       throw new InvalidBackup(`La serie ${orphan.id} apunta a un ejercicio o entreno inexistente.`);
@@ -360,6 +389,7 @@ export function validateBackup(input: unknown): ValidationResult {
         mealEntries,
         settings,
         events,
+        transactions,
       },
     };
   } catch (e) {

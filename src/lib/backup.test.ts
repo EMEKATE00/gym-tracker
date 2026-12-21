@@ -113,6 +113,38 @@ describe('calendar events (format 6)', () => {
   });
 });
 
+describe('money (format 7)', () => {
+  it('defaults to none for older backups and validates movements', () => {
+    const old = validateBackup(valid());
+    expect(old.ok && old.data.transactions).toEqual([]);
+    const v7 = {
+      ...valid(),
+      formatVersion: 7,
+      transactions: [
+        { id: 1, day: '2026-12-21', kind: 'expense', cents: 315, category: 'comida', createdAt: 1 },
+        {
+          id: 2,
+          day: '2026-12-21',
+          kind: 'income',
+          cents: 5000,
+          category: 'nomina',
+          note: 'Dic',
+          createdAt: 1,
+        },
+      ],
+    };
+    const res = validateBackup(v7);
+    expect(res.ok && res.data.transactions[1]).toMatchObject({ note: 'Dic', cents: 5000 });
+    // Income categories are not valid for expenses, and amounts must be whole positive cents.
+    expect(
+      validateBackup({ ...v7, transactions: [{ ...v7.transactions[0]!, category: 'nomina' }] }).ok,
+    ).toBe(false);
+    expect(
+      validateBackup({ ...v7, transactions: [{ ...v7.transactions[0]!, cents: 3.15 }] }).ok,
+    ).toBe(false);
+  });
+});
+
 describe('parseBackup', () => {
   it('reports invalid JSON', () => {
     expect(parseBackup('{nope')).toEqual({ ok: false, error: 'El archivo no es un JSON válido.' });

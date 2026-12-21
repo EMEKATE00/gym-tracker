@@ -41,8 +41,14 @@ _Coming soon._
   separately). Categories: Training, Food, Shopping, Personal, Other, with a filter. Logged
   workouts appear on their day automatically. Today's items show on the home screen, where you
   can tick tasks off.
-- **Simple navigation**: one fixed bottom bar (Today · Training · Agenda · Diet · Progress); Training and
-  Diet have tabs at the top (Routines | History; Diary | Recipes | Foods | Targets). While a
+- **Expenses & income** (Agenda → Gastos): log what you spend and earn by hand (no bank
+  connection): amount, category and an optional note. See the balance for a day, a Monday–Sunday
+  week or a month, with spending per day and per category. Amounts are stored in cents, so
+  totals never drift. "Apuntar gasto" on the home screen logs an expense in a couple of taps,
+  and each calendar day shows its money.
+- **Simple navigation**: one fixed bottom bar (Today · Training · Agenda · Diet · Progress); Training,
+  Agenda and Diet have tabs at the top (Routines | History; Calendar | Expenses; Diary | Recipes |
+  Foods | Targets). While a
   workout is running, a bar on every screen takes you back to it.
 - **Routine builder**: a short questionnaire (multiple choice) generates a routine for your goals —
   strength, powerlifting, hypertrophy, power, running, hybrid and CrossFit, which can be combined
@@ -91,7 +97,7 @@ _Coming soon._
   - Recent foods remember the last amount you logged, and you can copy the previous day.
 - **Custom exercises**: add, edit and delete (with a warning if they have recorded sets). Ships with
   ~80 common free-weight, machine, cable, conditioning and cardio, machine and cable exercises.
-- **Backups**: export/import all data (calendar included, backup format 6) as JSON (validated, with confirmation before overwriting) and
+- **Backups**: export/import all data (calendar and expenses included, backup format 7) as JSON (validated, with confirmation before overwriting) and
   export sets as CSV. Reminder if the last export is older than 14 days.
 - **Persistent storage** requested via `navigator.storage.persist()`; its status is shown in Settings.
 - **Installable & offline** thanks to a precaching service worker.
@@ -194,5 +200,6 @@ Planned:
 - [ ] Weekly nutrition charts
 - [ ] Notifications (calendar reminders)
 - [ ] Week view and drag-to-reschedule in the calendar
+- [ ] Monthly budgets and recurring expenses (rent, subscriptions)
 - [ ] Optional cloud sync
 - [ ] HealthKit / Apple Watch integration
