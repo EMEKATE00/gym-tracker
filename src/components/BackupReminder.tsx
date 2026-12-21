@@ -1,16 +1,9 @@
 import { Link } from 'react-router-dom';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../db/db';
-import { useLastExport } from '../hooks/useLastExport';
-import { useNow } from '../hooks/useNow';
-import { shouldRemindBackup, BACKUP_REMINDER_DAYS } from '../lib/reminder';
+import { useBackupDue } from '../hooks/useBackupDue';
+import { BACKUP_REMINDER_DAYS } from '../lib/reminder';
 
 export default function BackupReminder() {
-  const lastExport = useLastExport();
-  const now = useNow(60 * 60_000);
-  const firstWorkout = useLiveQuery(() => db.workouts.orderBy('date').first(), []);
-  if (!shouldRemindBackup(lastExport, firstWorkout?.date ?? null, now)) return null;
-
+  if (!useBackupDue()) return null;
   return (
     <Link
       to="/ajustes"

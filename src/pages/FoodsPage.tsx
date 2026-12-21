@@ -1,3 +1,4 @@
+import SectionHeader from '../components/SectionHeader';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
@@ -9,7 +10,7 @@ import { formatInt, formatNumber, plural } from '../lib/format';
 import ConfirmDialog from '../components/ConfirmDialog';
 import Modal from '../components/Modal';
 import CustomFoodForm from '../components/diet/CustomFoodForm';
-import { Button, Card, PageHeader, SectionTitle, inputClass } from '../components/ui';
+import { Button, Card, SectionTitle, inputClass } from '../components/ui';
 import { PlusIcon, SearchIcon } from '../components/icons';
 
 function MacroLine({
@@ -41,8 +42,8 @@ export default function FoodsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Alimentos"
+      <SectionHeader
+        section="dieta"
         action={
           <Button
             variant="primary"

@@ -1,3 +1,4 @@
+import SectionHeader from '../components/SectionHeader';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Meal } from '../db/types';
@@ -5,7 +6,7 @@ import { CHEAP_MAX_EUR, recipesWithMacros, type RecipeCard } from '../data/recip
 import { useRecipePrefs, type RecipeRatings } from '../hooks/useRecipePrefs';
 import { StarsDisplay } from '../components/diet/Stars';
 import { formatEur, formatInt, plural } from '../lib/format';
-import { PageHeader, Segmented } from '../components/ui';
+import { Segmented } from '../components/ui';
 import { ChevronRightIcon } from '../components/icons';
 
 type MealFilter = 'todas' | Meal;
@@ -77,7 +78,7 @@ export default function RecipesPage() {
 
   return (
     <>
-      <PageHeader title="Recetas fit" />
+      <SectionHeader section="dieta" />
       <div className="mb-3">
         <Segmented value={meal} onChange={setMeal} options={MEAL_FILTERS} />
       </div>

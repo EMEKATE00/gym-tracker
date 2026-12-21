@@ -1,3 +1,4 @@
+import SectionHeader from '../components/SectionHeader';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -16,7 +17,7 @@ import MacroSummary from '../components/diet/MacroSummary';
 import AddFoodSheet from '../components/diet/AddFoodSheet';
 import QuantityForm from '../components/diet/QuantityForm';
 import Modal from '../components/Modal';
-import { Button, Card, PageHeader, SectionTitle } from '../components/ui';
+import { Button, Card, SectionTitle } from '../components/ui';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -70,7 +71,7 @@ export default function DietPage() {
 
   return (
     <>
-      <PageHeader title="Diario" />
+      <SectionHeader section="dieta" />
 
       <div className="mb-4 flex items-center justify-between gap-2 border-y border-line">
         <button

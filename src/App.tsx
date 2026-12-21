@@ -1,9 +1,8 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import BottomNav from './components/BottomNav';
-import AppHeader from './components/AppHeader';
 import RestTimerBar from './components/RestTimerBar';
-import { useSection } from './hooks/useSection';
+import ActiveWorkoutBar from './components/ActiveWorkoutBar';
 import WorkoutPage from './pages/WorkoutPage';
 import HistoryPage from './pages/HistoryPage';
 import WorkoutDetailPage from './pages/WorkoutDetailPage';
@@ -23,7 +22,6 @@ import FoodsPage from './pages/FoodsPage';
 const ProgressPage = lazy(() => import('./pages/ProgressPage'));
 
 export default function App() {
-  const section = useSection();
   const { pathname } = useLocation();
   // The questionnaire has its own bottom bar.
   const showNav = pathname !== '/rutinas/crear';
@@ -33,8 +31,7 @@ export default function App() {
   }, [pathname]);
   return (
     <div className="mx-auto min-h-dvh max-w-xl">
-      <main className="pb-nav px-4">
-        <AppHeader section={section} />
+      <main className="pb-nav pt-safe px-4">
         <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<WorkoutPage />} />
@@ -56,8 +53,9 @@ export default function App() {
           </Routes>
         </Suspense>
         {showNav && <RestTimerBar />}
+        {showNav && <ActiveWorkoutBar />}
       </main>
-      {showNav && <BottomNav section={section} />}
+      {showNav && <BottomNav />}
     </div>
   );
 }

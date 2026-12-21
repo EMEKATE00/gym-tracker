@@ -34,8 +34,9 @@ _Coming soon._
 - **Home dashboard**: today at a glance: the week (trained days, goal, sets, streak), the
   routine day that is next, today's calories and macros with the current meal and a recipe idea,
   the weekly body map with the most trained muscles, the last workout and body-weight trend.
-- **Two spaces**: _Training_ and _Diet_ each have their own bottom navigation; a switch at the
-  top moves between them and remembers where you were.
+- **Simple navigation**: one fixed bottom bar (Today · Training · Diet · Progress); Training and
+  Diet have tabs at the top (Routines | History; Diary | Recipes | Foods | Targets). While a
+  workout is running, a bar on every screen takes you back to it.
 - **Routine builder**: a short questionnaire (multiple choice) generates a routine for your goals —
   strength, powerlifting, hypertrophy, power, running, hybrid and CrossFit, which can be combined
   (e.g. powerlifting + strength, hypertrophy + running) with a primary goal — plus days per week,

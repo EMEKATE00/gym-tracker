@@ -1,10 +1,11 @@
+import SectionHeader from '../components/SectionHeader';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import type { Workout, WorkoutSet } from '../db/types';
 import { workoutSummary } from '../lib/calculations';
 import { plural, formatDate, formatDuration, formatVolume } from '../lib/format';
-import { EmptyState, PageHeader } from '../components/ui';
+import { EmptyState } from '../components/ui';
 import { ChevronRightIcon } from '../components/icons';
 
 const weekdayShort = new Intl.DateTimeFormat('es-ES', { weekday: 'short' });
@@ -24,7 +25,7 @@ export default function HistoryPage() {
 
   return (
     <>
-      <PageHeader title="Historial" />
+      <SectionHeader section="entreno" />
       {data && data.length === 0 && <EmptyState>Aún no has registrado ningún entreno.</EmptyState>}
       <ul className="panel flex flex-col divide-y divide-line">
         {data?.map(({ workout, summary }) => {

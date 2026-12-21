@@ -127,9 +127,36 @@ export default function RoutineStart() {
   }, []);
   if (!data) return null;
 
+  if (data.items.length === 0) {
+    return (
+      <section className="mb-3">
+        <SectionTitle>Empieza aquí</SectionTitle>
+        <div className="rounded-md bg-white p-4 text-ink">
+          <h2 className="font-display text-[2.4rem]">Tu rutina en 1 minuto</h2>
+          <p className="mt-2 text-neutral-600">
+            Dinos qué buscas, cuántos días puedes y cuánto tiempo tienes. Te la creamos y la puedes
+            cambiar cuando quieras.
+          </p>
+          <Link
+            to="/rutinas/crear"
+            className="font-cond mt-4 flex min-h-14 items-center justify-between rounded-sm bg-ink px-4 text-lg font-bold tracking-[0.06em] text-white uppercase active:bg-neutral-800"
+          >
+            Crear mi rutina <ArrowRightIcon className="size-5" />
+          </Link>
+          <Link
+            to="/rutinas"
+            className="label mt-1 flex min-h-11 items-center justify-center text-neutral-600 underline underline-offset-4"
+          >
+            Elige una rutina prehecha o crea la tuya
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="mb-3">
-      <SectionTitle>{data.items.length ? 'Hoy toca' : 'Rutinas'}</SectionTitle>
+      <SectionTitle>Hoy toca</SectionTitle>
       <div className="flex flex-col gap-2">
         {data.items.map(({ routine, nextIndex }) => (
           <RoutineCard
@@ -139,15 +166,6 @@ export default function RoutineStart() {
             exercises={data.exercises}
           />
         ))}
-        <Link
-          to="/rutinas"
-          className="panel flex min-h-12 items-center justify-between px-4 active:bg-surface-2"
-        >
-          <span className={data.items.length ? 'text-neutral-300' : 'font-semibold'}>
-            {data.items.length ? 'Gestionar rutinas' : 'Elige una rutina prehecha o crea la tuya'}
-          </span>
-          <ChevronRightIcon className="size-5 text-neutral-500" />
-        </Link>
       </div>
     </section>
   );

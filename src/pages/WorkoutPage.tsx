@@ -6,13 +6,14 @@ import { formatDuration, formatLongDate, formatTime, formatWeekday } from '../li
 import { isoWeek } from '../lib/stats';
 import { useNow } from '../hooks/useNow';
 import { restTimer, useRestTimer } from '../hooks/useRestTimer';
-import BackupReminder from '../components/BackupReminder';
+import { useBackupDue } from '../hooks/useBackupDue';
+import { Link } from 'react-router-dom';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { BottomWidgets, TrainingWidgets } from '../components/HomeDashboard';
 import NotesField from '../components/NotesField';
 import RoutineStart from '../components/RoutineStart';
 import WorkoutEditor from '../components/WorkoutEditor';
-import { PlusIcon, TimerIcon } from '../components/icons';
+import { PlusIcon, SettingsIcon, TimerIcon } from '../components/icons';
 import { Button, PageHeader } from '../components/ui';
 
 function ActiveWorkout({ workout }: { workout: Workout }) {
@@ -22,7 +23,7 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
 
   return (
     <>
-      <PageHeader title={workout.title ?? 'Entreno en curso'} />
+      <PageHeader title={workout.title ?? 'Entreno en curso'} action={<SettingsLink />} />
       <div className="-mt-3 mb-5 flex items-center justify-between gap-2 border-y border-line py-1">
         <p className="label text-neutral-400">
           Inicio {formatTime(workout.date)}
@@ -95,6 +96,21 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
   );
 }
 
+/** Settings, with a dot when a backup is due. */
+function SettingsLink() {
+  const due = useBackupDue();
+  return (
+    <Link
+      to="/ajustes"
+      aria-label={due ? 'Ajustes (toca hacer copia de seguridad)' : 'Ajustes'}
+      className="relative -mr-2 flex size-11 items-center justify-center text-neutral-400 active:text-white"
+    >
+      <SettingsIcon className="size-6" />
+      {due && <span className="absolute top-2 right-2 size-2 rounded-full bg-white" />}
+    </Link>
+  );
+}
+
 export default function WorkoutPage() {
   // undefined = loading, null = no active workout
   const active = useLiveQuery(() => repo.getActiveWorkout(), []);
@@ -107,17 +123,17 @@ export default function WorkoutPage() {
       <PageHeader
         title={formatWeekday(now)}
         subtitle={`${formatLongDate(now)} · semana ${isoWeek(now)}`}
+        action={<SettingsLink />}
       />
-      <BackupReminder />
-      <TrainingWidgets now={now} />
       <RoutineStart />
-      <Button
-        variant="secondary"
-        className="mb-8 min-h-12 w-full"
+      <button
+        type="button"
+        className="label mb-8 flex min-h-11 w-full items-center justify-center gap-1.5 text-neutral-400 active:text-white"
         onClick={() => void repo.startWorkout()}
       >
-        <PlusIcon className="size-5" /> Empezar entreno libre
-      </Button>
+        <PlusIcon className="size-4" /> Empezar entreno libre
+      </button>
+      <TrainingWidgets now={now} />
       <BottomWidgets now={now} />
     </>
   );

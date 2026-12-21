@@ -81,9 +81,6 @@ function WeekStrip({ data, now }: { data: TrainingData; now: number }) {
                 >
                   {new Date(d.date).getDate()}
                 </span>
-                <span aria-hidden="true" className="label h-3 text-[0.6rem] text-neutral-500">
-                  {trained ? `${d.sets}s` : ''}
-                </span>
               </li>
             );
           })}
@@ -352,6 +349,8 @@ function LastAndWeight({ data }: { data: TrainingData }) {
 export function TrainingWidgets({ now }: { now: number }) {
   const data = useTrainingData();
   if (!data) return <div className="panel mb-6 h-44" aria-hidden="true" />;
+  // A brand-new user gets no week full of zeros.
+  if (data.workouts.length === 0) return null;
   return <WeekStrip data={data} now={now} />;
 }
 

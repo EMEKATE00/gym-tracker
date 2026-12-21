@@ -1,3 +1,4 @@
+import SectionHeader from '../components/SectionHeader';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -20,7 +21,7 @@ import {
 } from '../lib/nutrition';
 import { useNutrition } from '../hooks/useNutrition';
 import DecimalInput from '../components/DecimalInput';
-import { Button, Card, PageHeader, SectionTitle, Segmented } from '../components/ui';
+import { Button, Card, SectionTitle, Segmented } from '../components/ui';
 
 type Mode = NutritionSettings['mode'];
 const str = (n: number | undefined) => (n === undefined ? '' : formatNumber(n));
@@ -258,7 +259,7 @@ export default function TargetsPage() {
 
   return (
     <>
-      <PageHeader title="Objetivos" />
+      <SectionHeader section="dieta" />
       {loaded && lastLog && (
         <TargetsForm settings={settings} lastWeight={lastLog.log?.bodyWeightKg} />
       )}

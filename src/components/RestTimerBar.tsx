@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useNow } from '../hooks/useNow';
 import { restTimer, useRestTimer } from '../hooks/useRestTimer';
 import { STEP, isStale, remainingSeconds, type RestTimer } from '../lib/restTimer';
@@ -9,6 +10,8 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 
 function Running({ timer, sound }: { timer: RestTimer; sound: boolean }) {
   const now = useNow(250);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const left = remainingSeconds(timer, now);
   const done = left === 0;
   const stale = isStale(timer, now);
@@ -57,7 +60,17 @@ function Running({ timer, sound }: { timer: RestTimer; sound: boolean }) {
         </div>
       )}
       <div className="mx-auto flex max-w-xl items-center gap-2 px-4 py-2">
-        <div className="min-w-0 flex-1">
+        <div
+          className="min-w-0 flex-1"
+          {...(pathname !== '/'
+            ? {
+                role: 'link',
+                tabIndex: 0,
+                onClick: () => navigate('/'),
+                'aria-label': 'Volver al entreno',
+              }
+            : {})}
+        >
           <p className={`label truncate ${done ? 'text-neutral-600' : 'text-neutral-500'}`}>
             {done ? 'Descanso terminado' : `Descanso${timer.label ? ` — ${timer.label}` : ''}`}
           </p>

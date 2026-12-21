@@ -170,7 +170,7 @@ export default function ExerciseBlock({
         <div className="flex gap-2">
           <Button
             variant={sets.length === 0 || (target && !done) ? 'primary' : 'secondary'}
-            className="flex-1 justify-start"
+            className="min-h-14 flex-1 justify-start"
             // Wait for "last time" to load, so the first tap uses the suggestion.
             disabled={last === undefined}
             onClick={() => {
@@ -182,23 +182,28 @@ export default function ExerciseBlock({
             }}
             aria-label={`Añadir serie a ${name}`}
           >
-            <PlusIcon className="size-5" />
-            {suggestion ? (
-              <span className="flex flex-1 justify-between tabular-nums">
-                <span>Serie {sets.length + 1}</span>
-                <span>{formatSet(suggestion, measure)}</span>
+            <PlusIcon className="size-5 shrink-0" />
+            <span className="flex flex-col items-start leading-tight">
+              <span>
+                {sets.length === 0 ? 'Apuntar primera serie' : `Apuntar serie ${sets.length + 1}`}
               </span>
-            ) : (
-              'Añadir serie'
-            )}
+              {suggestion && (
+                <span className="font-mono text-xs tracking-normal normal-case opacity-60">
+                  {measure === 'reps' && suggestion.weightKg > 0
+                    ? `${formatNumber(suggestion.weightKg)} kg × ${suggestion.reps} reps`
+                    : formatSet(suggestion, measure)}
+                </span>
+              )}
+            </span>
           </Button>
           {suggestion && (
             <Button
               onClick={() => onCustomAdd(suggestion)}
               aria-label={`Añadir serie con otros valores a ${name}`}
-              className="w-12 px-0"
+              className="w-16 flex-col gap-0.5 px-0"
             >
               <PencilIcon className="size-[18px]" />
+              <span className="label text-[0.6rem] text-neutral-400">Otros</span>
             </Button>
           )}
         </div>

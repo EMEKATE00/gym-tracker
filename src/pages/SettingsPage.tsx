@@ -14,6 +14,7 @@ import {
 } from '../lib/storage';
 import { useLastExport } from '../hooks/useLastExport';
 import BackupReminder from '../components/BackupReminder';
+import BackLink from '../components/BackLink';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { Button, Card, PageHeader, SectionTitle } from '../components/ui';
 import { ChevronRightIcon } from '../components/icons';
@@ -210,6 +211,7 @@ export default function SettingsPage() {
 
   return (
     <>
+      <BackLink to="/" label="Hoy" />
       <PageHeader title="Ajustes" />
       <BackupReminder />
 
