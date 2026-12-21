@@ -114,7 +114,8 @@ export default function Checkin({ day, compact = false }: { day: string; compact
   // Wrapped so that "no entry yet" is not confused with "loading".
   // Tagged with its day: right after switching days the hook still returns the old result.
   const res = useLiveQuery(async () => ({ day, entry: await db.journal.get(day) }), [day]);
-  if (!res || res.day !== day) return <div className={compact ? 'h-40' : 'h-72'} aria-hidden="true" />;
+  if (!res || res.day !== day)
+    return <div className={compact ? 'h-40' : 'h-72'} aria-hidden="true" />;
   const e: Partial<JournalEntry> = res.entry ?? {};
   const save = (patch: Parameters<typeof repo.saveJournal>[1]) => void repo.saveJournal(day, patch);
   return (
