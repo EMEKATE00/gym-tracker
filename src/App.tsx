@@ -7,6 +7,7 @@ import WorkoutPage from './pages/WorkoutPage';
 import HistoryPage from './pages/HistoryPage';
 import WorkoutDetailPage from './pages/WorkoutDetailPage';
 import SettingsPage from './pages/SettingsPage';
+import CalendarPage from './pages/CalendarPage';
 import ExercisesPage from './pages/ExercisesPage';
 import RoutinesPage from './pages/RoutinesPage';
 import RoutineEditorPage from './pages/RoutineEditorPage';
@@ -46,6 +47,7 @@ export default function App() {
             <Route path="/dieta/recetas/:key" element={<RecipeDetailPage />} />
             <Route path="/historial" element={<HistoryPage />} />
             <Route path="/historial/:id" element={<WorkoutDetailPage />} />
+            <Route path="/calendario" element={<CalendarPage />} />
             <Route path="/progreso" element={<ProgressPage />} />
             <Route path="/ajustes" element={<SettingsPage />} />
             <Route path="/ajustes/ejercicios" element={<ExercisesPage />} />

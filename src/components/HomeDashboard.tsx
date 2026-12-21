@@ -17,6 +17,7 @@ import { trainingCalendar, weekStreak, weightTrend } from '../lib/stats';
 import BodyMap from './BodyMap';
 import AddFoodSheet from './diet/AddFoodSheet';
 import { KcalDial, MacroBar } from './diet/MacroSummary';
+import { MACRO_COLORS } from '../lib/nutrition';
 import { ChevronRightIcon, PlusIcon } from './icons';
 import { SectionTitle } from './ui';
 
@@ -71,7 +72,7 @@ function WeekStrip({ data, now }: { data: TrainingData; now: number }) {
                   aria-hidden="true"
                   className={`font-cond flex size-9 items-center justify-center rounded-xs text-[0.95rem] font-bold ${
                     trained
-                      ? 'bg-white text-ink'
+                      ? 'bg-accent text-ink'
                       : isToday
                         ? 'border border-white text-white'
                         : future
@@ -148,12 +149,15 @@ function FoodToday({ now }: { now: number }) {
               ).map(([label, key]) => (
                 <div key={key}>
                   <p className="label mb-1 flex justify-between text-neutral-500">
-                    <span>{label}</span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="size-2" style={{ background: MACRO_COLORS[key] }} />
+                      {label}
+                    </span>
                     <span className="text-neutral-300">
                       {formatInt(eaten[key])}/{formatInt(targets[key])} g
                     </span>
                   </p>
-                  <MacroBar value={eaten[key]} target={targets[key]} />
+                  <MacroBar value={eaten[key]} target={targets[key]} color={MACRO_COLORS[key]} />
                 </div>
               ))}
             </div>
@@ -244,7 +248,7 @@ function BodyWeek() {
                   </p>
                   <span className="block h-1 bg-line-strong">
                     <span
-                      className="block h-full bg-white"
+                      className="block h-full bg-accent"
                       style={{ width: `${(counts[m] / max) * 100}%` }}
                     />
                   </span>
@@ -279,11 +283,11 @@ function Sparkline({ points }: { points: { date: number; kg: number }[] }) {
       <path
         d={d}
         fill="none"
-        stroke="#fafafa"
+        stroke="#c6f432"
         strokeWidth="1.5"
         vectorEffect="non-scaling-stroke"
       />
-      <circle cx={px(last.date)} cy={py(last.kg)} r="2.5" fill="#fafafa" />
+      <circle cx={px(last.date)} cy={py(last.kg)} r="2.5" fill="#c6f432" />
     </svg>
   );
 }

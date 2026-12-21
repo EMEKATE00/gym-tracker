@@ -1,6 +1,9 @@
 import {
   MUSCLE_GROUPS,
   type BodyLog,
+  type CalendarEvent,
+  EVENT_CATEGORIES,
+  REPEATS,
   type Food,
   type Macros,
   type MealEntry,
@@ -18,7 +21,7 @@ import { musclesForExercise } from '../db/exerciseMuscles';
 import { isMuscle, type Muscle } from './muscles';
 
 export const BACKUP_APP_ID = 'gym-tracker';
-export const BACKUP_FORMAT_VERSION = 5;
+export const BACKUP_FORMAT_VERSION = 6;
 
 export interface BackupData {
   app: typeof BACKUP_APP_ID;
@@ -34,6 +37,8 @@ export interface BackupData {
   foods: Food[];
   mealEntries: MealEntry[];
   settings: Setting[];
+  /** Since format 6. */
+  events: CalendarEvent[];
 }
 
 export type ValidationResult = { ok: true; data: BackupData } | { ok: false; error: string };
@@ -303,6 +308,38 @@ export function validateBackup(input: unknown): ValidationResult {
         d.exercises = d.exercises.filter((t) => exerciseIds.has(t.exerciseId));
     }
 
+    // The calendar was added in format 6.
+    const isDay = (v: unknown): v is string =>
+      typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    const isTime = (v: unknown): v is string => typeof v === 'string' && /^\d{2}:\d{2}$/.test(v);
+    const events =
+      input.events === undefined
+        ? []
+        : list(input, 'events', 'eventos', (o): CalendarEvent | null => {
+            if (!isId(o.id) || typeof o.title !== 'string' || !isDay(o.date)) return null;
+            if (!EVENT_CATEGORIES.includes(o.category as CalendarEvent['category'])) return null;
+            if (!isNum(o.createdAt)) return null;
+            const ev: CalendarEvent = {
+              id: o.id,
+              title: o.title,
+              date: o.date,
+              category: o.category as CalendarEvent['category'],
+              createdAt: o.createdAt,
+            };
+            if (isTime(o.time)) ev.time = o.time;
+            if (ev.time && isTime(o.endTime)) ev.endTime = o.endTime;
+            if (o.task === true) ev.task = true;
+            if (Array.isArray(o.doneDates)) ev.doneDates = o.doneDates.filter(isDay);
+            if (
+              REPEATS.includes(o.repeat as CalendarEvent['repeat'] & string) &&
+              o.repeat !== 'none'
+            )
+              ev.repeat = o.repeat as CalendarEvent['repeat'];
+            if (typeof o.notes === 'string' && o.notes) ev.notes = o.notes;
+            return ev;
+          });
+    assertUniqueIds(events, 'eventos');
+
     const orphan = sets.find((s) => !exerciseIds.has(s.exerciseId) || !workoutIds.has(s.workoutId));
     if (orphan) {
       throw new InvalidBackup(`La serie ${orphan.id} apunta a un ejercicio o entreno inexistente.`);
@@ -322,6 +359,7 @@ export function validateBackup(input: unknown): ValidationResult {
         foods,
         mealEntries,
         settings,
+        events,
       },
     };
   } catch (e) {

@@ -116,7 +116,7 @@ export default function SummaryProgress() {
         previous={periodSummary(workouts, sets, previous[0], previous[1])}
       />
 
-      <Card className="flex items-center gap-4 border-white bg-white text-ink">
+      <Card className="flex items-center gap-4 border-accent bg-accent text-ink">
         <p className="font-display text-[4.5rem]">{streak}</p>
         <div>
           <p className="font-cond text-lg leading-tight font-bold uppercase">

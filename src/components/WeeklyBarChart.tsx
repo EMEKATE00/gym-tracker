@@ -11,8 +11,8 @@ import {
 import type { WeekValue } from '../lib/stats';
 import { formatShortDate } from '../lib/format';
 
-const BAR = '#d4d4d4';
-const BAR_CURRENT = '#8a8a8a';
+const BAR = '#c6f432';
+const BAR_CURRENT = '#6b8a1c';
 const AXIS = '#a3a3a3';
 const GRID = '#232323';
 

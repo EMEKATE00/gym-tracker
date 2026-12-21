@@ -263,6 +263,50 @@ describe('repo', () => {
     });
   });
 
+  it('stores calendar events and ticks each occurrence of a task separately', async () => {
+    const id = await repo.addEvent(
+      {
+        title: '  Comprar avena ',
+        date: '2026-12-21',
+        category: 'compras',
+        task: true,
+        repeat: 'weekly',
+        notes: '',
+        time: '',
+        endTime: '10:00',
+      },
+      5,
+    );
+    let e = (await db.events.get(id))!;
+    expect(e).toEqual({
+      id,
+      title: 'Comprar avena',
+      date: '2026-12-21',
+      category: 'compras',
+      task: true,
+      repeat: 'weekly',
+      createdAt: 5,
+    });
+    await repo.toggleEventDone(id, '2026-12-28');
+    await repo.toggleEventDone(id, '2026-12-21');
+    await repo.toggleEventDone(id, '2026-12-28');
+    expect((await db.events.get(id))!.doneDates).toEqual(['2026-12-21']);
+
+    await repo.updateEvent(id, { ...e, time: '09:00', endTime: '08:00', repeat: 'none' });
+    e = (await db.events.get(id))!;
+    expect(e.time).toBe('09:00');
+    expect(e.endTime).toBeUndefined(); // an end before the start is dropped
+    expect(e.repeat).toBeUndefined();
+    expect(e.createdAt).toBe(5);
+
+    const parsed = validateBackup(JSON.parse(JSON.stringify(await repo.exportAll(1))));
+    expect(parsed.ok && parsed.data.events).toHaveLength(1);
+    await repo.deleteEvent(id);
+    expect(await db.events.count()).toBe(0);
+    if (parsed.ok) await repo.importAll(parsed.data);
+    expect((await db.events.get(id))!.title).toBe('Comprar avena');
+  });
+
   it('round-trips export and import', async () => {
     const id = await repo.startWorkout(1000);
     const ex = (await db.exercises.toCollection().first())!;

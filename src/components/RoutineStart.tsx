@@ -27,7 +27,7 @@ function RoutineCard({
   const more = (next?.exercises.length ?? 0) - shown.length;
 
   return (
-    <article className="overflow-hidden rounded-md bg-white text-ink">
+    <article className="overflow-hidden rounded-md bg-accent text-ink">
       <div className="flex items-center justify-between gap-2 border-b border-black/10 px-4 py-2.5">
         <p className="label min-w-0 truncate text-neutral-600">{routine.name}</p>
         <Link
@@ -131,7 +131,7 @@ export default function RoutineStart() {
     return (
       <section className="mb-3">
         <SectionTitle>Empieza aquí</SectionTitle>
-        <div className="rounded-md bg-white p-4 text-ink">
+        <div className="rounded-md bg-accent p-4 text-ink">
           <h2 className="font-display text-[2.4rem]">Tu rutina en 1 minuto</h2>
           <p className="mt-2 text-neutral-600">
             Dinos qué buscas, cuántos días puedes y cuánto tiempo tienes. Te la creamos y la puedes

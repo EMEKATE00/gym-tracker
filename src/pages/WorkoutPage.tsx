@@ -12,6 +12,7 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import { BottomWidgets, TrainingWidgets } from '../components/HomeDashboard';
 import NotesField from '../components/NotesField';
 import RoutineStart from '../components/RoutineStart';
+import TodayAgenda from '../components/calendar/TodayAgenda';
 import WorkoutEditor from '../components/WorkoutEditor';
 import { PlusIcon, SettingsIcon, TimerIcon } from '../components/icons';
 import { Button, PageHeader } from '../components/ui';
@@ -106,7 +107,7 @@ function SettingsLink() {
       className="relative -mr-2 flex size-11 items-center justify-center text-neutral-400 active:text-white"
     >
       <SettingsIcon className="size-6" />
-      {due && <span className="absolute top-2 right-2 size-2 rounded-full bg-white" />}
+      {due && <span className="absolute top-2 right-2 size-2 rounded-full bg-accent" />}
     </Link>
   );
 }
@@ -133,6 +134,7 @@ export default function WorkoutPage() {
       >
         <PlusIcon className="size-4" /> Empezar entreno libre
       </button>
+      <TodayAgenda now={now} />
       <TrainingWidgets now={now} />
       <BottomWidgets now={now} />
     </>

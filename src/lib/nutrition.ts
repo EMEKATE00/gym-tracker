@@ -168,3 +168,6 @@ export function resolveTargets(s: NutritionSettings | undefined): Macros | null 
   if (!(p.activity in ACTIVITY_LEVELS) || !(p.goal in GOALS)) return null;
   return computeTargets(p);
 }
+
+/** Macro colours, validated as a set (incl. colour-blind checks) on the dark surface. */
+export const MACRO_COLORS = { protein: '#338ced', carbs: '#e76624', fat: '#00a888' } as const;

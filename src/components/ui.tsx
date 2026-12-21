@@ -100,7 +100,7 @@ export function Segmented<T extends string>({
             {o.label}
             <span
               aria-hidden="true"
-              className={`absolute inset-x-0 -bottom-px h-0.5 transition-colors ${active ? 'bg-white' : 'bg-transparent'}`}
+              className={`absolute inset-x-0 -bottom-px h-0.5 transition-colors ${active ? 'bg-accent' : 'bg-transparent'}`}
             />
           </button>
         );
@@ -110,7 +110,7 @@ export function Segmented<T extends string>({
 }
 
 export const inputClass =
-  'min-h-12 w-full rounded-sm border border-line-strong bg-black/40 px-3 text-base text-white placeholder:text-neutral-600 focus:border-white focus:outline-none';
+  'min-h-12 w-full rounded-sm border border-line-strong bg-black/40 px-3 text-base text-white placeholder:text-neutral-600 focus:border-accent focus:outline-none';
 
 /** Rectangular filter tag; inverted when on. */
 export function Tag({
@@ -129,7 +129,7 @@ export function Tag({
       onClick={onClick}
       className={`label min-h-9 shrink-0 rounded-sm border px-3 transition-colors ${
         active
-          ? 'border-white bg-white text-ink'
+          ? 'border-accent bg-accent text-ink'
           : 'border-line-strong text-neutral-400 active:text-white'
       }`}
     >
@@ -180,7 +180,7 @@ export function ChoiceCard({
       onClick={onClick}
       className={`flex min-h-14 w-full items-center gap-3 rounded-sm border px-4 py-3 text-left transition-colors ${
         selected
-          ? 'border-white bg-white text-ink'
+          ? 'border-accent bg-accent text-ink'
           : 'border-line bg-surface text-neutral-100 active:bg-surface-2'
       } ${className}`}
     >

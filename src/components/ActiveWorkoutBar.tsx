@@ -18,7 +18,10 @@ export default function ActiveWorkoutBar() {
     <>
       <div className="h-16" aria-hidden="true" />
       <div className="fixed inset-x-0 bottom-[calc(var(--nav-height)+env(safe-area-inset-bottom))] z-40">
-        <Link to="/" className="flex border-t border-white bg-white text-ink active:bg-neutral-200">
+        <Link
+          to="/"
+          className="flex border-t border-accent bg-accent text-ink active:bg-accent-strong"
+        >
           <span className="mx-auto flex w-full max-w-xl items-center gap-3 px-4 py-2.5">
             <span className="relative flex size-2.5">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-ink opacity-40" />

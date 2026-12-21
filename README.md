@@ -8,10 +8,11 @@ for free on GitHub Pages.
 
 > The UI is in Spanish (units in kg, Spanish date format).
 
-**Design**: a monochrome "training log" look: condensed uppercase Archivo for titles and
-numbers, IBM Plex Mono for labels and data, square corners, hairline rules and inverted
-white blocks for the key action. Fonts are self-hosted (latin subset) so the app stays
-fully offline.
+**Design**: a dark "training log" look: condensed uppercase Archivo for titles and
+numbers, IBM Plex Mono for labels and data, square corners and hairline rules. One loud
+colour, an electric lime, marks the key action, progress and whatever is active; calendar
+categories and macros use a small palette checked for contrast and colour blindness (colour is
+never the only cue). Fonts are self-hosted (latin subset) so the app stays fully offline.
 
 ## Screenshots
 
@@ -34,7 +35,13 @@ _Coming soon._
 - **Home dashboard**: today at a glance: the week (trained days, goal, sets, streak), the
   routine day that is next, today's calories and macros with the current meal and a recipe idea,
   the weekly body map with the most trained muscles, the last workout and body-weight trend.
-- **Simple navigation**: one fixed bottom bar (Today · Training · Diet · Progress); Training and
+- **Calendar / planner**: a month view (coloured chips per category, like Google Calendar) and
+  an agenda for the next 60 days. Add events with or without a time, tasks with a checkbox or
+  notes; repeat them daily, weekly or monthly (each occurrence of a repeating task is ticked
+  separately). Categories: Training, Food, Shopping, Personal, Other, with a filter. Logged
+  workouts appear on their day automatically. Today's items show on the home screen, where you
+  can tick tasks off.
+- **Simple navigation**: one fixed bottom bar (Today · Training · Agenda · Diet · Progress); Training and
   Diet have tabs at the top (Routines | History; Diary | Recipes | Foods | Targets). While a
   workout is running, a bar on every screen takes you back to it.
 - **Routine builder**: a short questionnaire (multiple choice) generates a routine for your goals —
@@ -84,7 +91,7 @@ _Coming soon._
   - Recent foods remember the last amount you logged, and you can copy the previous day.
 - **Custom exercises**: add, edit and delete (with a warning if they have recorded sets). Ships with
   ~80 common free-weight, machine, cable, conditioning and cardio, machine and cable exercises.
-- **Backups**: export/import all data as JSON (validated, with confirmation before overwriting) and
+- **Backups**: export/import all data (calendar included, backup format 6) as JSON (validated, with confirmation before overwriting) and
   export sets as CSV. Reminder if the last export is older than 14 days.
 - **Persistent storage** requested via `navigator.storage.persist()`; its status is shown in Settings.
 - **Installable & offline** thanks to a precaching service worker.
@@ -185,6 +192,7 @@ The Dexie schema is versioned (`src/db/db.ts`) so future versions can migrate ex
 Planned:
 
 - [ ] Weekly nutrition charts
-- [ ] Notifications
+- [ ] Notifications (calendar reminders)
+- [ ] Week view and drag-to-reschedule in the calendar
 - [ ] Optional cloud sync
 - [ ] HealthKit / Apple Watch integration

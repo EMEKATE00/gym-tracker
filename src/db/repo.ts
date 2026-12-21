@@ -1,5 +1,6 @@
 import { db as defaultDb, type GymDB } from './db';
 import type {
+  CalendarEvent,
   BodyLog,
   Exercise,
   ExerciseTarget,
@@ -18,6 +19,24 @@ import { moveItem, nextOrder, workoutExercises } from '../lib/calculations';
 import { BACKUP_APP_ID, BACKUP_FORMAT_VERSION, type BackupData } from '../lib/backup';
 
 /** All write operations live here so pages stay thin and the logic is testable. */
+/** Drops undefined / empty optional fields of an event. */
+function clean(e: Omit<CalendarEvent, 'id' | 'createdAt'>) {
+  const out: Record<string, unknown> = {
+    title: e.title.trim(),
+    date: e.date,
+    category: e.category,
+  };
+  if (e.time) {
+    out.time = e.time;
+    if (e.endTime && e.endTime > e.time) out.endTime = e.endTime;
+  }
+  if (e.task) out.task = true;
+  if (e.doneDates?.length) out.doneDates = e.doneDates;
+  if (e.repeat && e.repeat !== 'none') out.repeat = e.repeat;
+  if (e.notes?.trim()) out.notes = e.notes.trim();
+  return out;
+}
+
 export function createRepo(db: GymDB) {
   return {
     async getActiveWorkout() {
@@ -362,6 +381,34 @@ export function createRepo(db: GymDB) {
       await db.bodyLogs.delete(id);
     },
 
+    // Calendar
+    async addEvent(e: Omit<CalendarEvent, 'id' | 'createdAt'>, now = Date.now()) {
+      return db.events.add({ ...clean(e), createdAt: now } as CalendarEvent);
+    },
+
+    async updateEvent(id: number, e: Omit<CalendarEvent, 'id' | 'createdAt'>) {
+      const old = await db.events.get(id);
+      if (!old) return;
+      // put() so cleared optional fields (time, notes…) really disappear.
+      await db.events.put({ ...clean(e), id, createdAt: old.createdAt } as CalendarEvent);
+    },
+
+    async deleteEvent(id: number) {
+      await db.events.delete(id);
+    },
+
+    /** Ticks or unticks a task on one day (each occurrence of a repeating task separately). */
+    async toggleEventDone(id: number, day: string) {
+      await db.transaction('rw', db.events, async () => {
+        const e = await db.events.get(id);
+        if (!e) return;
+        const done = new Set(e.doneDates ?? []);
+        if (done.has(day)) done.delete(day);
+        else done.add(day);
+        await db.events.update(id, { doneDates: [...done].sort() });
+      });
+    },
+
     async exportAll(now = Date.now()): Promise<BackupData> {
       const tables = [
         db.exercises,
@@ -372,6 +419,7 @@ export function createRepo(db: GymDB) {
         db.foods,
         db.mealEntries,
         db.settings,
+        db.events,
       ];
       return db.transaction('r', tables, async () => ({
         app: BACKUP_APP_ID,
@@ -385,6 +433,7 @@ export function createRepo(db: GymDB) {
         foods: await db.foods.toArray(),
         mealEntries: await db.mealEntries.toArray(),
         settings: await db.settings.toArray(),
+        events: await db.events.toArray(),
       }));
     },
 
@@ -399,6 +448,7 @@ export function createRepo(db: GymDB) {
         db.foods,
         db.mealEntries,
         db.settings,
+        db.events,
       ];
       await db.transaction('rw', tables, async () => {
         await Promise.all(tables.map((t) => t.clear()));
@@ -410,6 +460,7 @@ export function createRepo(db: GymDB) {
         await db.workouts.bulkAdd(data.workouts);
         await db.sets.bulkAdd(data.sets);
         await db.bodyLogs.bulkAdd(data.bodyLogs);
+        await db.events.bulkAdd(data.events);
       });
     },
   };

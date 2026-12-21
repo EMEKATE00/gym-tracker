@@ -48,13 +48,13 @@ function Running({ timer, sound }: { timer: RestTimer; sound: boolean }) {
       role="timer"
       aria-label="Descanso"
       className={`relative border-t transition-colors ${
-        done ? 'border-white bg-white text-ink' : 'border-line bg-ink/95 backdrop-blur-xl'
+        done ? 'border-accent bg-accent text-ink' : 'border-line bg-ink/95 backdrop-blur-xl'
       }`}
     >
       {!done && (
         <div className="absolute inset-x-0 -top-px h-0.5">
           <div
-            className="h-full bg-white transition-[width] duration-200 ease-linear"
+            className="h-full bg-accent transition-[width] duration-200 ease-linear"
             style={{ width: `${Math.min(100, progress * 100)}%` }}
           />
         </div>
@@ -102,7 +102,7 @@ function Running({ timer, sound }: { timer: RestTimer; sound: boolean }) {
           type="button"
           onClick={() => restTimer.stop()}
           className={`label flex min-h-11 items-center justify-center rounded-sm px-3 ${
-            done ? 'bg-ink text-white' : 'bg-white text-ink'
+            done ? 'bg-ink text-accent' : 'bg-accent text-ink'
           }`}
           aria-label={done ? 'Cerrar' : 'Saltar descanso'}
         >

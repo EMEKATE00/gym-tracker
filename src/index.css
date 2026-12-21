@@ -28,8 +28,9 @@
 }
 
 @theme {
-  --color-accent: #fafafa;
-  --color-accent-strong: #d4d4d4;
+  /* Electric lime: the one loud colour. Primary actions, progress, what is active. */
+  --color-accent: #c6f432;
+  --color-accent-strong: #a6d608;
   --color-ink: #0a0a0a;
   --color-surface: #111111;
   --color-surface-2: #1b1b1b;
@@ -137,6 +138,6 @@ body::after {
 }
 
 ::selection {
-  background: #fafafa;
+  background: #c6f432;
   color: #0a0a0a;
 }

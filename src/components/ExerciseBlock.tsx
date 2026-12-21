@@ -92,7 +92,7 @@ export default function ExerciseBlock({
                 {Array.from({ length: Math.max(target.sets, sets.length) }, (_, i) => (
                   <span
                     key={i}
-                    className={`h-1 flex-1 ${i < sets.length ? 'bg-white' : 'bg-line-strong'}`}
+                    className={`h-1 flex-1 ${i < sets.length ? 'bg-accent' : 'bg-line-strong'}`}
                   />
                 ))}
               </div>

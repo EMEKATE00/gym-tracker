@@ -75,6 +75,44 @@ describe('validateBackup', () => {
   });
 });
 
+describe('calendar events (format 6)', () => {
+  it('defaults to none for older backups and validates events', () => {
+    const old = validateBackup(valid());
+    expect(old.ok && old.data.events).toEqual([]);
+    const v6 = {
+      ...valid(),
+      formatVersion: 6,
+      events: [
+        {
+          id: 1,
+          title: 'Médico',
+          date: '2026-12-22',
+          time: '09:30',
+          category: 'personal',
+          createdAt: 1,
+        },
+        {
+          id: 2,
+          title: 'Avena',
+          date: '2026-12-21',
+          category: 'compras',
+          task: true,
+          doneDates: ['2026-12-21', 'x'],
+          repeat: 'weekly',
+          createdAt: 1,
+        },
+      ],
+    };
+    const res = validateBackup(v6);
+    expect(res.ok && res.data.events[1]).toMatchObject({
+      doneDates: ['2026-12-21'],
+      repeat: 'weekly',
+    });
+    v6.events[0]!.category = 'fiesta';
+    expect(validateBackup(v6).ok).toBe(false);
+  });
+});
+
 describe('parseBackup', () => {
   it('reports invalid JSON', () => {
     expect(parseBackup('{nope')).toEqual({ ok: false, error: 'El archivo no es un JSON válido.' });

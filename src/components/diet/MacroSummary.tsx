@@ -1,13 +1,22 @@
 import { Link } from 'react-router-dom';
 import type { Macros } from '../../db/types';
 import { formatInt } from '../../lib/format';
+import { MACRO_COLORS } from '../../lib/nutrition';
 import { Card } from '../ui';
 
-export function MacroBar({ value, target }: { value: number; target: number }) {
+export function MacroBar({
+  value,
+  target,
+  color = 'var(--color-accent)',
+}: {
+  value: number;
+  target: number;
+  color?: string;
+}) {
   const pct = target > 0 ? Math.min(100, (value / target) * 100) : 0;
   return (
     <div className="h-1 overflow-hidden bg-line-strong">
-      <div className="h-full bg-white transition-[width]" style={{ width: `${pct}%` }} />
+      <div className="h-full transition-[width]" style={{ width: `${pct}%`, background: color }} />
     </div>
   );
 }
@@ -38,7 +47,7 @@ export function KcalDial({
               y1={major ? 3 : 5}
               x2="60"
               y2="14"
-              stroke={i < lit ? '#fafafa' : '#2e2e2e'}
+              stroke={i < lit ? '#c6f432' : '#2e2e2e'}
               strokeWidth={major ? 2 : 1.4}
               transform={`rotate(${(i * 360) / TICKS} 60 60)`}
             />
@@ -115,14 +124,17 @@ export default function MacroSummary({ eaten, target }: { eaten: Macros; target:
       <div className="mt-5 grid grid-cols-3 gap-4 border-t border-line pt-4">
         {MACROS.map(({ key, label }) => (
           <div key={key}>
-            <p className="label text-neutral-500">{label}</p>
+            <p className="label flex items-center gap-1.5 text-neutral-500">
+              <span className="size-2" style={{ background: MACRO_COLORS[key] }} />
+              {label}
+            </p>
             <p className="font-cond mt-1 mb-2 text-xl font-bold">
               {formatInt(eaten[key])}
               <span className="label ml-1 font-normal text-neutral-500">
                 / {formatInt(target[key])} g
               </span>
             </p>
-            <MacroBar value={eaten[key]} target={target[key]} />
+            <MacroBar value={eaten[key]} target={target[key]} color={MACRO_COLORS[key]} />
           </div>
         ))}
       </div>

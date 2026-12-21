@@ -4,7 +4,7 @@ import { formatNumber } from '../lib/format';
 import { BACK, BACK_BASE, FRONT, FRONT_BASE, SIDE_BASE, type Shape } from './bodyMapShapes';
 
 /** Greyscale sequential ramp: untrained = dark, most trained = near white. */
-const HEAT_COLORS = ['#2a2a2a', '#4a4a4a', '#6b6b6b', '#939393', '#bdbdbd', '#f0f0f0'];
+const HEAT_COLORS = ['#2a2a2a', '#3a4a14', '#536b17', '#73921c', '#9bc224', '#c6f432'];
 const BASE_COLOR = '#1e1e1e';
 const SURFACE = '#111111';
 const MIRROR = 'matrix(-1 0 0 1 200 0)';

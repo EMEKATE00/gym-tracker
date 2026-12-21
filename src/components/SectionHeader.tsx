@@ -52,7 +52,7 @@ export default function SectionHeader({
                 {t.label}
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-x-0 -bottom-px h-0.5 ${isActive ? 'bg-white' : 'bg-transparent'}`}
+                  className={`absolute inset-x-0 -bottom-px h-0.5 ${isActive ? 'bg-accent' : 'bg-transparent'}`}
                 />
               </>
             )}

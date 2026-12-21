@@ -166,3 +166,30 @@ export interface Setting {
   key: string;
   value: unknown;
 }
+
+/** Calendar categories; the colour of each lives in `src/lib/calendar.ts`. */
+export const EVENT_CATEGORIES = ['entreno', 'comida', 'compras', 'personal', 'otro'] as const;
+export type EventCategory = (typeof EVENT_CATEGORIES)[number];
+
+export const REPEATS = ['none', 'daily', 'weekly', 'monthly'] as const;
+export type Repeat = (typeof REPEATS)[number];
+
+/** Anything on the calendar: an event, a task to tick off, or a note. */
+export interface CalendarEvent {
+  id: number;
+  title: string;
+  /** First (or only) day, "YYYY-MM-DD". */
+  date: string;
+  /** "HH:MM"; absent = all day. */
+  time?: string;
+  /** "HH:MM", only with `time`. */
+  endTime?: string;
+  category: EventCategory;
+  /** A task shows a checkbox. */
+  task?: boolean;
+  /** Days on which the task was done (one per occurrence when it repeats). */
+  doneDates?: string[];
+  repeat?: Repeat;
+  notes?: string;
+  createdAt: number;
+}
