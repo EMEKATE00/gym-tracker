@@ -543,6 +543,26 @@ export function createRepo(db: GymDB) {
     },
 
     /** Replaces ALL data with the backup, atomically. */
+    /**
+     * "Start from zero": deletes everything logged (workouts, food, weight, agenda, money,
+     * journal, goals) but keeps the setup: exercises, routines, own foods and settings.
+     */
+    async clearLogs() {
+      const tables = [
+        db.workouts,
+        db.sets,
+        db.bodyLogs,
+        db.mealEntries,
+        db.events,
+        db.transactions,
+        db.journal,
+        db.goals,
+      ];
+      await db.transaction('rw', tables, async () => {
+        await Promise.all(tables.map((t) => t.clear()));
+      });
+    },
+
     async importAll(data: BackupData) {
       const tables = [
         db.exercises,

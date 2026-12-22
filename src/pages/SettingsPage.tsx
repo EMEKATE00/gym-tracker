@@ -6,14 +6,10 @@ import { repo } from '../db/repo';
 import { parseBackup, type BackupData } from '../lib/backup';
 import { setsToCsv } from '../lib/csv';
 import { formatClock, formatDate, plural, toDateInputValue } from '../lib/format';
-import {
-  isStoragePersisted,
-  requestPersistentStorage,
-  saveFile,
-  setLastExportAt,
-} from '../lib/storage';
+import { isStoragePersisted, requestPersistentStorage, saveFile } from '../lib/storage';
 import { useLastExport } from '../hooks/useLastExport';
 import BackupReminder from '../components/BackupReminder';
+import { exportBackup } from '../db/backupFile';
 import BackLink from '../components/BackLink';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { Button, Card, PageHeader, SectionTitle } from '../components/ui';
@@ -152,6 +148,7 @@ export default function SettingsPage() {
   const lastExport = useLastExport();
   const fileInput = useRef<HTMLInputElement>(null);
   const [pendingImport, setPendingImport] = useState<BackupData | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const counts = useLiveQuery(
     async () => ({
@@ -159,21 +156,16 @@ export default function SettingsPage() {
       sets: await db.sets.count(),
       exercises: await db.exercises.count(),
       bodyLogs: await db.bodyLogs.count(),
+      foods: await db.mealEntries.count(),
+      transactions: await db.transactions.count(),
+      journal: await db.journal.count(),
+      events: await db.events.count(),
     }),
     [],
   );
 
   const exportJson = async () => {
-    const data = await repo.exportAll();
-    const ok = await saveFile(
-      `gym-tracker-${toDateInputValue(data.exportedAt)}.json`,
-      JSON.stringify(data, null, 2),
-      'application/json',
-    );
-    if (ok) {
-      setLastExportAt(data.exportedAt);
-      setMessage({ kind: 'ok', text: 'Copia de seguridad exportada.' });
-    }
+    if (await exportBackup()) setMessage({ kind: 'ok', text: 'Copia de seguridad exportada.' });
   };
 
   const exportCsv = async () => {
@@ -266,14 +258,54 @@ export default function SettingsPage() {
 
         <StorageStatus />
 
+        <Card>
+          <SectionTitle>Empezar de cero</SectionTitle>
+          <p className="mb-3 text-sm text-neutral-400">
+            Borra todo lo apuntado (entrenos, comidas, pesos, agenda, dinero, diario y metas) y
+            conserva tu configuración: ejercicios, rutinas, alimentos propios, objetivos de dieta y
+            ajustes. Útil para estrenar el año sin los datos de prueba.
+          </p>
+          <Button variant="danger" className="w-full" onClick={() => setConfirmReset(true)}>
+            Borrar lo apuntado
+          </Button>
+        </Card>
+
         {counts && (
           <p className="text-center text-sm text-neutral-500">
-            {counts.workouts} entrenos · {counts.sets} series · {counts.bodyLogs} pesos registrados
+            {plural(counts.workouts, 'entreno')} · {plural(counts.sets, 'serie')} ·{' '}
+            {plural(counts.bodyLogs, 'peso')} · {plural(counts.foods, 'comida')} ·{' '}
+            {plural(counts.transactions, 'movimiento')} · {plural(counts.journal, 'día', 'días')} de
+            diario · {plural(counts.events, 'cosa', 'cosas')} en la agenda
             <br />
             Gym Tracker v{__APP_VERSION__}
           </p>
         )}
       </div>
+
+      {confirmReset && (
+        <ConfirmDialog
+          title="¿Empezar de cero?"
+          confirmLabel="Borrar todo lo apuntado"
+          danger
+          onConfirm={() => {
+            setConfirmReset(false);
+            void repo
+              .clearLogs()
+              .then(() =>
+                setMessage({ kind: 'ok', text: 'Listo: empiezas de cero con tu configuración.' }),
+              );
+          }}
+          onCancel={() => setConfirmReset(false)}
+        >
+          <p>
+            Se borrarán entrenos, series, comidas, pesos, la agenda, el dinero, el diario y las
+            metas de este dispositivo. No se puede deshacer.
+          </p>
+          <p className="mt-2 text-neutral-300">
+            Si quieres conservarlos, exporta antes una copia de seguridad.
+          </p>
+        </ConfirmDialog>
+      )}
 
       {pendingImport && (
         <ConfirmDialog

@@ -414,6 +414,38 @@ describe('repo', () => {
     expect((await db.goals.toArray()).map((g) => g.kind)).toEqual(['savings']);
   });
 
+  it('clears everything logged but keeps the setup', async () => {
+    const id = await repo.startWorkout(1000);
+    const ex = (await db.exercises.toCollection().first())!;
+    await repo.addSet({ workoutId: id, exerciseId: ex.id, reps: 5, weightKg: 100 });
+    await repo.createRoutineFromTemplate('ppl', 1000);
+    await repo.setSetting('nutrition', {
+      manual: { kcal: 2000, protein: 150, carbs: 200, fat: 60 },
+    });
+    await repo.saveJournal('2026-12-21', { mood: 3 });
+    await repo.addTransaction({
+      day: '2026-12-21',
+      kind: 'expense',
+      cents: 300,
+      category: 'comida',
+    });
+    await repo.addBodyLog({ date: 1000, bodyWeightKg: 80 });
+    const exercises = await db.exercises.count();
+    await repo.clearLogs();
+    expect(
+      await Promise.all([
+        db.workouts.count(),
+        db.sets.count(),
+        db.journal.count(),
+        db.transactions.count(),
+        db.bodyLogs.count(),
+      ]),
+    ).toEqual([0, 0, 0, 0, 0]);
+    expect(await db.exercises.count()).toBe(exercises);
+    expect(await db.routines.count()).toBeGreaterThan(0);
+    expect(await repo.getSetting('nutrition')).toBeTruthy();
+  });
+
   it('round-trips export and import', async () => {
     const id = await repo.startWorkout(1000);
     const ex = (await db.exercises.toCollection().first())!;

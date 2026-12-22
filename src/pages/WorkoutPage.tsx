@@ -8,6 +8,7 @@ import { useNow } from '../hooks/useNow';
 import { restTimer, useRestTimer } from '../hooks/useRestTimer';
 import { useBackupDue } from '../hooks/useBackupDue';
 import { Link } from 'react-router-dom';
+import BackupReminder from '../components/BackupReminder';
 import ConfirmDialog from '../components/ConfirmDialog';
 import HomeTiles from '../components/home/HomeTiles';
 import QuickActions from '../components/home/QuickActions';
@@ -142,6 +143,7 @@ export default function WorkoutPage() {
       </Link>
       {evening && <DayCloseCard now={now} evening />}
       <TodayHero />
+      <BackupReminder />
       <QuickActions now={now} />
       <TodayAgenda now={now} />
       <TodayCheckin now={now} />

@@ -8,7 +8,7 @@ import type {
   Workout,
   WorkoutSet,
 } from '../db/types';
-import { dayKey, dayStart } from './days';
+import { dayKey, dayStart, shiftDay } from './days';
 import { formatInt, formatNumber, plural } from './format';
 import { formatMetric } from './exerciseMetrics';
 import { formatEuros } from './money';
@@ -179,7 +179,7 @@ export function goalStatus(
 
   // workouts
   const from = dayStart(goal.startDay);
-  const until = goal.deadline ? dayStart(goal.deadline) + 86_400_000 : Infinity;
+  const until = goal.deadline ? dayStart(shiftDay(goal.deadline, 1)) : Infinity;
   const current = data.workouts.filter(
     (w) => w.finishedAt !== undefined && w.date >= from && w.date < until,
   ).length;

@@ -75,7 +75,7 @@ export function periodRange(period: Period, anchor: string): Range {
   return { from: `${y}-${mm}-01`, to: `${y}-${mm}-${String(last).padStart(2, '0')}` };
 }
 
-/** Same kind of period, `delta` steps away (months clamp to their last day). */
+/** Same kind of period, `delta` steps away (months land on their 1st). */
 export function shiftPeriod(period: Period, anchor: string, delta: number): string {
   if (period === 'day') return shiftDay(anchor, delta);
   if (period === 'week') return shiftDay(anchor, 7 * delta);

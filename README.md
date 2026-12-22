@@ -209,6 +209,17 @@ greatly reduces that risk, but **exporting a JSON backup regularly** (Settings â
 the safest option. On iPhone the export opens the share sheet, so you can save it to Files or
 iCloud Drive.
 
+- **Weekly reminder**: a week after the last backup (or after the first thing you log, of any
+  kind), a card on the home screen saves a new one in one tap.
+- **Start from zero** (Settings): deletes everything logged (workouts, food, weight, agenda, money,
+  journal, goals) and keeps the setup (exercises, routines, own foods, nutrition targets and
+  settings), e.g. to start the year without test data.
+
+Tested with a full year of data (about 200 workouts, 3,700 sets, 2,800 food entries and 900
+money movements): every screen settles in under a second with the CPU slowed down 4Ã—. Unit tests
+run in the `Europe/Madrid` time zone and cover New Year, ISO week 53 and both daylight-saving
+changes.
+
 Products found on Open Food Facts are saved on the device, so they can be logged offline next time.
 Only the search terms or the barcode are sent to Open Food Facts; nothing personal leaves the device.
 
